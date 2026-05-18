@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Die drei Ursachen der Black-Box-Opazität</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: auto; }
+  body {
+    font-family: Inter, system-ui, sans-serif;
+    background: #f5f5f5;
+    padding: 24px 16px 32px;
+    color: #333;
+  }
+  .container { max-width: 800px; margin: 0 auto; }
+  h2 { font-size: 1.25rem; font-weight: 700; color: #333; margin-bottom: 4px; }
+  .subtitle { font-size: 0.875rem; color: #666; margin-bottom: 24px; line-height: 1.5; }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    flex: 1 1 180px;
+    padding: 12px 16px;
+    border: 2px solid #e8e8e8;
+    background: #fff;
+    border-radius: 8px;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    color: #555;
+    line-height: 1.3;
+  }
+  .tab-btn:hover { border-color: #ff6a00; color: #ff6a00; }
+  .tab-btn.active { background: #ff6a00; border-color: #ff6a00; color: #fff; }
+
+  .panel {
+    display: none;
+    background: #fff;
+    border-radius: 8px;
+    border: 2px solid #e8e8e8;
+    overflow: hidden;
+  }
+  .panel.active { display: block; }
+
+  .panel-hero {
+    background: linear-gradient(135deg, #ff6a00 0%, #e05900 100%);
+    padding: 24px 28px 20px;
+    color: #fff;
+  }
+  .panel-hero .cause-num {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.8;
+    margin-bottom: 4px;
+  }
+  .panel-hero h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; }
+  .panel-hero .lead { font-size: 0.9rem; opacity: 0.92; line-height: 1.55; }
+
+  .panel-body { padding: 22px 28px 24px; }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 520px) { .info-grid { grid-template-columns: 1fr; } }
+
+  .info-card {
+    background: #f9f9f9;
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .info-card .ic-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #999;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  .info-card .ic-value {
+    font-size: 0.875rem;
+    color: #333;
+    line-height: 1.5;
+  }
+  .info-card .ic-value strong { color: #ff6a00; }
+
+  .example-box {
+    background: #fff8f5;
+    border-left: 4px solid #ff6a00;
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: #555;
+    margin-bottom: 18px;
+  }
+  .example-box .ex-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #ff6a00;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+
+  .remedy-wrap { }
+  .remedy-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #999;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .remedy-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .remedy-pill {
+    background: #e8e8e8;
+    border-radius: 99px;
+    padding: 5px 14px;
+    font-size: 0.8rem;
+    color: #555;
+    font-weight: 500;
+  }
+  .remedy-pill.positive { background: #e8f5e9; color: #2e7d32; }
+  .remedy-pill.partial { background: #fff3e0; color: #e65100; }
+  .remedy-pill.negative { background: #fce4ec; color: #c62828; }
+
+  .comparison-bar {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid #f0f0f0;
+  }
+  .comparison-bar h4 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 14px;
+  }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 0.8rem;
+  }
+  .bar-label { width: 120px; flex-shrink: 0; color: #555; }
+  .bar-track {
+    flex: 1;
+    height: 10px;
+    background: #e8e8e8;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+  .bar-value { width: 36px; text-align: right; color: #888; font-weight: 600; }
+
+  .nav-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    justify-content: flex-end;
+  }
+  .nav-btn {
+    background: transparent;
+    border: 2px solid #e8e8e8;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #555;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { border-color: #ff6a00; color: #ff6a00; }
+  .nav-btn.primary { background: #ff6a00; border-color: #ff6a00; color: #fff; }
+  .nav-btn.primary:hover { background: #e05900; border-color: #e05900; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Die drei Ursachen der Black-Box-Opazität</h2>
+  <p class="subtitle">Jenna Burrell unterscheidet drei strukturell unterschiedliche Gründe, warum KI-Systeme undurchsichtig sind. Klicken Sie auf eine Ursache, um mehr zu erfahren.</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showPanel(0)">1. Intentionale<br>Geheimhaltung</button>
+    <button class="tab-btn" onclick="showPanel(1)">2. Technische<br>Unverständlichkeit</button>
+    <button class="tab-btn" onclick="showPanel(2)">3. Inhärente<br>Komplexität</button>
+  </div>
+
+  <!-- Panel 1 -->
+  <div class="panel active" id="panel-0">
+    <div class="panel-hero">
+      <div class="cause-num">Ursache 1 von 3</div>
+      <h3>Intentionale Geheimhaltung</h3>
+      <div class="lead">Unternehmen schützen ihre Algorithmen als Geschäftsgeheimnisse. Die Opazität ist keine technische Notwendigkeit — sie ist eine strategische Wahl.</div>
+    </div>
+    <div class="panel-body">
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="ic-label">Ursache</div>
+          <div class="ic-value">Wettbewerbsinteresse: Der Algorithmus stellt einen <strong>Wettbewerbsvorteil</strong> dar und wird als proprietäres Geschäftsgeheimnis geschützt.</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-label">Wer entscheidet</div>
+          <div class="ic-value">Das Unternehmen trifft eine <strong>bewusste Entscheidung</strong> für Geheimhaltung — Transparenz wäre technisch möglich, wird aber vermieden.</div>
+        </div>
+      </div>
+      <div class="example-box">
+        <div class="ex-label">Beispiel</div>
+        Der Algorithmus, der festlegt, welche Nachrichten in einem sozialen Netzwerk prominent angezeigt werden, ist proprietär. Seine Logik ist nicht öffentlich zugänglich — nicht weil es technisch unmöglich wäre, sie zu erklären, sondern weil das Unternehmen das nicht will.
+      </div>
+      <div class="remedy-wrap">
+        <div class="remedy-label">Lösungsansätze</div>
+        <div class="remedy-pills">
+          <span class="remedy-pill positive">Regulatorische Offenlegungspflichten</span>
+          <span class="remedy-pill positive">Aufsichtsbehörden mit Zugriffsrechten</span>
+          <span class="remedy-pill partial">Algorithmic Auditing (extern)</span>
+          <span class="remedy-pill negative">Freiwillige Transparenz (selten)</span>
+        </div>
+      </div>
+      <div class="comparison-bar">
+        <h4>Behebbarkeit dieser Ursache</h4>
+        <div class="bar-row">
+          <div class="bar-label">Technisch lösbar</div>
+          <div class="bar-track"><div class="bar-fill" style="width:90%;background:#4caf50;"></div></div>
+          <div class="bar-value">Hoch</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Politisch lösbar</div>
+          <div class="bar-track"><div class="bar-fill" style="width:65%;background:#ff9800;"></div></div>
+          <div class="bar-value">Mittel</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Marktanreiz</div>
+          <div class="bar-track"><div class="bar-fill" style="width:15%;background:#f44336;"></div></div>
+          <div class="bar-value">Gering</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel 2 -->
+  <div class="panel" id="panel-1">
+    <div class="panel-hero">
+      <div class="cause-num">Ursache 2 von 3</div>
+      <h3>Technische Unverständlichkeit</h3>
+      <div class="lead">Selbst bei vollständiger Offenlegung des Quellcodes bleibt das System für fast alle Betroffenen, Richter:innen und Journalist:innen unlesbar.</div>
+    </div>
+    <div class="panel-body">
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="ic-label">Ursache</div>
+          <div class="ic-value"><strong>Lesbarkeit ≠ Verständlichkeit</strong>: Code offenzulegen bedeutet nicht, ihn verständlich zu machen. Technisches Wissen fehlt bei den meisten Betroffenen und Richter:innen.</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-label">Betrifft</div>
+          <div class="ic-value">Nahezu alle Bürger:innen, Anwält:innen, Richter:innen, Journalist:innen — und <strong>auch viele Entscheider:innen</strong>, die das System einsetzen.</div>
+        </div>
+      </div>
+      <div class="example-box">
+        <div class="ex-label">Beispiel</div>
+        Ein Gericht erhält auf Antrag Zugang zum Quellcode eines Risikomodells (z.&nbsp;B. COMPAS). Der Richter kann den Code nicht lesen. Die Verteidigung kann ihn nicht lesen. Selbst der beauftragte Sachverständige braucht Monate. Transparenz auf dem Papier bleibt Opazität in der Praxis.
+      </div>
+      <div class="remedy-wrap">
+        <div class="remedy-label">Lösungsansätze</div>
+        <div class="remedy-pills">
+          <span class="remedy-pill positive">Explainable AI (XAI, LIME, SHAP)</span>
+          <span class="remedy-pill positive">Algorithmic Impact Assessments</span>
+          <span class="remedy-pill partial">Verständliche Zusammenfassungen (Art. 13 EU AI Act)</span>
+          <span class="remedy-pill partial">KI-Kompetenz in Justiz &amp; Verwaltung</span>
+        </div>
+      </div>
+      <div class="comparison-bar">
+        <h4>Behebbarkeit dieser Ursache</h4>
+        <div class="bar-row">
+          <div class="bar-label">Technisch lösbar</div>
+          <div class="bar-track"><div class="bar-fill" style="width:55%;background:#ff9800;"></div></div>
+          <div class="bar-value">Mittel</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Bildungsmaßnahmen</div>
+          <div class="bar-track"><div class="bar-fill" style="width:70%;background:#ff9800;"></div></div>
+          <div class="bar-value">Mittel</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Kurzfristig lösbar</div>
+          <div class="bar-track"><div class="bar-fill" style="width:20%;background:#f44336;"></div></div>
+          <div class="bar-value">Gering</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel 3 -->
+  <div class="panel" id="panel-2">
+    <div class="panel-hero">
+      <div class="cause-num">Ursache 3 von 3</div>
+      <h3>Inhärente Komplexität</h3>
+      <div class="lead">Tiefe neuronale Netze sind strukturell nicht auf einfache Wenn-dann-Regeln zurückführbar — selbst für ihre Entwickler:innen nicht.</div>
+    </div>
+    <div class="panel-body">
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="ic-label">Ursache</div>
+          <div class="ic-value">Milliarden von <strong>nichtlinearen Parametern</strong> interagieren in Hunderten von Schichten. Es gibt keine kompakte menschenlesbare Erklärung für das Verhalten des Modells.</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-label">Besonderheit</div>
+          <div class="ic-value">Diese Ursache ist <strong>nicht durch Offenlegung</strong> behebbar. Sie ist eine fundamentale Eigenschaft der Modellarchitektur — keine politische oder soziale Frage.</div>
+        </div>
+      </div>
+      <div class="example-box">
+        <div class="ex-label">Fachliteratur</div>
+        „When a system relies on millions of non-linear parameters, human oversight becomes severely restricted." — Selbst Entwickler:innen eines großen Sprachmodells können nicht vollständig erklären, warum das Modell in einem konkreten Fall eine bestimmte Ausgabe produziert.
+      </div>
+      <div class="remedy-wrap">
+        <div class="remedy-label">Lösungsansätze (und ihre Grenzen)</div>
+        <div class="remedy-pills">
+          <span class="remedy-pill partial">Post-hoc Erklärungen (SHAP, LIME) — Näherungen, keine vollständigen Erklärungen</span>
+          <span class="remedy-pill partial">Interpretierbarere Modelle (Entscheidungsbäume) — aber weniger leistungsfähig</span>
+          <span class="remedy-pill negative">Vollständige Erklärbarkeit — strukturell nicht erreichbar bei Tiefennetzen</span>
+        </div>
+      </div>
+      <div class="comparison-bar">
+        <h4>Behebbarkeit dieser Ursache</h4>
+        <div class="bar-row">
+          <div class="bar-label">Technisch lösbar</div>
+          <div class="bar-track"><div class="bar-fill" style="width:20%;background:#f44336;"></div></div>
+          <div class="bar-value">Gering</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Politisch lösbar</div>
+          <div class="bar-track"><div class="bar-fill" style="width:10%;background:#f44336;"></div></div>
+          <div class="bar-value">Sehr gering</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Regulierbar</div>
+          <div class="bar-track"><div class="bar-fill" style="width:45%;background:#ff9800;"></div></div>
+          <div class="bar-value">Mittel</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  var current = 0;
+  function showPanel(n) {
+    var panels = document.querySelectorAll('.panel');
+    var btns = document.querySelectorAll('.tab-btn');
+    panels.forEach(function(p, i) {
+      p.classList.toggle('active', i === n);
+    });
+    btns.forEach(function(b, i) {
+      b.classList.toggle('active', i === n);
+    });
+    current = n;
+    reportHeight();
+  }
+  function reportHeight() {
+    var h = document.body.scrollHeight;
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+</script>
+
+
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

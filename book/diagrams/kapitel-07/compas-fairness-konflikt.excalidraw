@@ -1,0 +1,260 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "mcp-excalidraw-server",
+  "elements": [
+    {
+      "id": "mpbej28gj7kdplbst3",
+      "type": "text",
+      "x": 60,
+      "y": 10,
+      "width": 580,
+      "height": 28,
+      "strokeColor": "#cc5500",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "COMPAS 2016 — Zwei Fairness-Definitionen, ein Algorithmus",
+      "fontSize": 17,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:11:40.435Z",
+      "updatedAt": "2026-05-18T16:11:40.435Z",
+      "version": 1
+    },
+    {
+      "id": "mpbej28gkfc9yp6vq6q",
+      "type": "text",
+      "x": 240,
+      "y": 44,
+      "width": 220,
+      "height": 22,
+      "strokeColor": "#64748b",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "Derselbe Algorithmus.",
+      "fontSize": 13,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:11:40.435Z",
+      "updatedAt": "2026-05-18T16:11:40.435Z",
+      "version": 1
+    },
+    {
+      "id": "pro",
+      "type": "rectangle",
+      "x": 20,
+      "y": 80,
+      "width": 270,
+      "height": 200,
+      "backgroundColor": "#ddd6fe",
+      "strokeColor": "#6d28d9",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "opacity": 100,
+      "fillStyle": "solid",
+      "createdAt": "2026-05-18T16:11:40.435Z",
+      "updatedAt": "2026-05-18T16:11:40.435Z",
+      "version": 1
+    },
+    {
+      "id": "mpbej28g6oojuqy9gep",
+      "type": "text",
+      "x": 28,
+      "y": 88,
+      "width": 254,
+      "height": 184,
+      "strokeColor": "#1e1b4b",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "ProPublica\n(Equalized Odds)\n\nFPR Schwarze Angeklagte:\n~ 45 %\nFPR Weiße Angeklagte:\n~ 23 %\n\nForderung: Gleiche\nFehlerraten für alle Gruppen.",
+      "fontSize": 12,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:11:40.435Z",
+      "updatedAt": "2026-05-18T16:11:40.435Z",
+      "version": 1
+    },
+    {
+      "id": "north",
+      "type": "rectangle",
+      "x": 410,
+      "y": 80,
+      "width": 270,
+      "height": 200,
+      "backgroundColor": "#fed7aa",
+      "strokeColor": "#c2410c",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "opacity": 100,
+      "fillStyle": "solid",
+      "createdAt": "2026-05-18T16:11:40.435Z",
+      "updatedAt": "2026-05-18T16:11:40.435Z",
+      "version": 1
+    },
+    {
+      "id": "mpbej28gzy2mfml1pdd",
+      "type": "text",
+      "x": 418,
+      "y": 88,
+      "width": 254,
+      "height": 184,
+      "strokeColor": "#7c2d12",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "Northpointe\n(Kalibrierung)\n\nScore 7: Schwarze & Weiße\nhaben gleiche Rückfallrate.\n\nForderung: Gleiche Vorhersage-\ngenauigkeit bei gleichem Score.",
+      "fontSize": 12,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:11:40.435Z",
+      "updatedAt": "2026-05-18T16:11:40.435Z",
+      "version": 1
+    },
+    {
+      "id": "mpbej28gqmb8vlrhjan",
+      "type": "text",
+      "x": 260,
+      "y": 148,
+      "width": 180,
+      "height": 60,
+      "strokeColor": "#374151",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "Beide haben\nrechnerisch\nrecht.",
+      "fontSize": 14,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:11:40.435Z",
+      "updatedAt": "2026-05-18T16:11:40.435Z",
+      "version": 1
+    },
+    {
+      "id": "verdict",
+      "type": "rectangle",
+      "x": 85,
+      "y": 298,
+      "width": 530,
+      "height": 70,
+      "backgroundColor": "#fecaca",
+      "strokeColor": "#b91c1c",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "opacity": 100,
+      "fillStyle": "solid",
+      "createdAt": "2026-05-18T16:11:40.435Z",
+      "updatedAt": "2026-05-18T16:11:40.435Z",
+      "version": 1
+    },
+    {
+      "id": "mpbej28ga0639vbzby",
+      "type": "text",
+      "x": 92,
+      "y": 306,
+      "width": 516,
+      "height": 56,
+      "strokeColor": "#7f1d1d",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "Chouldechova (2017): Bei unterschiedlichen Basisraten können Equalized Odds\nund Kalibrierung nicht gleichzeitig erfüllt werden. Die Wahl ist normativ.",
+      "fontSize": 12,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:11:40.435Z",
+      "updatedAt": "2026-05-18T16:11:40.436Z",
+      "version": 1
+    },
+    {
+      "id": "mpbej28gg1acqsk1ho9",
+      "type": "arrow",
+      "x": 298,
+      "y": 180,
+      "width": 116,
+      "height": 0,
+      "strokeColor": "#dc2626",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          104,
+          2.842170943040401e-14
+        ]
+      ],
+      "start": {
+        "id": "pro"
+      },
+      "end": {
+        "id": "north"
+      },
+      "startArrowhead": "arrow",
+      "endArrowhead": "arrow",
+      "createdAt": "2026-05-18T16:11:40.436Z",
+      "updatedAt": "2026-05-18T16:11:40.436Z",
+      "version": 1
+    },
+    {
+      "id": "mpbej28gpb329iikgl",
+      "type": "text",
+      "x": 300,
+      "y": 154,
+      "width": 100,
+      "height": 20,
+      "strokeColor": "#dc2626",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "Konflikt",
+      "fontSize": 12,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:11:40.436Z",
+      "updatedAt": "2026-05-18T16:11:40.436Z",
+      "version": 1
+    },
+    {
+      "id": "mpbej28grmg40lgmnwk",
+      "type": "arrow",
+      "x": 350,
+      "y": 289,
+      "width": 0,
+      "height": 15,
+      "strokeColor": "#b91c1c",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "end": {
+        "id": "verdict"
+      },
+      "endArrowhead": "arrow",
+      "createdAt": "2026-05-18T16:11:40.436Z",
+      "updatedAt": "2026-05-18T16:11:40.436Z",
+      "version": 1
+    },
+    {
+      "id": "mpbej28gd2dq7bzcl2l",
+      "type": "text",
+      "x": 100,
+      "y": 386,
+      "width": 500,
+      "height": 20,
+      "strokeColor": "#64748b",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "Welche Fairness-Definition in der Strafjustiz gelten soll, ist keine technische — sondern eine politische Frage.",
+      "fontSize": 11,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:11:40.436Z",
+      "updatedAt": "2026-05-18T16:11:40.436Z",
+      "version": 1
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff",
+    "gridSize": null
+  }
+}

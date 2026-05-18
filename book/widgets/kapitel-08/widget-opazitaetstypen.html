@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burrells drei Opazitätstypen</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #f9fafb;
+    padding: 24px 20px 32px;
+    color: #111827;
+  }
+  h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ff6a00;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    font-size: 0.85rem;
+    color: #6b7280;
+    margin-bottom: 24px;
+  }
+  .hub-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card {
+    border-radius: 10px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+  .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.12); transform: translateY(-1px); }
+  .card.active { box-shadow: 0 4px 16px rgba(0,0,0,0.15); transform: translateY(-2px); }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 1rem;
+    flex-shrink: 0;
+    color: #fff;
+  }
+  .card-title-block { flex: 1; }
+  .card-type { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.65; }
+  .card-title { font-size: 1rem; font-weight: 600; line-height: 1.3; margin-top: 2px; }
+  .chevron {
+    font-size: 1.1rem;
+    transition: transform 0.2s;
+    color: #9ca3af;
+  }
+  .card.active .chevron { transform: rotate(90deg); }
+  .card-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+    padding: 0 18px;
+  }
+  .card.active .card-body { max-height: 400px; padding-bottom: 18px; }
+  .row { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .info-block {
+    background: #f3f4f6;
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .info-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #6b7280;
+    margin-bottom: 4px;
+  }
+  .info-text { font-size: 0.88rem; line-height: 1.55; color: #374151; }
+  .solution-chip {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+  /* Colors per type */
+  .t1 { border-color: #16a34a; }
+  .t1 .badge { background: #16a34a; }
+  .t1 .card-type { color: #16a34a; }
+  .t1 .solution-chip { background: #dcfce7; color: #15803d; }
+  .t2 { border-color: #d97706; }
+  .t2 .badge { background: #d97706; }
+  .t2 .card-type { color: #d97706; }
+  .t2 .solution-chip { background: #fef3c7; color: #b45309; }
+  .t3 { border-color: #dc2626; }
+  .t3 .badge { background: #dc2626; }
+  .t3 .card-type { color: #dc2626; }
+  .t3 .solution-chip { background: #fee2e2; color: #b91c1c; }
+  .legend {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: #6b7280;
+  }
+  .leg-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<h2>Burrells drei Opazitätstypen</h2>
+<p class="subtitle">Klicken Sie auf einen Typ, um Ursache, Beispiel und Lösungsweg zu sehen.</p>
+
+<div class="hub-container">
+  <!-- Typ 1 -->
+  <div class="card t1" id="c1" onclick="toggle(1)">
+    <div class="card-header">
+      <div class="badge">1</div>
+      <div class="card-title-block">
+        <div class="card-type">Politisch lösbar</div>
+        <div class="card-title">Intentionale Geheimhaltung</div>
+      </div>
+      <div class="chevron">›</div>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="info-block">
+          <div class="info-label">Ursache</div>
+          <div class="info-text">Unternehmen schützen ihre Algorithmen als Geschäftsgeheimnisse. Der Code <em>existiert</em> und ist verständlich — er wird nur nicht offengelegt.</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Beispiel</div>
+          <div class="info-text">Ein Kredit-Scoring-Anbieter lehnt Audit-Anfragen ab, obwohl der Quellcode vollständig dokumentiert ist.</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Lösung</div>
+          <div class="info-text">Offenlegungspflichten gegenüber Behörden, Auditrechte, Whistleblower-Schutz — regulatorisch adressierbar.</div>
+          <div class="solution-chip">✓ Politisch lösbar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Typ 2 -->
+  <div class="card t2" id="c2" onclick="toggle(2)">
+    <div class="card-header">
+      <div class="badge">2</div>
+      <div class="card-title-block">
+        <div class="card-type">Durch Bildung adressierbar</div>
+        <div class="card-title">Technische Unverständlichkeit</div>
+      </div>
+      <div class="chevron">›</div>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="info-block">
+          <div class="info-label">Ursache</div>
+          <div class="info-text">Selbst offengelegter Quellcode bleibt für die meisten Menschen unlesbar. Technische Transparenz ≠ soziale Transparenz.</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Beispiel</div>
+          <div class="info-text">Eine Behörde veröffentlicht den vollständigen Code ihres Risikoalgorithmus auf GitHub. Betroffene Bürger können ihn nicht interpretieren.</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Lösung</div>
+          <div class="info-text">XAI-Werkzeuge (LIME, SHAP), Visualisierungen, Übersetzungen in Alltagssprache — reduzierbar, aber nie vollständig eliminierbar.</div>
+          <div class="solution-chip">~ Teilweise adressierbar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Typ 3 -->
+  <div class="card t3" id="c3" onclick="toggle(3)">
+    <div class="card-header">
+      <div class="badge">3</div>
+      <div class="card-title-block">
+        <div class="card-type">Strukturell unlösbar</div>
+        <div class="card-title">Inhärente maschinelle Opazität</div>
+      </div>
+      <div class="chevron">›</div>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="info-block">
+          <div class="info-label">Ursache</div>
+          <div class="info-text">Tiefe neuronale Netze mit Hunderten Millionen Parametern verteilen ihre Entscheidungslogik auf nichtlineare Verbindungen. Selbst Entwickler:innen können keine vollständige Erklärung liefern.</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Beispiel</div>
+          <div class="info-text">Ein LLM-basiertes Bewerbungsscreening-System lehnt eine Kandidatin ab. Keine Offenlegung des Modellcodes kann erklären, warum genau diese Entscheidung getroffen wurde.</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Regulatorische Konsequenz</div>
+          <div class="info-text">Art. 86 EU AI Act mandatiert Erklärbarkeit — definiert aber nicht, welcher Standard ausreicht. SHAP-Approximationen sind verfügbar, aber keine vollständigen Erklärungen. Für Hochrisiko-Anwendungen: ggf. Wechsel zu <em>transparent-by-design</em>-Modellen.</div>
+          <div class="solution-chip">✗ Strukturell nicht auflösbar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="leg-item"><div class="leg-dot" style="background:#16a34a"></div>Politisch lösbar</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#d97706"></div>Teilweise adressierbar</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#dc2626"></div>Strukturell unlösbar</div>
+</div>
+
+<script>
+var open = null;
+function toggle(n) {
+  var c = document.getElementById('c' + n);
+  if (open === n) {
+    c.classList.remove('active');
+    open = null;
+  } else {
+    if (open) document.getElementById('c' + open).classList.remove('active');
+    c.classList.add('active');
+    open = n;
+  }
+}
+</script>
+
+
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

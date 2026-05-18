@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML-Lernprozess Drei-Phasen-Visualisierung</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #ffffff;
+    color: #333333;
+    padding: 18px 24px 14px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  /* Pipeline header */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 20px;
+  }
+  .pipe-node {
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 2px solid #e5e7eb;
+    font-size: 12px;
+    font-weight: 600;
+    color: #999;
+    background: #f9fafb;
+    transition: all 0.3s;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .pipe-node.active {
+    border-color: #ff6a00;
+    background: #fff7f0;
+    color: #ff6a00;
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba(255,106,0,0.2);
+  }
+  .pipe-arrow {
+    width: 28px;
+    text-align: center;
+    color: #ccc;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  /* Progress */
+  .progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .progress-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #888;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .progress-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #e5e7eb;
+    transition: background 0.3s;
+  }
+  .dot.active { background: #ff6a00; }
+  .dot.done   { background: #fed7aa; }
+
+  /* Phase card */
+  .phase-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    animation: fadeSlide 0.3s ease;
+  }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+
+  .phase-header {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .phase-number {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: #ff6a00;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .phase-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #333;
+  }
+
+  .phase-body {
+    padding: 0 20px 18px;
+  }
+  .phase-desc {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    margin-bottom: 14px;
+    border-left: 3px solid #ff6a00;
+    padding-left: 12px;
+  }
+
+  /* Visual area */
+  .phase-visual {
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Example box */
+  .example-box {
+    background: #f9fafb;
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.55;
+    border: 1px solid #e5e7eb;
+  }
+  .example-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #ff6a00;
+    margin-bottom: 6px;
+  }
+
+  /* Navigation */
+  .nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .btn {
+    padding: 8px 20px;
+    border-radius: 4px;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: #ff6a00; color: #fff; }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-secondary { background: #f3f4f6; color: #666; }
+  .btn-secondary:hover { background: #e5e7eb; }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .step-counter { font-size: 13px; color: #999; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<!-- Pipeline bar -->
+<div class="pipeline">
+  <div class="pipe-node" id="pipe-0">Trainingsdaten</div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-node" id="pipe-1">Modell</div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-node" id="pipe-2">Vorhersage</div>
+</div>
+
+<!-- Progress -->
+<div class="progress-row">
+  <span class="progress-label">Fortschritt</span>
+  <div class="progress-dots">
+    <div class="dot" id="dot-0"></div>
+    <div class="dot" id="dot-1"></div>
+    <div class="dot" id="dot-2"></div>
+  </div>
+</div>
+
+<!-- Phase display -->
+<div id="phase-card" class="phase-card"></div>
+
+<!-- Navigation -->
+<div class="nav-row">
+  <button class="btn btn-secondary" id="btn-back" onclick="navigate(-1)" disabled>← Zurück</button>
+  <span class="step-counter" id="step-counter">1 / 3</span>
+  <button class="btn btn-primary" id="btn-next" onclick="navigate(1)">Weiter →</button>
+</div>
+
+<script>
+const phases = [
+  {
+    number: 1,
+    title: 'Training',
+    desc: 'Der Algorithmus analysiert Millionen beschrifteter Beispiele und destilliert statistische Muster in ein Modell.',
+    example: '100.000 E-Mails als „Spam" oder „Kein Spam" markiert → Algorithmus erkennt Muster (bestimmte Wörter, Absender, Struktur)',
+    pipeActive: 0,
+    visual: `
+      <svg width="340" height="80" viewBox="0 0 340 80" aria-hidden="true">
+        <!-- Data boxes flowing into model -->
+        <rect x="10"  y="24" width="60" height="32" rx="4" fill="#fff7f0" stroke="#ff6a00" stroke-width="1.5"/>
+        <text x="40" y="44" font-size="11" fill="#ff6a00" text-anchor="middle" font-family="Inter,sans-serif">E-Mail 1</text>
+        <rect x="10"  y="4"  width="60" height="18" rx="4" fill="#fff0e0" stroke="#fda16a" stroke-width="1"/>
+        <text x="40" y="16" font-size="9"  fill="#b45309" text-anchor="middle" font-family="Inter,sans-serif">E-Mail 2</text>
+        <rect x="10"  y="58" width="60" height="18" rx="4" fill="#fff0e0" stroke="#fda16a" stroke-width="1"/>
+        <text x="40" y="70" font-size="9"  fill="#b45309" text-anchor="middle" font-family="Inter,sans-serif">…100k</text>
+        <!-- Arrow -->
+        <line x1="72" y1="40" x2="110" y2="40" stroke="#ff6a00" stroke-width="2" marker-end="url(#arr)"/>
+        <defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="#ff6a00"/></marker></defs>
+        <!-- Model box -->
+        <rect x="112" y="14" width="116" height="52" rx="6" fill="#ff6a00" opacity="0.9"/>
+        <text x="170" y="36" font-size="12" fill="#fff" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700">Algorithmus</text>
+        <text x="170" y="54" font-size="10" fill="#ffe8d5" text-anchor="middle" font-family="Inter,sans-serif">lernt Muster</text>
+        <!-- Arrow -->
+        <line x1="230" y1="40" x2="268" y2="40" stroke="#ff6a00" stroke-width="2" marker-end="url(#arr)"/>
+        <!-- Model result -->
+        <rect x="270" y="18" width="62" height="44" rx="5" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
+        <text x="301" y="36" font-size="11" fill="#047857" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700">Modell</text>
+        <text x="301" y="52" font-size="9"  fill="#065f46" text-anchor="middle" font-family="Inter,sans-serif">erstellt</text>
+      </svg>`
+  },
+  {
+    number: 2,
+    title: 'Validierung',
+    desc: 'Das trainierte Modell wird an zurückgehaltenen Testdaten überprüft — hat es wirklich generalisiert oder nur auswendig gelernt?',
+    example: '10.000 neue, unbekannte E-Mails → Wie viele klassifiziert das Modell korrekt? Fehlerrate messen.',
+    pipeActive: 1,
+    visual: `
+      <svg width="340" height="80" viewBox="0 0 340 80" aria-hidden="true">
+        <defs><marker id="arr2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="#b45309"/></marker></defs>
+        <!-- Model -->
+        <rect x="10" y="18" width="80" height="44" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
+        <text x="50" y="38" font-size="11" fill="#047857" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700">Modell</text>
+        <text x="50" y="52" font-size="9"  fill="#065f46" text-anchor="middle" font-family="Inter,sans-serif">(trainiert)</text>
+        <!-- Arrow -->
+        <line x1="92" y1="40" x2="118" y2="40" stroke="#b45309" stroke-width="2" marker-end="url(#arr2)"/>
+        <!-- Test data -->
+        <rect x="120" y="22" width="80" height="36" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+        <text x="160" y="36" font-size="10" fill="#b45309" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700">10.000</text>
+        <text x="160" y="50" font-size="10" fill="#92400e" text-anchor="middle" font-family="Inter,sans-serif">Test-E-Mails</text>
+        <!-- Arrow -->
+        <line x1="202" y1="40" x2="228" y2="40" stroke="#b45309" stroke-width="2" marker-end="url(#arr2)"/>
+        <!-- Result -->
+        <rect x="230" y="14" width="100" height="52" rx="5" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+        <text x="280" y="32" font-size="22" text-anchor="middle">✓✗</text>
+        <text x="280" y="52" font-size="10" fill="#b45309" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600">Fehlerrate messen</text>
+        <text x="280" y="62" font-size="9"  fill="#92400e" text-anchor="middle" font-family="Inter,sans-serif">generalisiert?</text>
+      </svg>`
+  },
+  {
+    number: 3,
+    title: 'Inferenz',
+    desc: 'Das fertige Modell trifft Vorhersagen auf neuen, bisher ungesehenen Daten — in Echtzeit.',
+    example: "Neue E-Mail trifft ein → Modell entscheidet in Millisekunden: 'Spam (94% Wahrscheinlichkeit)'",
+    pipeActive: 2,
+    visual: `
+      <svg width="340" height="80" viewBox="0 0 340 80" aria-hidden="true">
+        <defs><marker id="arr3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="#047857"/></marker></defs>
+        <!-- New email -->
+        <rect x="8" y="18" width="72" height="44" rx="5" fill="#f0f9ff" stroke="#0369a1" stroke-width="1.5"/>
+        <text x="44" y="36" font-size="20" text-anchor="middle">✉</text>
+        <text x="44" y="54" font-size="9"  fill="#0369a1" text-anchor="middle" font-family="Inter,sans-serif">Neue E-Mail</text>
+        <!-- Arrow -->
+        <line x1="82" y1="40" x2="106" y2="40" stroke="#047857" stroke-width="2" marker-end="url(#arr3)"/>
+        <!-- Model -->
+        <rect x="108" y="14" width="90" height="52" rx="6" fill="#ff6a00"/>
+        <text x="153" y="37" font-size="11" fill="#fff" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700">Modell</text>
+        <text x="153" y="53" font-size="9"  fill="#ffe8d5" text-anchor="middle" font-family="Inter,sans-serif">Inferenz</text>
+        <!-- Arrow -->
+        <line x1="200" y1="40" x2="224" y2="40" stroke="#047857" stroke-width="2" marker-end="url(#arr3)"/>
+        <!-- Decision -->
+        <rect x="226" y="12" width="106" height="56" rx="5" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+        <text x="279" y="32" font-size="18" text-anchor="middle">🚨</text>
+        <text x="279" y="47" font-size="11" fill="#047857" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700">SPAM</text>
+        <text x="279" y="60" font-size="9"  fill="#065f46" text-anchor="middle" font-family="Inter,sans-serif">94% Wahrsch.</text>
+      </svg>`
+  }
+];
+
+let step = 0;
+
+function render() {
+  const p = phases[step];
+  // Pipeline
+  document.querySelectorAll('.pipe-node').forEach((n, i) => {
+    n.classList.toggle('active', i === p.pipeActive);
+  });
+  // Dots
+  document.querySelectorAll('.dot').forEach((d, i) => {
+    d.className = 'dot' + (i === step ? ' active' : i < step ? ' done' : '');
+  });
+  // Counter
+  document.getElementById('step-counter').textContent = `${step + 1} / 3`;
+  // Buttons
+  document.getElementById('btn-back').disabled = step === 0;
+  document.getElementById('btn-next').disabled = step === phases.length - 1;
+  document.getElementById('btn-next').textContent = step === phases.length - 2 ? 'Weiter →' : 'Weiter →';
+  // Card
+  document.getElementById('phase-card').innerHTML = `
+    <div class="phase-header">
+      <div class="phase-number">${p.number}</div>
+      <div class="phase-title">${p.title}</div>
+    </div>
+    <div class="phase-body">
+      <div class="phase-visual">${p.visual}</div>
+      <p class="phase-desc">${p.desc}</p>
+      <div class="example-box">
+        <div class="example-label">Spam-Filter-Beispiel</div>
+        ${p.example}
+      </div>
+    </div>
+  `;
+}
+
+function navigate(dir) {
+  step = Math.max(0, Math.min(phases.length - 1, step + dir));
+  render();
+}
+
+render();
+</script>
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

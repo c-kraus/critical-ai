@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EU AI Act — Risikoklassifikations-Explorer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: #f9fafb; color: #111827; padding: 22px 20px 28px; }
+  h2 { font-size: 1rem; font-weight: 700; color: #ff6a00; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .subtitle { font-size: 0.85rem; color: #6b7280; margin-bottom: 20px; }
+
+  .pyramid { margin-bottom: 18px; }
+  .tier {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    padding: 12px 16px;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .tier:hover { filter: brightness(0.96); }
+  .tier.active { border-color: #1f2937 !important; box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
+  .tier-t1 { background: #dc2626; }
+  .tier-t2 { background: #f97316; }
+  .tier-t3 { background: #fbbf24; }
+  .tier-t4 { background: #22c55e; }
+  .tier-label { flex: 1; }
+  .tier-title { font-size: 1rem; font-weight: 700; color: #fff; }
+  .tier-sub { font-size: 0.78rem; color: rgba(255,255,255,0.82); margin-top: 2px; }
+  .tier-t3 .tier-title, .tier-t4 .tier-title { color: #1f2937; }
+  .tier-t3 .tier-sub, .tier-t4 .tier-sub { color: rgba(31,41,55,0.7); }
+  .tier-chevron { font-size: 1.2rem; color: rgba(255,255,255,0.8); transition: transform 0.2s; }
+  .tier.active .tier-chevron { transform: rotate(90deg); }
+  .tier-t3 .tier-chevron, .tier-t4 .tier-chevron { color: rgba(31,41,55,0.6); }
+
+  .detail-box {
+    display: none;
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.09);
+  }
+  .detail-box.show { display: block; }
+  .detail-section { margin-bottom: 12px; }
+  .detail-section:last-child { margin-bottom: 0; }
+  .detail-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; margin-bottom: 6px; }
+  .detail-text { font-size: 0.87rem; color: #374151; line-height: 1.55; }
+  .examples-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .example-tag {
+    background: #f3f4f6;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    color: #374151;
+    font-weight: 500;
+  }
+  .duty-list { list-style: none; }
+  .duty-list li { padding: 4px 0; font-size: 0.87rem; color: #374151; }
+  .duty-list li::before { content: "→ "; color: #ff6a00; font-weight: 700; }
+
+  .classifier {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+  .classifier h3 { font-size: 0.88rem; font-weight: 700; margin-bottom: 12px; color: #374151; }
+  .scenario-btns { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .sc-btn {
+    text-align: left;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 2px solid #e5e7eb;
+    background: #f9fafb;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #374151;
+    transition: all 0.15s;
+  }
+  .sc-btn:hover { border-color: #ff6a00; background: #fff8f0; }
+  .sc-btn.active { border-color: #ff6a00; background: #fff8f0; }
+  .result-box {
+    min-height: 60px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border-left: 4px solid;
+    font-size: 0.87rem;
+    line-height: 1.55;
+    color: #374151;
+    background: #f9fafb;
+    display: none;
+  }
+  .result-box.show { display: block; }
+</style>
+</head>
+<body>
+<h2>EU AI Act — Risikoklassifikations-Explorer</h2>
+<p class="subtitle">Klicken Sie auf eine Risikostufe für Details. Ordnen Sie Szenarien der richtigen Stufe zu.</p>
+
+<div class="pyramid">
+  <div class="tier tier-t1" id="t1" onclick="toggleTier(1)">
+    <div class="tier-label">
+      <div class="tier-title">Inakzeptables Risiko</div>
+      <div class="tier-sub">Verboten ab 2. Februar 2025</div>
+    </div>
+    <div class="tier-chevron">›</div>
+  </div>
+  <div class="detail-box" id="d1">
+    <div class="detail-section">
+      <div class="detail-label">Rechtsfolge</div>
+      <div class="detail-text">Vollständiges Verbot. Zuwiderhandlung: Bußgeld bis <strong>35 Mio. € oder 7% des globalen Jahresumsatzes</strong>.</div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-label">Verbotene Systeme</div>
+      <div class="examples-list">
+        <span class="example-tag">Social Scoring durch Behörden</span>
+        <span class="example-tag">Echtzeit-Biometrie im öffentl. Raum*</span>
+        <span class="example-tag">Subliminale Manipulation</span>
+        <span class="example-tag">Ausnutzung von Vulnerabilität</span>
+        <span class="example-tag">Emotionserkennung am Arbeitsplatz</span>
+      </div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-label">Hinweis</div>
+      <div class="detail-text">*Enge Ausnahmen für Strafverfolgung bei konkreter Terrorgefahr oder Suche nach Vermissten.</div>
+    </div>
+  </div>
+
+  <div class="tier tier-t2" id="t2" onclick="toggleTier(2)">
+    <div class="tier-label">
+      <div class="tier-title">Hohes Risiko</div>
+      <div class="tier-sub">Erlaubt, aber strenge Pflichten (Anhang III)</div>
+    </div>
+    <div class="tier-chevron">›</div>
+  </div>
+  <div class="detail-box" id="d2">
+    <div class="detail-section">
+      <div class="detail-label">Pflichten für Anbieter & Betreiber</div>
+      <ul class="duty-list">
+        <li>Risikomanagementsystem (Art. 17)</li>
+        <li>Datenqualität & Bias-Prüfung (Art. 10)</li>
+        <li>Technische Dokumentation (Art. 11)</li>
+        <li>Menschliche Aufsicht (Art. 14)</li>
+        <li>Erklärungsrecht Betroffener (Art. 86)</li>
+        <li>Konformitätsbewertung & CE-Kennzeichnung</li>
+      </ul>
+    </div>
+    <div class="detail-section">
+      <div class="detail-label">Domänen (Anhang III, Auswahl)</div>
+      <div class="examples-list">
+        <span class="example-tag">Bildung & Bewerbung</span>
+        <span class="example-tag">Beschäftigung</span>
+        <span class="example-tag">Kreditwürdigkeit</span>
+        <span class="example-tag">Sozialleistungen</span>
+        <span class="example-tag">Strafverfolgung</span>
+        <span class="example-tag">Migration & Asyl</span>
+        <span class="example-tag">Kritische Infrastruktur</span>
+        <span class="example-tag">Justiz</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tier tier-t3" id="t3" onclick="toggleTier(3)">
+    <div class="tier-label">
+      <div class="tier-title">Begrenztes Risiko</div>
+      <div class="tier-sub">Transparenz- & Kennzeichnungspflichten</div>
+    </div>
+    <div class="tier-chevron">›</div>
+  </div>
+  <div class="detail-box" id="d3">
+    <div class="detail-section">
+      <div class="detail-label">Pflichten</div>
+      <div class="detail-text">Nutzer müssen <strong>erkennen können, dass sie mit einer KI interagieren</strong>. Bei KI-generierten Bildern/Videos: Kennzeichnungspflicht.</div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-label">Betroffene Systeme</div>
+      <div class="examples-list">
+        <span class="example-tag">Chatbots & virtuelle Assistenten</span>
+        <span class="example-tag">Deepfakes / synthetische Medien</span>
+        <span class="example-tag">KI-generierte Texte (Kennzeichnung)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tier tier-t4" id="t4" onclick="toggleTier(4)">
+    <div class="tier-label">
+      <div class="tier-title">Minimales / kein Risiko</div>
+      <div class="tier-sub">Keine spezifischen AI-Act-Pflichten</div>
+    </div>
+    <div class="tier-chevron">›</div>
+  </div>
+  <div class="detail-box" id="d4">
+    <div class="detail-section">
+      <div class="detail-label">Rechtsfolge</div>
+      <div class="detail-text">Freiwillige Anwendung von Verhaltenskodizes empfohlen. Kein Compliance-Aufwand durch den AI Act.</div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-label">Beispiele</div>
+      <div class="examples-list">
+        <span class="example-tag">Spam-Filter</span>
+        <span class="example-tag">Empfehlungssysteme (Entertainment)</span>
+        <span class="example-tag">KI-Schach</span>
+        <span class="example-tag">Produktionsprozess-Optimierung</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="classifier">
+  <h3>Szenario-Klassifikation: Welche Stufe gilt?</h3>
+  <div class="scenario-btns">
+    <button class="sc-btn" onclick="classify(0)">Bewerbungsscreening-KI bei einem Automobilhersteller</button>
+    <button class="sc-btn" onclick="classify(1)">Kundenservice-Chatbot eines Mobilfunkunternehmens</button>
+    <button class="sc-btn" onclick="classify(2)">Gesichtserkennung durch Polizei in Echtzeit</button>
+    <button class="sc-btn" onclick="classify(3)">Musikempfehlung auf Streaming-Plattform</button>
+  </div>
+  <div class="result-box" id="resultBox"></div>
+</div>
+
+<script>
+var openTier = null;
+function toggleTier(n) {
+  if (openTier === n) {
+    document.getElementById('d'+n).classList.remove('show');
+    document.getElementById('t'+n).classList.remove('active');
+    openTier = null;
+  } else {
+    if (openTier) {
+      document.getElementById('d'+openTier).classList.remove('show');
+      document.getElementById('t'+openTier).classList.remove('active');
+    }
+    document.getElementById('d'+n).classList.add('show');
+    document.getElementById('t'+n).classList.add('active');
+    openTier = n;
+  }
+}
+
+var scenarios = [
+  { tier: 2, color: '#f97316', text: '<strong>Hohes Risiko (Stufe 2)</strong> — Beschäftigungsentscheidungen (Bewerberauswahl) sind in Anhang III explizit als Hochrisiko gelistet. Der Hersteller als Deployer muss: Risikomanagementsystem, Bias-Prüfung, menschliche Aufsicht und Erklärungsrecht für Abgelehnte sicherstellen.' },
+  { tier: 3, color: '#fbbf24', text: '<strong>Begrenztes Risiko (Stufe 3)</strong> — Der Chatbot interagiert mit Endkunden. Kernpflicht: Nutzer müssen erkennen können, dass sie mit einer KI sprechen (keine Täuschung über die Natur des Systems). Keine Hochrisiko-Anforderungen, da keine erheblichen Auswirkungen auf individuelle Rechte.' },
+  { tier: 1, color: '#dc2626', text: '<strong>Verboten (Stufe 1)</strong> — Echtzeit-Biometrie-Fernerkennung im öffentlichen Raum ist grundsätzlich verboten (Art. 5 EU AI Act). Ausnahmen nur bei konkreter Terrorgefahr oder Suche nach Vermissten/Opfern — und nur nach richterlicher Genehmigung. Gilt ab 2. Februar 2025.' },
+  { tier: 4, color: '#22c55e', text: '<strong>Minimales Risiko (Stufe 4)</strong> — Musikempfehlungen haben keine erheblichen Auswirkungen auf individuelle Rechte oder Sicherheit. Keine AI-Act-spezifischen Pflichten. Freiwillige Verhaltenskodizes werden empfohlen, sind aber nicht verpflichtend.' }
+];
+
+var activeSc = null;
+function classify(n) {
+  var btns = document.querySelectorAll('.sc-btn');
+  btns.forEach(function(b, i) { b.classList.toggle('active', i === n); });
+  var rb = document.getElementById('resultBox');
+  rb.style.borderColor = scenarios[n].color;
+  rb.innerHTML = scenarios[n].text;
+  rb.classList.add('show');
+  activeSc = n;
+}
+</script>
+
+
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

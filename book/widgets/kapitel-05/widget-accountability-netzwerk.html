@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accountability-Netzwerk: Wer ist verantwortlich?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: auto; }
+  body {
+    font-family: Inter, system-ui, sans-serif;
+    background: #f5f5f5;
+    padding: 24px 16px 32px;
+    color: #333;
+  }
+  .container { max-width: 800px; margin: 0 auto; }
+  h2 { font-size: 1.25rem; font-weight: 700; color: #333; margin-bottom: 4px; }
+  .subtitle { font-size: 0.875rem; color: #666; margin-bottom: 24px; line-height: 1.5; }
+
+  .scenario-bar {
+    background: #fff;
+    border-radius: 8px;
+    border: 2px solid #e8e8e8;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .scenario-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #ff6a00;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .scenario-text { flex: 1; min-width: 160px; }
+  .scenario-text .sc-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: #999; font-weight: 600; margin-bottom: 3px; }
+  .scenario-text .sc-value { font-size: 0.95rem; font-weight: 600; color: #333; }
+  .scenario-select {
+    border: 2px solid #e8e8e8;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 0.875rem;
+    background: #fff;
+    color: #333;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .scenario-select:focus { border-color: #ff6a00; }
+
+  /* Chain visualization */
+  .chain-wrap {
+    position: relative;
+    margin-bottom: 28px;
+  }
+  .chain {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .chain-item {
+    background: #fff;
+    border-radius: 8px;
+    border: 2px solid #e8e8e8;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+    margin-bottom: 4px;
+  }
+  .chain-item:hover { border-color: #ff6a00; box-shadow: 0 2px 10px rgba(255,106,0,0.1); }
+  .chain-item.selected { border-color: #ff6a00; box-shadow: 0 2px 14px rgba(255,106,0,0.18); }
+  .chain-item.diffused { border-color: #e8e8e8; opacity: 0.55; }
+
+  .chain-connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    position: relative;
+  }
+  .chain-connector::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e8e8e8;
+    transform: translateX(-50%);
+  }
+  .chain-connector .arrow-bubble {
+    background: #fff;
+    border: 2px solid #e8e8e8;
+    border-radius: 99px;
+    padding: 2px 12px;
+    font-size: 0.7rem;
+    color: #999;
+    position: relative;
+    z-index: 1;
+    white-space: nowrap;
+  }
+  .chain-connector.blame .arrow-bubble { border-color: #ff6a00; color: #ff6a00; }
+
+  .item-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 0;
+  }
+  .item-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .item-header .item-name { font-weight: 600; font-size: 0.95rem; color: #333; flex: 1; }
+  .item-header .item-role { font-size: 0.75rem; color: #999; }
+  .item-header .item-chevron { color: #ccc; font-size: 0.9rem; transition: transform 0.2s; }
+  .chain-item.selected .item-chevron { transform: rotate(180deg); color: #ff6a00; }
+
+  .item-detail {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+  }
+  .chain-item.selected .item-detail { max-height: 300px; }
+  .item-detail-inner {
+    padding-top: 14px;
+    border-top: 1px solid #f0f0f0;
+    margin-top: 14px;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: #555;
+  }
+  .item-detail-inner .blame-tag {
+    display: inline-block;
+    background: #fff3e0;
+    color: #e65100;
+    border-radius: 99px;
+    padding: 3px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .item-detail-inner .legal-ref {
+    margin-top: 10px;
+    background: #e8f5e9;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    color: #2e7d32;
+  }
+  .item-detail-inner .legal-ref strong { color: #1b5e20; }
+
+  /* Diffusion meter */
+  .diffusion-panel {
+    background: #fff;
+    border-radius: 8px;
+    border: 2px solid #e8e8e8;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  .diffusion-panel h4 { font-size: 0.9rem; font-weight: 600; color: #333; margin-bottom: 14px; }
+  .diff-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 0.82rem;
+  }
+  .diff-label { width: 130px; flex-shrink: 0; color: #555; }
+  .diff-track {
+    flex: 1;
+    height: 12px;
+    background: #e8e8e8;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .diff-fill { height: 100%; border-radius: 99px; }
+  .diff-val { width: 50px; text-align: right; color: #888; font-weight: 600; }
+
+  .callout {
+    background: #fff8f5;
+    border-left: 4px solid #ff6a00;
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: #555;
+    margin-top: 4px;
+  }
+  .callout strong { color: #ff6a00; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Accountability-Netzwerk: Wer ist verantwortlich?</h2>
+  <p class="subtitle">Klicken Sie auf einen Akteur in der Kette, um zu sehen, wie er Verantwortung weitergibt — und warum am Ende niemand wirklich haftbar ist.</p>
+
+  <div class="scenario-bar">
+    <div class="scenario-icon">⚖️</div>
+    <div class="scenario-text">
+      <div class="sc-label">Szenario</div>
+      <div class="sc-value" id="scenarioTitle">Kreditablehnung durch Algorithmus</div>
+    </div>
+    <select class="scenario-select" onchange="loadScenario(this.value)">
+      <option value="kredit">Kreditablehnung</option>
+      <option value="compas">Rückfallprognose (COMPAS)</option>
+      <option value="recruiting">Recruiting-Algorithmus</option>
+    </select>
+  </div>
+
+  <div class="chain" id="chainEl"></div>
+
+  <div class="diffusion-panel">
+    <h4>Verantwortungsdiffusion im Überblick</h4>
+    <div class="diff-row">
+      <div class="diff-label">Entwickler:innen</div>
+      <div class="diff-track"><div class="diff-fill" id="bar-dev" style="width:25%;background:#ff6a00;"></div></div>
+      <div class="diff-val" id="val-dev">25%</div>
+    </div>
+    <div class="diff-row">
+      <div class="diff-label">Deployer:in</div>
+      <div class="diff-track"><div class="diff-fill" id="bar-dep" style="width:30%;background:#ff9800;"></div></div>
+      <div class="diff-val" id="val-dep">30%</div>
+    </div>
+    <div class="diff-row">
+      <div class="diff-label">Sachbearbeitung</div>
+      <div class="diff-track"><div class="diff-fill" id="bar-op" style="width:20%;background:#ffc107;"></div></div>
+      <div class="diff-val" id="val-op">20%</div>
+    </div>
+    <div class="diff-row">
+      <div class="diff-label">Modell/Daten</div>
+      <div class="diff-track"><div class="diff-fill" id="bar-model" style="width:25%;background:#e8e8e8;"></div></div>
+      <div class="diff-val" id="val-model">25%</div>
+    </div>
+  </div>
+
+  <div class="callout" id="calloutEl">
+    <strong>Accountability Gap:</strong> Die Verantwortung verteilt sich auf alle Akteure — und jede Ebene kann auf eine andere verweisen. Das Modell und die Trainingsdaten können rechtlich nicht haftbar gemacht werden. Die betroffene Person bleibt ohne konkreten Ansprechpartner.
+  </div>
+</div>
+
+<script>
+var scenarios = {
+  kredit: {
+    title: 'Kreditablehnung durch Algorithmus',
+    actors: [
+      {
+        icon: '🏦',
+        bg: '#fff3e0',
+        name: 'Betroffene Person',
+        role: 'Antragsteller:in',
+        detail: 'Die Person erhält eine automatisierte Ablehnung. Sie fragt: „Warum wurde mein Antrag abgelehnt?" Sie hat rechtlich Anspruch auf Erklärung (DSGVO Art. 22) — aber in der Praxis erhält sie oft nur eine Standardformulierung.',
+        blame: 'Keine Verantwortung — aber alle Konsequenzen',
+        legal: null
+      },
+      {
+        icon: '👤',
+        bg: '#e3f2fd',
+        name: 'Sachbearbeitung',
+        role: 'Betrieb',
+        detail: '„Das System hat entschieden, nicht ich." Die Sachbearbeiter:in verweist auf den Algorithmus. Automation Bias: Wer dem System vertraut, fühlt sich nicht verantwortlich — selbst wenn das Ergebnis offensichtlich fragwürdig ist.',
+        blame: '→ Verweist auf: Modell & Systembetreiber',
+        legal: '<strong>EU AI Act Art. 14:</strong> Betreiber müssen in der Lage sein, Ausgaben anzuzweifeln und das System zu übergehen.'
+      },
+      {
+        icon: '🏢',
+        bg: '#f3e5f5',
+        name: 'Organisation / Deployer',
+        role: 'Deployment',
+        detail: '„Wir haben das Modell lizenziert und eingesetzt, aber seine interne Logik nicht vollständig geprüft." Die Organisation hat Konfigurationsentscheidungen getroffen (Schwellenwert, Kontext) — aber bestreitet umfassende Verantwortung für die Architektur.',
+        blame: '→ Verweist auf: Modellhersteller',
+        legal: '<strong>EU AI Act Art. 26:</strong> Betreiber von Hochrisiko-KI tragen Pflichten bei Deployment, auch bei lizenzierten Modellen.'
+      },
+      {
+        icon: '💻',
+        bg: '#e8f5e9',
+        name: 'Modellentwickler:innen',
+        role: 'Entwicklung',
+        detail: '„Wir haben ein allgemeines Modell entwickelt — es war der Deployer, der es für Kreditentscheidungen eingesetzt hat." Die Entwickler:innen haben die Zielfunktion und Architektur festgelegt, aber nicht den Anwendungskontext bestimmt.',
+        blame: '→ Verweist auf: Trainingsdaten & Deployer',
+        legal: '<strong>EU AI Act Art. 13:</strong> Anbieter von Hochrisiko-KI müssen Transparenz über Leistungsgrenzen herstellen.'
+      },
+      {
+        icon: '📊',
+        bg: '#fce4ec',
+        name: 'Trainingsdaten & Modell',
+        role: 'Keine Rechtspersönlichkeit',
+        detail: '„Das Modell hat auf historischen Kreditdaten gelernt, die historische Diskriminierung widerspiegeln." Daten und Modell haben keine Rechtspersönlichkeit. Sie können nicht verklagt werden. Hier endet die Haftungskette — die Verantwortung ist diffundiert.',
+        blame: 'Keine Haftung möglich — Kette endet hier',
+        legal: null
+      }
+    ],
+    bars: { dev: 25, dep: 30, op: 20, model: 25 }
+  },
+  compas: {
+    title: 'Rückfallprognose (COMPAS)',
+    actors: [
+      {
+        icon: '🔒',
+        bg: '#fff3e0',
+        name: 'Angeklagte Person',
+        role: 'Betroffene:r',
+        detail: 'Erhält eine Strafzumessung oder Bewährungsentscheidung, die vom COMPAS-Score beeinflusst wurde. Hat keinen Zugang zur internen Logik des Scores und keine effektive Möglichkeit, ihn anzufechten.',
+        blame: 'Keine Verantwortung — aber alle Konsequenzen (ggf. Freiheitsentzug)',
+        legal: null
+      },
+      {
+        icon: '⚖️',
+        bg: '#e3f2fd',
+        name: 'Richter:in',
+        role: 'Betrieb',
+        detail: '„Ich verwende den Score als ein Instrument unter anderen." Das Gericht verweist auf den Algorithmus als unterstützendes Werkzeug — und beansprucht die endgültige Entscheidung für sich. Automation Bias: In der Praxis dominiert der Score häufig das Urteil.',
+        blame: '→ Verweist auf: Score als „objektive" Grundlage',
+        legal: '<strong>Verfassungsrecht:</strong> Recht auf Begründung jeder Entscheidung.'
+      },
+      {
+        icon: '🏛️',
+        bg: '#f3e5f5',
+        name: 'Justiz / Behörde',
+        role: 'Deployment',
+        detail: '„Wir haben das System zur Entscheidungsunterstützung eingeführt." Die Behörde hat beschlossen, COMPAS einzusetzen, ohne vollständige Überprüfung der Diskriminierungsrisiken. Der Hersteller wurde nicht zur Offenlegung verpflichtet.',
+        blame: '→ Verweist auf: Modellhersteller (Northpointe)',
+        legal: '<strong>DSGVO Art. 22:</strong> Verbot vollständig automatisierter Entscheidungen mit erheblichen Auswirkungen.'
+      },
+      {
+        icon: '💼',
+        bg: '#e8f5e9',
+        name: 'Northpointe (Hersteller)',
+        role: 'Entwicklung',
+        detail: '„Das Modell ist kommerziell vertraulich." Northpointe verweigerte die Offenlegung der Modelllogik unter Verweis auf Geschäftsgeheimnisse. US-Gerichte akzeptierten dies — die Betroffenen hatten keine Möglichkeit, den Score zu überprüfen.',
+        blame: '→ Verweist auf: Vertragspartner (Gerichte) und Trainingsdaten',
+        legal: '<strong>EU AI Act Art. 13:</strong> In der EU wäre dieser Ansatz bei Hochrisiko-KI nicht zulässig.'
+      },
+      {
+        icon: '📊',
+        bg: '#fce4ec',
+        name: 'Proxy-Daten & Modell',
+        role: 'Keine Rechtspersönlichkeit',
+        detail: 'Das Modell nutzte keine explizite Rasse als Merkmal — aber Proxy-Variablen (Postleitzahl, Familienvorstrafen), die stark mit Rasse korrelieren. Die historische Diskriminierung ist in den Daten eingeschrieben und wird durch das Modell reproduziert.',
+        blame: 'Keine Haftung möglich — Kette endet hier',
+        legal: null
+      }
+    ],
+    bars: { dev: 20, dep: 25, op: 15, model: 40 }
+  },
+  recruiting: {
+    title: 'Recruiting-Algorithmus (Bewerbungsranking)',
+    actors: [
+      {
+        icon: '👩‍💼',
+        bg: '#fff3e0',
+        name: 'Abgelehnte Bewerberin',
+        role: 'Betroffene',
+        detail: 'Erhält keine Einladung zum Vorstellungsgespräch. Der Ablehnungsgrund lautet: „Das Profil entspricht nicht unseren Anforderungen." Keine Auskunft über den Ranking-Score, keine Möglichkeit zur Anfechtung.',
+        blame: 'Keine Verantwortung — aber alle Konsequenzen (Jobverlust)',
+        legal: null
+      },
+      {
+        icon: '👥',
+        bg: '#e3f2fd',
+        name: 'HR-Sachbearbeitung',
+        role: 'Betrieb',
+        detail: '„Das System hat die Kandidat:innen vorausgewählt, wir haben die finale Entscheidung getroffen." In der Praxis werden oft nur die Top-Ranked-Profile überhaupt gesichtet — die algorithmische Vorselektion ist de facto endgültig.',
+        blame: '→ Verweist auf: Ranking-Algorithmus',
+        legal: '<strong>AGG (Allg. Gleichbehandlungsgesetz):</strong> Diskriminierungsschutz gilt auch bei algorithmischer Vorselektion.'
+      },
+      {
+        icon: '🏢',
+        bg: '#f3e5f5',
+        name: 'Unternehmen / HR-Abteilung',
+        role: 'Deployment',
+        detail: '„Wir haben ein marktübliches HR-System eingesetzt." Das Unternehmen hat den Algorithmus konfiguriert und den Einsatzbereich definiert — aber die Diskriminierungsrisiken nicht vollständig geprüft (wie Amazon 2018).',
+        blame: '→ Verweist auf: Softwareanbieter',
+        legal: '<strong>EU AI Act:</strong> HR-Systeme zur Bewerberauswahl gelten als Hochrisiko-KI (Anhang III).'
+      },
+      {
+        icon: '💻',
+        bg: '#e8f5e9',
+        name: 'Softwareanbieter',
+        role: 'Entwicklung',
+        detail: '„Das Modell hat auf historischen Einstellungsentscheidungen gelernt — die waren die Grundlage für die Optimierung." Der Anbieter argumentiert, das Modell spiegele lediglich historische Muster wider. Die Zielfunktion war: maximale Ähnlichkeit mit erfolgreichen Einstellungen der Vergangenheit.',
+        blame: '→ Verweist auf: Historische Trainingsdaten des Kunden',
+        legal: '<strong>EU AI Act Art. 13:</strong> Hochrisiko-KI muss Logging, Transparenz und Dokumentation der Grenzen ermöglichen.'
+      },
+      {
+        icon: '📊',
+        bg: '#fce4ec',
+        name: 'Historische Einstellungsdaten',
+        role: 'Keine Rechtspersönlichkeit',
+        detail: 'Wenn in der Vergangenheit überwiegend Männer eingestellt wurden, lernt das Modell: „männliche Profile sind erfolgreicher." Merkmale wie Namensform, Hochschule, Lücken im Lebenslauf (Elternzeit) werden zu Proxies für Geschlecht. Daten können nicht haftbar gemacht werden.',
+        blame: 'Keine Haftung möglich — Kette endet hier',
+        legal: null
+      }
+    ],
+    bars: { dev: 30, dep: 35, op: 20, model: 15 }
+  }
+};
+
+var currentScenario = 'kredit';
+var openIdx = null;
+
+function loadScenario(key) {
+  currentScenario = key;
+  openIdx = null;
+  var sc = scenarios[key];
+  document.getElementById('scenarioTitle').textContent = sc.title;
+  // update bars
+  document.getElementById('bar-dev').style.width = sc.bars.dev + '%';
+  document.getElementById('val-dev').textContent = sc.bars.dev + '%';
+  document.getElementById('bar-dep').style.width = sc.bars.dep + '%';
+  document.getElementById('val-dep').textContent = sc.bars.dep + '%';
+  document.getElementById('bar-op').style.width = sc.bars.op + '%';
+  document.getElementById('val-op').textContent = sc.bars.op + '%';
+  document.getElementById('bar-model').style.width = sc.bars.model + '%';
+  document.getElementById('val-model').textContent = sc.bars.model + '%';
+  renderChain(sc);
+  setTimeout(reportHeight, 100);
+}
+
+function renderChain(sc) {
+  var chain = document.getElementById('chainEl');
+  var html = '';
+  for (var i = 0; i < sc.actors.length; i++) {
+    var a = sc.actors[i];
+    var isOpen = openIdx === i;
+    html += '<div class="chain-item' + (isOpen ? ' selected' : '') + '" onclick="toggleActor(' + i + ')" id="actor-' + i + '">';
+    html += '<div class="item-header">';
+    html += '<div class="item-icon" style="background:' + a.bg + '">' + a.icon + '</div>';
+    html += '<div style="flex:1"><div class="item-name">' + a.name + '</div><div class="item-role">' + a.role + '</div></div>';
+    html += '<div class="item-chevron">▾</div>';
+    html += '</div>';
+    html += '<div class="item-detail"><div class="item-detail-inner">';
+    html += '<div class="blame-tag">' + a.blame + '</div>';
+    html += '<p>' + a.detail + '</p>';
+    if (a.legal) html += '<div class="legal-ref">' + a.legal + '</div>';
+    html += '</div></div>';
+    html += '</div>';
+    if (i < sc.actors.length - 1) {
+      html += '<div class="chain-connector blame"><div class="arrow-bubble">verweist weiter ↓</div></div>';
+    }
+  }
+  chain.innerHTML = html;
+}
+
+function toggleActor(i) {
+  if (openIdx === i) {
+    openIdx = null;
+  } else {
+    openIdx = i;
+  }
+  var sc = scenarios[currentScenario];
+  renderChain(sc);
+  setTimeout(reportHeight, 200);
+}
+
+function reportHeight() {
+  var h = document.body.scrollHeight;
+  window.parent.postMessage({ iframeHeight: h }, '*');
+}
+
+// init
+loadScenario('kredit');
+</script>
+
+
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

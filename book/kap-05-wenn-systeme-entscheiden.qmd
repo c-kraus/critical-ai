@@ -1,0 +1,279 @@
+```{=html}
+<script>
+window.addEventListener('message', function (e) {
+  if (e.data && typeof e.data.iframeHeight === 'number') {
+    var frames = document.querySelectorAll('iframe');
+    frames.forEach(function (f) {
+      try {
+        if (f.contentWindow === e.source) {
+          f.style.height = (e.data.iframeHeight + 16) + 'px';
+        }
+      } catch (err) {}
+    });
+  }
+});
+</script>
+```
+
+## Wenn ein System „entscheidet" — was wirklich passiert
+
+In Kapitel 4 haben wir die wichtigste Unterscheidung zwischen prädiktiver und generativer KI erarbeitet: Beide Typen bringen unterschiedliche Risikoprofile mit sich, aber ein Merkmal teilen sie unabhängig von ihrer Architektur. Ob ein Sprachmodell einen Text produziert oder ein klassifizierendes Modell einen Kreditantrag bewertet — in beiden Fällen spricht die Öffentlichkeit von einer „Entscheidung", die das System trifft. Dieses Kapitel hinterfragt genau diesen Begriff.
+
+Das Wort „entscheiden" impliziert Absicht, Bewusstsein und moralische Verantwortungsfähigkeit. Ein Mensch, der eine Entscheidung trifft, kann nach seinen Gründen gefragt werden. Er kann seinen Fehler einsehen und sich entschuldigen. Er kann umdenken, wenn sich der Kontext verändert. Nichts davon trifft auf ein KI-System zu. Was aus der Außenperspektive wie eine Entscheidung aussieht, ist im Kern eine **statistische Schätzung**: Das Modell berechnet Wahrscheinlichkeiten auf der Basis historischer Muster in Trainingsdaten und gibt einen Score aus, der anschließend mit einem vorab definierten Schwellenwert verglichen wird. Unterhalb des Schwellenwerts: Ablehnung. Oberhalb: Genehmigung. Kein Deliberationsprozess, kein Abwägen, keine Empathie.
+
+Das folgende Gegenüber macht die Lücke zwischen dem, was ein System *ausgibt*, dem, was es zu sein *scheint*, und dem, was es *wirklich ist*, greifbar:
+
+| Systemausgabe | Erscheint als | Ist in Wirklichkeit |
+|---|---|---|
+| „Kreditantrag abgelehnt" | Entscheidung | Wahrscheinlichkeitsscore unter Schwellenwert |
+| „Kandidat:in nicht eingeladen" | Urteil | Ranking-Score basierend auf historischen Einstellungsmustern |
+| „Patient:in Risikostufe 3" | Diagnose | Aggregierter Wahrscheinlichkeitswert aus Merkmalskombinationen |
+| „Verdächtig" (Rückfallprognose) | Einschätzung | Korrelation mit demographischen Proxy-Variablen (Hilfsmerkmalen, die mit geschützten Eigenschaften wie Herkunft korrelieren) |
+
+: Systemausgaben und ihre wahre Natur {.striped}
+
+Die Tabelle zeigt ein grundlegendes Missverständnis, das im gesellschaftlichen Umgang mit KI weitreichende Konsequenzen hat: Wir erleben die Ausgabe als qualitatives Urteil, während das System lediglich eine Zahl produziert. Zwischen dem Score und dem sozialen Akt, einem Menschen den Kredit zu verweigern oder ihn nicht zum Vorstellungsgespräch einzuladen, liegt ein normatives Deutungsgerüst — das aber unsichtbar bleibt.
+
+::: {.flip-card}
+#### Statistische Schätzung
+Was ein KI-System bei einer „Entscheidung" wirklich tut: Es berechnet einen Wahrscheinlichkeitswert auf Basis trainierter Muster und vergleicht ihn mit einem vordefinierten Schwellenwert. Kein Abwägen, keine Intention — nur Mathematik, die auf historischen Daten operiert.
+:::
+
+::: {.flip-card}
+#### Schwellenwert
+Der Grenzwert, ab dem ein Wahrscheinlichkeitsscore in eine binäre Ausgabe umgewandelt wird: genehmigt / abgelehnt, sicher / unsicher, einzuladen / nicht einzuladen. Die Festlegung dieses Schwellenwerts ist eine normative Entscheidung — sie bestimmt, wie viele falsch-positive und falsch-negative Fälle akzeptiert werden.
+:::
+
+### Maschinenoptimierung gegen menschliches Urteil
+
+Menschliches Urteilsvermögen ist imperfekt und anfällig für Vorurteile — das ist unbestritten. Doch es besitzt Fähigkeiten, die mathematische Optimierung strukturell nicht replizieren kann: Empathie, ethische Überlegung, Kontextverständnis und den Umgang mit wirklich neuartigen Situationen, für die es keine Trainingsdaten gibt. Menschen können *Ambivalenz aushalten* — einem Fall standhalten, der sich nicht sauber in eine Kategorie fügt, und trotzdem handeln.
+
+KI-Ausgaben sind demgegenüber Optimierungsergebnisse für eine mathematische Zielfunktion. Das macht sie exzellent bei der Interpolation bekannter Muster: Wenn ein Fall genau dem ähnelt, was das Modell während des Trainings gesehen hat, kann es sehr akkurat sein. Bei sogenannten *Edge Cases* — Grenzfällen, Ausnahmen, neuartigen Konstellationen — versagen selbst hochentwickelte Modelle oft auf vorhersagbare Weise. Wie ein Forschungsbericht es auf den Punkt bringt: „AI systems follow predetermined rules and are often unable to adapt to novel or edge cases." Das ist keine Schwäche, die mit mehr Trainingsdaten vollständig behoben wird — es ist eine strukturelle Eigenschaft statistischer Modelle.
+
+Daraus folgt eine klare normative Empfehlung: KI-Systeme sollten als *Entscheidungsunterstützung* (*decision support*) eingesetzt werden, nicht als autonome Entscheidungsträger. Das Modell liefert eine Einschätzung; ein Mensch trifft die Entscheidung und übernimmt Verantwortung für sie. Wo diese Grenze heute in der Praxis gezogen wird — und ob sie überhaupt eingehalten wird —, ist eine der zentralen Fragen der KI-Regulierung.
+
+::: {.quick-check}
+Ein Finanzunternehmen setzt einen KI-Algorithmus zur Kreditvergabe ein. Das Modell erreicht 94 % Genauigkeit auf historischen Testdaten. Was ist die wichtigste Einschränkung dieses Befundes?
+
+- 94 % Genauigkeit bedeutet, dass das Modell in fast allen Fällen die richtige Entscheidung trifft
+- Das Modell ist zu komplex, um überhaupt eingesetzt zu werden
+- **Hohe Genauigkeit auf historischen Daten sagt nichts darüber aus, wie das Modell mit neuartigen Fällen oder strukturell unterrepräsentierten Gruppen umgeht — und reproduziert möglicherweise historische Ungleichheiten**
+:::
+
+Das folgende Widget macht sichtbar, was hinter einer scheinbar einfachen Systemausgabe steckt — von der Zahl auf dem Bildschirm bis zu den historischen Ungleichheiten, die in den Trainingsdaten eingefroren sind.
+
+::: {.widget}
+<iframe src="widgets/kapitel-05/widget-schichten-aufdecker.html"
+        width="100%" height="600px"
+        frameborder="0" style="border:none;"
+        title="Was steckt hinter der Entscheidung? — Schicht-für-Schicht-Aufdecker einer KI-Systemausgabe">
+</iframe>
+:::
+
+### Warum das Framing als „Entscheidung" zählt
+
+Die Sprache, die wir für KI-Ausgaben verwenden, ist nicht neutral. Wer von einer algorithmischen „Entscheidung" spricht, suggeriert, dass dieselben Maßstäbe gelten wie für menschliche Entscheidungen: Begründungspflicht, Anfechtbarkeit, moralische Zurechenbarkeit. Wer dagegen von einer „statistischen Schätzung" spricht, öffnet den Blick für die eigentliche Frage: Wer hat den Schwellenwert gesetzt? Wessen Daten lagen dem Training zugrunde? Wessen Interessen optimiert das Modell?
+
+Das Framing entscheidet, ob wir nach technischer Genauigkeit fragen oder nach normativer Legitimation. In einem Rechtsstaat, in dem Entscheidungen über Menschen begründet, überprüfbar und anfechtbar sein müssen, ist diese Unterscheidung keine akademische Spitzfindigkeit — sie ist eine demokratische Grundfrage.
+
+## Das Black-Box-Problem: Opazität und ihre Ursachen
+
+Wenn ein KI-System eine Ausgabe produziert, stellt sich unmittelbar die Frage: Warum? Für den Kredit abgelehnten Menschen, den nicht eingeladenen Bewerber, die Sozialleistungsempfängerin mit Risikoeinstufung. Die ehrliche Antwort lautet in vielen Fällen: Das wissen wir nicht genau. Das ist das ***Black-Box*-Problem**.
+
+Als *Black Box* bezeichnen wir ein System, dessen interne Logik für Außenstehende — und oft auch für Insider — nicht einsehbar ist. Das Modell transformiert Eingaben in Ausgaben, aber der Mechanismus dieser Transformation bleibt verborgen. Die Informatikwissenschaftlerin Jenna Burrell hat 2016 eine einflussreiche Taxonomie der Opazität vorgeschlagen, die drei strukturell unterschiedliche Ursachen unterscheidet.
+
+Die erste Ursache ist **intentionale Geheimhaltung**: Unternehmen schützen ihre Modelle als Geschäftsgeheimnisse. Der Algorithmus, der entscheidet, welche Nachrichten in einem sozialen Netzwerk prominent angezeigt werden, ist proprietär — seine genaue Logik ist nicht öffentlich zugänglich, weil sie einen Wettbewerbsvorteil darstellt. Diese Form der Opazität ist eine Wahl, keine technische Notwendigkeit.
+
+Die zweite Ursache ist **technische Unverständlichkeit**: Selbst wenn ein Unternehmen seinen Quellcode vollständig offenlegen würde, wäre dieser Code für die allermeisten Menschen — einschließlich Journalist:innen, Rechtsanwält:innen, Betroffenen und Richter:innen — schlicht nicht lesbar. Code offenzulegen ist nicht dasselbe, wie ihn verständlich zu machen.
+
+Die dritte Ursache ist die folgenreichste und konzeptuell anspruchsvollste: **inhärente Komplexität**. Tiefe neuronale Netze mit Hunderten von Schichten und Milliarden von Parametern lassen sich nicht auf einfache Wenn-dann-Regeln zurückführen. Das ist keine Frage mangelnden Aufwands — es ist eine fundamentale Eigenschaft dieser Modelle. Selbst die Entwickler:innen eines Sprachmodells können nicht vollständig erklären, warum das Modell in einem bestimmten Fall eine bestimmte Ausgabe produziert. Wie es in der Fachliteratur präzise beschrieben wird: „When a system relies on millions of non-linear parameters, human oversight becomes severely restricted."
+
+::: {.flip-card}
+#### Black Box
+Ein System, dessen interne Entscheidungslogik für Beobachter:innen — und häufig auch für die Entwickler:innen selbst — nicht einsehbar ist. Die Opazität entsteht durch intentionale Geheimhaltung, technische Unverständlichkeit oder die inhärente Komplexität des Modells.
+:::
+
+::: {.drag-exercise}
+Die *Opazität* eines KI-Systems hat drei Ursachen: intentionale *Geheimhaltung* durch Unternehmen, technische *Unverständlichkeit* des Codes und die *inhärente Komplexität* tiefer neuronaler Netze.
+:::
+
+### Erklärbarkeit als Antwort — und ihre Grenzen
+
+Auf das Black-Box-Problem reagiert die Forschung mit dem Feld der *Explainable AI* (XAI) — erklärbaren KI-Systemen. Techniken wie LIME (*Local Interpretable Model-agnostic Explanations*) oder SHAP (*SHapley Additive exPlanations*) können post-hoc Erklärungen produzieren: Sie zeigen, welche Eingabe-Merkmale bei einer konkreten Ausgabe am stärksten gewichtet wurden. Ein Kreditablehnungsmodell könnte auf diese Weise zeigen: „Das Hauptmerkmal für diese Ablehnung war das Merkmal ‚Wohnregion'."
+
+Diese Erklärungen sind nützlich — aber sie sind keine vollständige Antwort auf das Opazitätsproblem. Sie sind vereinfachende Näherungen komplexer interner Strukturen, die ihrerseits interpretiert werden müssen. Und sie beantworten die normativste Frage nicht: Ob es *richtig* war, dieses Merkmal überhaupt zu verwenden.
+
+::: {.case-study}
+#### NHS-Ressourcenallokation und der „Computer sagt Nein"-Effekt
+
+Im britischen National Health Service (NHS) und in verschiedenen europäischen Sozialbehörden wurden algorithmusbasierte Systeme eingeführt, die Ressourcenzuteilungen — Pflegestunden, Sozialleistungen, Behandlungsprioritäten — unterstützen oder automatisieren sollen. Betroffene berichten regelmäßig von einer Erfahrung, die als „Computer sagt Nein" bekannt geworden ist: Die Ablehnung eines Antrags wird mit dem Verweis auf das System begründet, eine Begründung für die Logik des Systems kann oder will der Sachbearbeiter aber nicht geben.
+
+Das Muster ist strukturell: Die menschliche Sachbearbeiter:in verweist auf den Algorithmus. Der Algorithmus ist eine Black Box. Der Betroffene hat keinen Ansprechpartner, der die Entscheidung inhaltlich verantworten kann.
+
+::: {.solution}
+**Was das zeigt:** Das Black-Box-Problem erzeugt nicht nur technische Intransparenz — es erzeugt institutionelle Verantwortungslosigkeit. Wenn weder die Sachbearbeiter:in noch das System inhaltlich Rechenschaft ablegen können, fehlt die grundlegende Voraussetzung eines fairen Verfahrens: die Möglichkeit, eine Entscheidung zu verstehen und anzufechten. Genau dieses Recht — auf Erklärung und Anfechtung automatisierter Entscheidungen — ist ein zentrales Motiv hinter Artikel 22 der DSGVO und den Transparenzpflichten des EU AI Act, die in Modul 2 behandelt werden.
+:::
+:::
+
+::: {.flip-card}
+#### DSGVO Art. 22 — Verbot automatisierter Entscheidungen
+Artikel 22 der DSGVO enthält ein grundsätzliches **Verbot vollständig automatisierter Einzelentscheidungen**, die für eine Person erhebliche Auswirkungen haben — z. B. Kreditablehnung, Entlassung oder Versicherungseinstufung. Ausnahmen sind nur unter engen Bedingungen möglich (Einwilligung, Vertragserfüllung, gesetzliche Grundlage). In jedem Fall besteht das Recht, die Entscheidung durch einen Menschen überprüfen zu lassen, den eigenen Standpunkt darzulegen und die Entscheidung anzufechten.
+:::
+
+Die interaktive Taxonomie unten ermöglicht es, alle drei Ursachen der Black-Box-Opazität nach Burrell direkt zu vergleichen — inklusive ihrer Behebbarkeit und der jeweils relevanten regulatorischen Antworten.
+
+::: {.widget}
+<iframe src="widgets/kapitel-05/widget-black-box-taxonomie.html"
+        width="100%" height="620px"
+        frameborder="0" style="border:none;"
+        title="Die drei Ursachen der Black-Box-Opazität — interaktive Taxonomie nach Jenna Burrell">
+</iframe>
+:::
+
+### Regulatorische Konsequenzen der Opazität
+
+Opazität ist nicht nur ein technisches Problem — sie ist ein Rechtsproblem. Wer eine Entscheidung nicht verstehen kann, kann sie nicht anfechten. Dieser Grundsatz ist in europäischen Rechtsordnungen tief verankert. Die DSGVO verankert in Art. 22 ein Recht auf menschliche Überprüfung automatisierter Entscheidungen. Der EU AI Act schreibt in Art. 13 vor, dass Hochrisiko-KI-Systeme so gestaltet sein müssen, dass ihr Betrieb für Nutzer:innen hinreichend transparent ist — einschließlich einer Dokumentation, die es ermöglicht, die Outputs zu interpretieren und zu kontrollieren.
+
+Transparenzpflichten allein lösen das Opazitätsproblem nicht. Aber sie verschieben die Beweislast: Nicht mehr die Betroffenen müssen beweisen, dass ein System falsch lag — die Betreiber müssen nachweisen können, dass es funktioniert und auf legitime Weise funktioniert.
+
+## Der Accountability Gap — wer ist verantwortlich?
+
+Stellen Sie sich vor: Ein Algorithmus stuft Sie als Hochrisikofall ein — und Sie werden deshalb für einen Job, einen Kredit oder eine medizinische Behandlung abgelehnt. Wen rufen Sie an? Den Sachbearbeiter? Der verweist auf das System. Den Systembetreiber? Der verweist auf den Hersteller. Den Hersteller? Der verweist auf die Trainingsdaten. Die Daten kann man nicht verklagen. Am Ende dieser Kette steht eine Person, die Unrecht erlitten hat — und niemanden, der dafür geradestehen muss.
+
+Wenn ein KI-System einem Menschen den Job, den Kredit oder die medizinische Versorgung verweigert, stellt sich eine Frage, die einfach klingt, aber juristisch und ethisch überaus schwierig ist: **Wer ist verantwortlich?**
+
+Die Entwickler:innen des Modells? Sie haben den Algorithmus entworfen, aber nicht festgelegt, in welchem Kontext er eingesetzt wird. Die Organisation, die das System einsetzt? Sie hat das Modell lizenziert oder eingekauft, versteht seine interne Logik aber oft selbst nicht vollständig. Das Modell selbst? Es hat keine Rechtspersönlichkeit und ist damit rechtlich nicht haftbar. Die Trainingsdaten? Sie können nicht verklagt werden.
+
+Dieses strukturelle Verantwortungsvakuum wird in der Forschung als *Accountability Gap* bezeichnet — die **Accountability-Lücke**. Das Phänomen ist nicht neu, aber KI-Systeme verschärfen es systematisch: Je komplexer das Modell, je mehr Akteur:innen an seiner Entwicklung und Implementierung beteiligt waren, desto diffuser wird die Zurechnungsfähigkeit von Verantwortung. Wie es in der wissenschaftlichen Literatur treffend formuliert wird: „No single human can be held fully accountable, given the autonomous nature of the learning process."
+
+::: {.flip-card}
+#### Accountability Gap
+Die strukturelle Lücke zwischen dem Schaden, den ein KI-System verursacht, und der Möglichkeit, einen konkreten Menschen oder eine Organisation dafür verantwortlich zu machen. Entsteht, weil Entwicklung, Deployment und Betrieb auf viele Akteur:innen verteilt sind und das Modell selbst keine Rechtspersönlichkeit besitzt.
+:::
+
+### Automation Bias — wenn Menschen aufhören zu denken
+
+Die Accountability-Lücke wird durch ein psychologisches Phänomen verschärft, das als *Automation Bias* bekannt ist: die Tendenz von Menschen, computergenierten Ausgaben zu vertrauen und das eigene Urteil zugunsten des Systems abzuschalten — selbst wenn sichtbare Hinweise darauf hindeuten, dass das System falsch liegt.
+
+*Automation Bias* ist nicht Dummheit oder Bequemlichkeit, sondern ein rationaler Adaptionsmechanismus: In Kontexten, in denen Systeme zuverlässig und präzise arbeiten, ist es effizient, ihnen zu vertrauen. Das Problem entsteht, wenn dieser Vertrauensbonus unkritisch auf Situationen übertragen wird, in denen das System fehlerhaft ist — oder in denen der Einsatz des Systems von vorneherein normativ fragwürdig ist.
+
+Das praktische Ergebnis von Automation Bias ist eine **Verantwortungsverschiebung auf die Maschine**: Die Sachbearbeiter:in, die das Systemergebnis übernimmt, ohne es zu prüfen, fühlt sich nicht verantwortlich — das System hat ja „entschieden". Das System kann keine Verantwortung übernehmen. Die Organisation verweist auf den Algorithmus. Der Hersteller verweist auf den Vertragspartner. Am Ende dieser Kette steht die betroffene Person — ohne Ansprechpartner.
+
+Diese Klassifikationen haben reale soziale Konsequenzen. Wie die Soziologin Ruha Benjamin betont, bewegen sich solche algorithmischen Bewertungen in die „Architektur sozialer Institutionen" — sie werden nicht als individuelle Fehlentscheidungen erlebt, sondern als objektive Fakten über eine Person, die Zugang zu Ressourcen, Chancen und Rechten strukturiert.
+
+Dass Automation Bias kein Randphänomen ist, sondern eine systemische Gefahr, hat der europäische Gesetzgeber ausdrücklich anerkannt. Artikel 14 des EU AI Act verpflichtet Anbieter von Hochrisiko-KI-Systemen, wirksame menschliche Aufsichtsmaßnahmen einzubauen — konkret: Personen, die das System überwachen, müssen in der Lage sein, Ausgaben zu erkennen, anzuzweifeln und bei Bedarf das System zu übergehen oder abzuschalten (Art. 14 Abs. 1–4 EU AI Act). Human Oversight ist damit nicht nur eine ethische Empfehlung, sondern eine Rechtspflicht.
+
+::: {.quick-check}
+Eine Sachbearbeiter:in im Jobcenter übernimmt die Empfehlung eines KI-Systems, ohne sie zu prüfen, obwohl ihr Aktenkenntnis sagt, dass der Fall untypisch ist. Was beschreibt dieses Verhalten am treffendsten?
+
+- Effiziente Arbeitsteilung zwischen Mensch und Maschine
+- **Automation Bias — das unkritische Vertrauen in computergenerierte Ausgaben, das eigenes Urteilsvermögen außer Kraft setzt**
+- Ein Fehler, der nur bei unzureichend ausgebildetem Personal auftritt
+:::
+
+::: {.case-study}
+#### COMPAS und die Rückfallprognose in der US-amerikanischen Justiz
+
+COMPAS (*Correctional Offender Management Profiling for Alternative Sanctions*) ist ein kommerzieller Algorithmus, der seit den 1990er Jahren in mehreren US-Bundesstaaten zur Einschätzung des Rückfallrisikos von Straftäter:innen eingesetzt wird — als Entscheidungsunterstützung bei Bewährungs- und Strafzumessungsentscheidungen. Das System erzeugt einen Score von 1 bis 10.
+
+2016 analysierte das Investigativ-Medium *ProPublica* mehr als 7.000 Fälle aus Broward County, Florida. Ihr Befund: Das Modell stufte schwarze Angeklagte, die in der Folge *nicht* rückfällig wurden, doppelt so häufig als Hochrisikogruppe ein wie weiße Angeklagte. Umgekehrt wurde das Risiko weißer Angeklagter, die tatsächlich wieder straffällig wurden, systematisch unterschätzt. Das Modell arbeitete ohne explizites Rassemerkmal — es nutzte demographische Proxy-Variablen, die mit Rasse korrelieren: Postleitzahl, Sozialstatus der Familie, Vorstrafen in der Verwandtschaft.
+
+Der Hersteller Northpointe wies die Kritik zurück und verwies auf die kommerzielle Vertraulichkeit des Modells. Gerichte akzeptierten den Score als Entscheidungsgrundlage, ohne Zugang zur internen Logik des Modells zu erhalten.
+
+::: {.solution}
+**Was der Fall zeigt:** Accountability Gap und Black-Box-Problem verbinden sich hier zu einer doppelten Ohnmacht: Betroffene können weder erfahren, wie das System zu seinem Urteil kam (Black Box), noch können sie jemanden konkret für eine fehlerhafte Einstufung verantwortlich machen (Accountability Gap). Das System klassifiziert Menschen mit realen Konsequenzen für Freiheit und Lebenschancen — ohne dass die Klassifikationslogik überprüfbar, anfechtbar oder irgendeiner Instanz zurechenbar wäre. Der Fall ist ein Paradebeispiel dafür, warum die Europäische Union in Artikel 13 und 14 des EU AI Act explizite Transparenzpflichten für KI-Systeme in der Strafjustiz vorschreibt — und warum die DSGVO ein Recht auf Erklärung bei automatisierten Einzelentscheidungen verankert.
+:::
+:::
+
+### Das Drei-Ebenen-Modell der Verantwortung
+
+Um den Accountability Gap bei jedem beliebigen KI-System zu analysieren, bietet sich ein einfaches Drei-Ebenen-Modell an: **Entwicklung** — wer hat das Modell gebaut und die Architektur festgelegt? **Deployment** — wer hat das Modell in einen konkreten Kontext eingesetzt und konfiguriert? **Betrieb** — wer führt das System täglich aus und interpretiert seine Ausgaben?
+
+Verantwortung diffundiert, weil auf jeder dieser Ebenen andere Akteur:innen tätig sind, die jeweils auf die anderen verweisen können. Beim COMPAS-Fall: Der Entwickler (Northpointe) verweist auf die Gerichte als Deployer. Die Gerichte verweisen auf den Algorithmus als Werkzeug. Die Sachbearbeiter:innen verweisen auf das Urteil der Richter:innen. Die betroffene Person bleibt ohne Ansprechpartner.
+
+Diese Drei-Ebenen-Struktur lässt sich auf jedes algorithmische System anwenden — von der Kreditvergabe bis zur medizinischen Triage — und macht sichtbar, wo Rechenschaftspflichten fehlen oder absichtlich unscharf gelassen werden.
+
+Das folgende interaktive Netzwerk zeigt für drei reale Szenarien, wie Verantwortung entlang der Akteurskette — von der betroffenen Person über Sachbearbeitung, Organisation und Entwickler:innen bis zu den Trainingsdaten — systematisch diffundiert.
+
+::: {.widget}
+<iframe src="widgets/kapitel-05/widget-accountability-netzwerk.html"
+        width="100%" height="700px"
+        frameborder="0" style="border:none;"
+        title="Accountability-Netzwerk: Wer ist verantwortlich? — Verantwortungsdiffusion in KI-Systemen">
+</iframe>
+:::
+
+## Eingebettete Werte: Warum automatisierte Entscheidungen nie neutral sind
+
+Das hartnäckigste Missverständnis über KI-Systeme ist der **Mythos der Objektivität**: die Annahme, dass eine automatisierte, datengetriebene Entscheidung per se neutraler, fairer und unvoreingenommener sei als eine menschliche Entscheidung. Daten lügen nicht. Algorithmen haben keine Vorurteile. Computer diskriminieren nicht.
+
+Dieses Kapitel hat bisher gezeigt, warum diese Annahme falsch ist. Nun soll sie von einer anderen Seite aus aufgebrochen werden: KI ist ein ***soziotechnisches System*** — untrennbar mit menschlicher Arbeit, kulturellen Werten und institutioneller Macht verknüpft. Es gibt keinen Punkt in der Entstehung eines KI-Systems, an dem normative Entscheidungen nicht getroffen werden.
+
+Schon die Definition des Ziels ist normativ: „Wer ist ein guter Mitarbeiter?" klingt wie eine objektive Frage, die sich empirisch beantworten lässt. In Wirklichkeit setzt sie eine Antwort auf eine tiefere Frage voraus: *Gemessen woran?* Produktivität in Stück pro Stunde? Bleiberate nach drei Jahren? Kundenzufriedenheitsbewertungen? Kollegiales Verhalten? Innovationsbeiträge? Jede dieser Metriken bevorzugt andere Mitarbeitertypen, belohnt andere Verhaltensweisen und benachteiligt andere Gruppen. Und keine davon ist eine rein technische Wahl — sie ist eine Wahl über Werte und Prioritäten.
+
+::: {.drag-exercise}
+Jede *Zielfunktion* in einem KI-System ist eine normative Entscheidung darüber, was *Erfolg* bedeutet — und wessen *Interessen* das System priorisiert.
+:::
+
+### Wessen Werte werden optimiert?
+
+Der Ökonom Maximilian Kasy (Universität Oxford) formuliert dies präzise: „The power to define these targets and objective functions rests almost entirely with the corporations developing and deploying these systems." KI-Systeme optimieren nicht für abstrakt-universelle Werte. Sie optimieren für die strategischen und finanziellen Interessen ihrer Entwickler:innen — Nutzerengagement, Umsatzmaximierung, Risikominimierung, Marktanteil.
+
+Das ist kein böswilliger Vorsatz. Es ist die logische Konsequenz daraus, wer die Zielfunktionen definiert — und für wen sie definiert werden. Ein Kreditvergabe-Algorithmus, der für eine Bank entwickelt wird, optimiert Bankgewinne, nicht gesellschaftliche Wohlfahrt. Ein Recruiting-Algorithmus, der für ein Unternehmen entwickelt wird, optimiert Einstellungseffizienz, nicht Chancengleichheit. Ein Rückfallprognosemodell, das für ein Strafvollzugsbudget entwickelt wird, optimiert Kosteneffizienz, nicht Gerechtigkeit.
+
+Diese Werte sind in den Modellen eingebettet und werden durch ihren Einsatz in die Praxis übertragen. Das wird zum gesellschaftlichen Problem, wenn diese Systeme nicht in kontrollierten kommerziellen Umgebungen operieren, sondern in öffentlichen Institutionen, die eigentlich anderen normativen Maßstäben verpflichtet sind: Gleichbehandlung, Verhältnismäßigkeit, Rechtsstaatlichkeit.
+
+::: {.flip-card}
+#### Soziotechnisches System
+Ein System, das technische Komponenten (Algorithmen, Daten, Infrastruktur) und soziale Komponenten (menschliche Arbeit, kulturelle Normen, institutionelle Macht) untrennbar kombiniert. KI-Systeme sind soziotechnische Systeme — sie können nicht isoliert von den gesellschaftlichen Bedingungen ihrer Entstehung und ihres Einsatzes verstanden werden.
+:::
+
+::: {.details}
+**Proxy-Diskriminierung und das Problem der Laplace-Illusion**
+
+Eine besonders subtile Form der Werteeinbettung ist die sogenannte *Proxy-Diskriminierung*: Ein Modell verwendet kein explizites Merkmal wie Geschlecht oder Herkunft — aber es verwendet Merkmale, die statistisch stark mit diesen Attributen korrelieren. Postleitzahl als Proxy für Ethnie. Namensform als Proxy für Herkunft. Hochschule als Proxy für Klassenzugehörigkeit.
+
+Diese Form der Diskriminierung ist schwer zu erkennen und schwer zu regulieren, weil das Modell formal keine geschützten Merkmale verwendet. Sie ist die technische Umsetzung einer soziologisch längst bekannten Einsicht: Gesellschaftliche Ungleichheit ist so tief in Daten eingeschrieben, dass selbst die Entfernung explizit diskriminierender Merkmale das Problem nicht löst — das Modell rekonstruiert sie aus dem Rest der Daten.
+
+Die *Laplace-Illusion* beschreibt die falsche Intuition, dass statistische Neutralität ethische Neutralität impliziert. Ein Modell, das alle Menschen rein nach statistischen Mustern behandelt, ist nicht neutral — es perpetuiert und verstärkt die Ungleichheiten, die in den Mustern enthalten sind.
+:::
+
+::: {.quick-check}
+Ein Recruiting-Algorithmus verwendet kein explizites Merkmal „Geschlecht". Trotzdem werden Bewerberinnen systematisch schlechter bewertet. Welche Erklärung ist am wahrscheinlichsten?
+
+- Das Modell hat einen technischen Fehler, der behoben werden kann
+- **Das Modell nutzt Proxy-Variablen, die statistisch mit Geschlecht korrelieren — ein strukturelles Problem, das durch Entfernen des Geschlechtsmerkmals allein nicht gelöst wird**
+- Das Ergebnis zeigt, dass Frauen objektiv schlechtere Bewerbungen einreichen
+:::
+
+<!-- Widget placeholder: [Proxy-Diskriminierungs-Simulator: Nutzer:innen entfernen schrittweise Merkmale aus einem Datensatz und sehen, wie Proxy-Variablen das diskriminierende Muster rekonstruieren] -->
+
+### KI als soziotechnisches System — was das bedeutet
+
+Der Begriff *soziotechnisches System* stammt aus der Wissenschafts- und Technikforschung (Science and Technology Studies, STS). Er bezeichnet Systeme, in denen technische Artefakte und soziale Strukturen so eng verflochten sind, dass sie nicht getrennt voneinander analysiert werden können. Nicht die Technik allein formt die Gesellschaft, und nicht die Gesellschaft allein formt die Technik — sie konstituieren sich gegenseitig.
+
+Auf KI-Systeme angewendet bedeutet das: Ein Modell, das in einer ungleichen Gesellschaft trainiert wird, ungleiche Daten verarbeitet und von ungleich verteilten Akteuren entwickelt und eingesetzt wird, reproduziert und verstärkt diese Ungleichheiten — nicht trotz seiner technischen Neutralität, sondern vermittels ihr. Wer KI-Systeme verändern will, muss deshalb auch die sozialen und institutionellen Strukturen adressieren, in denen sie entstehen und wirken.
+
+## Was folgt daraus — Brücke zu Modul 2
+
+Dieses Kapitel hat drei grundlegende Befunde erarbeitet, die sich gegenseitig verstärken.
+
+Erstens: Automatisierte Systeme treffen keine echten Entscheidungen. Sie produzieren statistische Schätzungen auf Basis historischer Muster. Das Framing als „Entscheidung" verschleiert diesen Unterschied — und damit auch die normative Verantwortung für die Wahl der Schwellenwerte, Zielfunktionen und Trainingsdaten.
+
+Zweitens: Diese Systeme sind nicht neutral. KI ist ein soziotechnisches System, in das normative Entscheidungen auf jeder Entwicklungsstufe eingebettet sind — von der Zielfunktion über die Trainingsdaten bis zur Wahl des Deployment-Kontexts. Wer die Zielfunktionen definiert, entscheidet, wessen Interessen das System optimiert.
+
+Drittens: Diese Systeme machen Verantwortung diffus. Die Verteilung von Entwicklung, Deployment und Betrieb auf viele Akteur:innen, kombiniert mit dem Black-Box-Charakter tiefer neuronaler Netze, erzeugt eine Accountability-Lücke. Automation Bias verstärkt sie, indem er menschliche Überprüfung ausschaltet.
+
+::: {.drag-exercise}
+Wenn KI-Systeme statistische *Schätzungen* produzieren, normative *Werte* einbetten und *Verantwortung* diffus machen, dann brauchen wir Mechanismen für *Transparenz*, *Aufsicht* und *Rechenschaft*.
+:::
+
+Diese drei Befunde führen zwingend zu einer Folgefrage, die rein technisch nicht beantwortet werden kann: Wie gestalten wir die gesellschaftlichen Rahmenbedingungen, unter denen solche Systeme eingesetzt werden dürfen?
+
+Das ist die Frage von Modul 2. Wenn automatisierte Systeme Entscheidungen imitieren, ohne Verantwortung tragen zu können, braucht die Gesellschaft Antworten auf drei Ebenen. **Transparenzpflichten**: Wer muss erklären, wie eine automatisierte Entscheidung zustande kam — und in welcher Form, damit Betroffene sie tatsächlich verstehen und anfechten können? **Aufsicht**: Welche menschliche Kontrolle ist notwendig, und bei welchen Hochrisikoanwendungen reicht decision support nicht aus? **Rechenschaftsmechanismen**: Wer haftet, wenn ein System Schaden anrichtet — und wie stellen wir sicher, dass die Kosten nicht allein bei den Betroffenen abgeladen werden?
+
+Diese Fragen sind nicht neu. Sie entsprechen Grundprinzipien des Rechtsstaats, die Jahrhunderte vor der KI entwickelt wurden: das Recht auf Begründung, das Recht auf Anfechtung, die Pflicht zur Verhältnismäßigkeit. Was neu ist, ist die Notwendigkeit, diese Prinzipien für eine technologische Realität zu übersetzen, in der Entscheidungslogik intransparent, Verantwortung fragmentiert und Skalierung so radikal ist, dass ein einzelnes Modell täglich Millionen von Entscheidungen beeinflusst.
+
+Genau das ist das Projekt der KI-Regulierung — und der Gegenstand von Modul 2.
+
+Das betrifft jeden von uns unmittelbar: Kreditentscheidungen, Jobvergabe, Versicherungsprämien, Sozialleistungseinstufungen — überall laufen heute bereits solche Systeme. Die Frage ist nicht ob, sondern wie wir sie gestalten wollen.

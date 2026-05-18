@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bias-Mechanismus: Von Daten zur Diskriminierung</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: #fff;
+    color: #1a1a2e;
+    padding: 1.5rem;
+  }
+  h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ff6a00;
+    margin-bottom: 0.35rem;
+  }
+  .subtitle {
+    font-size: 0.82rem;
+    color: #555;
+    margin-bottom: 1.25rem;
+    line-height: 1.5;
+  }
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .step-row {
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+  }
+  .step-axis {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 44px;
+    flex-shrink: 0;
+  }
+  .step-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #e9ecef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    transition: all 0.35s;
+    border: 2px solid transparent;
+  }
+  .step-row.active .step-dot {
+    background: #ff6a00;
+    border-color: #ff6a00;
+    box-shadow: 0 0 0 4px #fff5f0;
+  }
+  .step-row.done .step-dot {
+    background: #dee2e6;
+    border-color: #adb5bd;
+  }
+  .connector {
+    width: 2px;
+    background: #dee2e6;
+    flex: 1;
+    min-height: 8px;
+    margin: 2px 0;
+  }
+  .step-row.active .connector,
+  .step-row.done .connector { background: #ff6a00; opacity: 0.4; }
+  .step-card {
+    flex: 1;
+    margin-left: 10px;
+    margin-bottom: 8px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 0.7rem 0.9rem;
+    transition: all 0.35s;
+    border-left: 3px solid transparent;
+  }
+  .step-row.active .step-card {
+    background: #fff5f0;
+    border-left-color: #ff6a00;
+  }
+  .step-row.done .step-card { opacity: 0.55; }
+  .step-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 0.2rem;
+  }
+  .step-row.active .step-title { color: #ff6a00; }
+  .step-body {
+    font-size: 0.78rem;
+    color: #444;
+    line-height: 1.55;
+    display: none;
+  }
+  .step-row.active .step-body { display: block; }
+  .step-example {
+    font-size: 0.73rem;
+    color: #777;
+    font-style: italic;
+    margin-top: 0.3rem;
+  }
+  .cycle-tag {
+    display: inline-block;
+    background: #c0392b;
+    color: white;
+    font-size: 0.68rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 10px;
+    margin-top: 0.3rem;
+    font-weight: 700;
+  }
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.75rem;
+  }
+  .nav-btn {
+    padding: 0.4rem 1.1rem;
+    border-radius: 20px;
+    border: 2px solid #ff6a00;
+    background: transparent;
+    color: #ff6a00;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover:not(:disabled) { background: #ff6a00; color: white; }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .progress { font-size: 0.75rem; color: #888; }
+</style>
+</head>
+<body>
+<h2>Bias In → Bias Out: Der Mechanismus der Diskriminierung</h2>
+<p class="subtitle">Wie verwandeln sich historisch verzerrte Daten in eine sich selbst verstärkende Spirale? Klicke dich durch den fünfstufigen Mechanismus.</p>
+
+<div class="timeline" id="timeline"></div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev-btn" onclick="go(-1)" disabled>← Zurück</button>
+  <span class="progress" id="prog">Schritt 1 von 5</span>
+  <button class="nav-btn" id="next-btn" onclick="go(1)">Weiter →</button>
+</div>
+
+<script>
+const steps = [
+  {
+    icon: '📊',
+    title: 'Historisch verzerrte Daten',
+    body: 'Die Trainingsdaten spiegeln die Vergangenheit — einschließlich aller historischen Ungleichheiten. Minderheitenviertel sind in Kriminalstatistiken überrepräsentiert, weil sie historisch stärker kontrolliert wurden. Frauen fehlen in Tech-Einstellungsdaten, weil sie seltener eingestellt wurden.',
+    example: '→ Predictive Policing: 80 % der Verhaftungsdaten stammen aus nur drei Stadtteilen.',
+    cycle: false
+  },
+  {
+    icon: '🧠',
+    title: 'Algorithmus lernt statistische Muster',
+    body: 'Der Algorithmus sucht statistische Zusammenhänge — er „weiß" nicht, dass diese Muster auf historischer Diskriminierung beruhen. Er liest: „Wohnort X korreliert mit Rückzahlungsproblemen" und übernimmt dieses Muster als valides Signal.',
+    example: '→ Kreditscoring: Wohnort wird als Risikofaktor gelernt — ohne Diskriminierung zu beabsichtigen.',
+    cycle: false
+  },
+  {
+    icon: '⚖️',
+    title: 'Verzerrtes Modell trifft Entscheidungen',
+    body: 'Das trainierte Modell wird eingesetzt und trifft reale Entscheidungen: Wer bekommt Kredit? Wer wird als Risiko eingestuft? Welche Stadtteile erhalten mehr Polizeipatrouillen? Die eingebetteten Muster werden zu echten Konsequenzen.',
+    example: '→ Bewohner:innen von Stadtteil B werden systematisch abgelehnt — unabhängig von ihrer individuellen Lage.',
+    cycle: false
+  },
+  {
+    icon: '📋',
+    title: 'Entscheidungen erzeugen neue Daten',
+    body: 'Jede Entscheidung erzeugt neue Daten: Mehr Polizei in Stadtteil X → mehr Verhaftungen → mehr Datenpunkte, die „Stadtteil X = kriminell" bestätigen. Wer keinen Kredit bekommt, kann keine Kreditwürdigkeit aufbauen.',
+    example: '→ Die Entscheidungen des Systems werden selbst zu Trainingsdaten für das nächste Modell.',
+    cycle: false
+  },
+  {
+    icon: '🔄',
+    title: 'Der Kreislauf schließt sich',
+    body: 'Die neuen, noch stärker verzerrten Daten fließen ins nächste Training. Der Algorithmus „lernt": Die ursprüngliche Verzerrung war korrekt — das Muster hat sich bestätigt. Mit jeder Iteration verstärkt sich die Diskriminierung, nicht durch böse Absicht, sondern durch blinde Mustererkennung.',
+    example: '→ GIGO in Reinform: Bias In → Bias Out → noch mehr Bias In → …',
+    cycle: true
+  }
+];
+
+let cur = 0;
+
+function render() {
+  const tl = document.getElementById('timeline');
+  tl.innerHTML = '';
+  steps.forEach((s, i) => {
+    const isLast = i === steps.length - 1;
+    const state = i === cur ? 'active' : i < cur ? 'done' : '';
+    tl.innerHTML += `
+      <div class="step-row ${state}">
+        <div class="step-axis">
+          <div class="step-dot">${i < cur ? '✓' : s.icon}</div>
+          ${!isLast ? '<div class="connector"></div>' : ''}
+        </div>
+        <div class="step-card">
+          <div class="step-title">${s.title}</div>
+          <div class="step-body">
+            ${s.body}
+            <div class="step-example">${s.example}</div>
+            ${s.cycle ? '<span class="cycle-tag">↻ Rückkopplungsschleife</span>' : ''}
+          </div>
+        </div>
+      </div>`;
+  });
+  document.getElementById('prog').textContent = `Schritt ${cur+1} von ${steps.length}`;
+  document.getElementById('prev-btn').disabled = cur === 0;
+  document.getElementById('next-btn').textContent = cur === steps.length-1 ? '↺ Neustart' : 'Weiter →';
+}
+
+function go(d) {
+  if (d===1 && cur===steps.length-1) cur = 0;
+  else cur = Math.max(0, Math.min(steps.length-1, cur+d));
+  render();
+}
+render();
+</script>
+
+
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

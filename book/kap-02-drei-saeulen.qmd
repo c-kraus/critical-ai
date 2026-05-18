@@ -1,0 +1,180 @@
+```{=html}
+<script>
+window.addEventListener('message', function (e) {
+  if (e.data && typeof e.data.iframeHeight === 'number') {
+    var frames = document.querySelectorAll('iframe');
+    frames.forEach(function (f) {
+      try {
+        if (f.contentWindow === e.source) {
+          f.style.height = (e.data.iframeHeight + 16) + 'px';
+        }
+      } catch (err) {}
+    });
+  }
+});
+</script>
+```
+
+## Algorithmen — das Gehirn
+
+Aufbauend auf der Erkenntnis aus Kapitel 1, dass Künstliche Intelligenz (KI) keine autonome Intelligenz ist, sondern eine soziotechnische Assemblage — ein Gefüge aus menschlichen Entscheidungen, Infrastruktur und gesellschaftlichen Strukturen —, stellt sich die naheliegende Frage: Aus welchen konkreten Bestandteilen besteht ein KI-System eigentlich?
+
+Die Antwort lässt sich auf drei Grundelemente reduzieren, die zusammen wie ein Puzzle ineinandergreifen: **Algorithmen**, **Daten** und **Rechenleistung** (*Compute*). Keine dieser Säulen allein ergibt ein funktionsfähiges System — erst ihr Zusammenspiel macht maschinelles Lernen möglich. Jede dieser Säulen ist dabei keine neutrale Ressource, sondern das Ergebnis von Entscheidungen, die bestimmte Werte, Interessen und Machtverhältnisse einschreiben.
+
+Beginnen wir mit dem, was häufig als das „Gehirn" der KI bezeichnet wird: dem **Algorithmus**. Auf der grundlegendsten Ebene ist ein Algorithmus eine klar definierte Abfolge von Anweisungen, die ein Computer befolgt, um ein Problem zu lösen — vergleichbar einem Kochrezept, das präzise Schritt für Schritt vorschreibt, was zu tun ist. Ein Algorithmus für einen Spam-Filter der ersten Generation konnte so aussehen: „Prüfe, ob die E-Mail die Wörter ‚Gewinn', ‚kostenlos' oder ‚dringend' enthält — wenn ja, markiere als Spam." Diese explizit programmierten Wenn-dann-Regeln sind vollständig transparent und vollständig von Menschen verfasst.
+
+Modernes maschinelles Lernen (Machine Learning, ML) vollzieht hier einen fundamentalen Paradigmenwechsel. Statt Regeln manuell zu schreiben, entwirft man einen *Lernalgorithmus* und füttert ihn mit Beispielen: Tausende E-Mails, als Spam oder Nicht-Spam manuell gekennzeichnet. Der Algorithmus destilliert daraus selbst statistische Muster — er schreibt gewissermaßen sein eigenes Regelwerk. Das Ergebnis dieses Lernprozesses nennen wir **Modell**: ein mathematisches Artefakt aus Millionen von Gewichtungen und Parametern, das anschließend auf neue, unbekannte Daten angewendet wird.
+
+Dabei ist ein entscheidender, oft übersehener Aspekt zentral: Jeder ML-Algorithmus optimiert eine **Zielfunktion** — eine mathematische Metrik, die festlegt, was „Erfolg" bedeutet. Maximiere Klickraten. Minimiere Vorhersagefehler. Maximiere die Verweildauer auf der Plattform. Minimiere Kreditausfälle. Diese Entscheidung — *was* genau optimiert wird — ist keine rein technische Frage, sondern eine zutiefst normative und politische. Ein Kreditvergabe-Algorithmus, der Ausfälle minimiert, kann dafür systematisch bestimmte Stadtteile ablehnen — beide Ergebnisse folgen aus ein und derselben Zielfunktion. Das System tut genau, wofür es optimiert wurde; genau das ist das Problem.
+
+::: {.flip-card}
+#### Algorithmus
+Eine klar definierte Abfolge von Schritten, die ein Problem löst. Im maschinellen Lernen: der Lernmechanismus, der Muster in Daten sucht und daraus ein Modell destilliert — nicht das Ergebnis, sondern der Prozess selbst.
+:::
+
+::: {.flip-card}
+#### Modell
+Das Ergebnis des Lernprozesses — ein mathematisches Artefakt (Gewichtungen, Parameter), das aus Trainingsdaten destilliert wurde. Das Modell wird auf neue, unbekannte Daten angewendet, um Vorhersagen zu treffen. Es ist kein Programm mit expliziten Regeln, sondern eine statistische Repräsentation von Mustern.
+:::
+
+::: {.flip-card}
+#### Zielfunktion
+Die mathematische Metrik, die ein Algorithmus während des Trainings optimiert. Sie definiert, was „Erfolg" bedeutet — und damit, wessen Interessen das System priorisiert. Die Wahl der Zielfunktion ist keine technische Randbedingung, sondern eine normative und politische Entscheidung.
+:::
+
+::: {.widget}
+<iframe src="widgets/kapitel-02/widget-drei-saeulen-ueberblick.html"
+        width="100%" height="480px" frameborder="0" style="border:none;"
+        title="Die drei Säulen eines KI-Systems — interaktiver Überblick">
+</iframe>
+:::
+
+Das folgende Interaktiv zeigt, wie dieselbe Datenbasis je nach Zielfunktion zu völlig unterschiedlichen Entscheidungsmustern führt — und wer dabei auf der Strecke bleibt.
+
+::: {.widget}
+<iframe src="widgets/kapitel-02/widget-zielfunktion-zielkonflikt.html"
+        width="100%" height="440px" frameborder="0" style="border:none;"
+        title="Zielfunktion und Zielkonflikt — interaktiver Kreditvergabe-Simulator">
+</iframe>
+:::
+
+## Daten — der Treibstoff
+
+Algorithmen brauchen Rohmaterial zum Lernen: **Daten**. Genauer: *Trainingsdaten* — die Sammlung von Beispielen, aus der das Modell seine Muster destilliert. Doch die in Technologiedebatten gängige Metapher „Daten sind das neue Öl" ist gefährlich irreführend. Öl ist eine weitgehend homogene, wertfreie Ressource — man pumpt sie aus dem Boden. Daten sind das Gegenteil: soziale Konstrukte, geprägt von den Entscheidungen derjenigen, die sie gesammelt, kategorisiert und beschriftet haben.
+
+Wer sammelt welche Daten — und wessen Realität bleibt unsichtbar? Was wird als relevantes Merkmal erfasst, was als Rauschen ignoriert? Wie werden Kategorien gebildet — und wessen Erfahrungswelt passt in diese Kategorien? Jede dieser Entscheidungen ist eine normative Wahl. Und jede Entscheidung hinterlässt Spuren im Modell, das aus diesen Daten entsteht. Trainingsdaten sind nicht der Input eines neutralen Systems — sie sind seine eigentliche Spezifikation. Was das System für „normal" hält, wen es systematisch schlechter bewertet und welche Perspektiven es verallgemeinert: all das ist in den Trainingsdaten angelegt, bevor ein einziger Algorithmus läuft.
+
+::: {.details}
+**Big Data: Die vier Vs**
+
+Moderne KI-Trainingsdaten werden typischerweise durch vier Charakteristika beschrieben:
+
+| Dimension | Bedeutung | Beispiel |
+|---|---|---|
+| **Volume** (Umfang) | Hunderte Terabytes bis Petabytes | GPT-4 trainiert auf schätzungsweise 45 TB Text |
+| **Velocity** (Geschwindigkeit) | Ständig neue Daten strömen ein | Social-Media-Posts, IoT-Sensordaten in Echtzeit |
+| **Variety** (Vielfalt) | Text, Bild, Video, Audio, Sensordaten | Multimodale Modelle verarbeiten mehrere Typen kombiniert |
+| **Veracity** (Verlässlichkeit) | Qualitätsprobleme, Rauschen, Fehler | Falschinformationen, veraltete Einträge, Annotationsfehler |
+
+Die vierte Dimension — *Veracity* — ist die kritischste: Noch so große, schnelle und vielfältige Daten nützen wenig, wenn ihre Qualität mangelhaft ist.
+:::
+
+::: {.widget}
+<iframe src="widgets/kapitel-02/widget-big-data-vier-vs.html"
+        width="100%" height="420px" frameborder="0"
+        title="Big Data — Die vier Vs: Volume, Velocity, Variety, Veracity">
+</iframe>
+:::
+
+Das führt direkt zu einem der wichtigsten Grundprinzipien der KI-Entwicklung: ***GIGO — Garbage In, Garbage Out***. Ein Algorithmus kann nur Muster reproduzieren, die in seinen Trainingsdaten vorhanden sind — und er kann Verzerrungen, die dort eingebettet sind, nicht von selbst eliminieren. Für den KI-Kontext lautet die präzisere Formulierung: **„Bias In, Bias Out"**. Wenn Trainingsdaten historische Diskriminierung kodieren — weil bestimmte Gruppen systematisch unterrepräsentiert waren, weil vergangene Einstellungsentscheidungen von Vorurteilen geprägt wurden, weil Kreditvergabe historisch entlang von Herkunft oder Geschlecht verlief — dann lernt das Modell genau diese Muster als statistisch „normal". Kein böser Vorsatz ist dafür nötig; die Verzerrung folgt aus gesellschaftlichen Strukturen, die in Daten eingeschrieben sind.
+
+::: {.drag-exercise}
+Trainingsdaten sind nicht neutral — sie sind das *Ergebnis* von *Entscheidungen* darüber, was gesammelt, wie kategorisiert und wessen Perspektive als *normal* behandelt wird.
+:::
+
+Der folgende Schritt-für-Schritt-Ablauf zeigt, wie sich Bias von historisch verzerrten Ausgangsdaten über den Lernprozess bis zu selbstverstärkenden Entscheidungen fortpflanzt.
+
+::: {.widget}
+<iframe src="widgets/kapitel-02/widget-gigo-bias-kette.html"
+        width="100%" height="420px" frameborder="0" style="border:none;"
+        title="Bias-Mechanismus: Von historischen Daten zur selbstverstärkenden Diskriminierung">
+</iframe>
+:::
+
+Daten beschriften sich auch nicht selbst. Beim Supervised Learning — der dominanten ML-Variante, bei der das Modell anhand beschrifteter Beispiele lernt — müssen Menschen Millionen von Datenpunkten manuell kennzeichnen: ein Prozess, den man *Ground Truthing* nennt. Tausende Bilder täglich als „sicher / unsicher" oder „Gesicht / kein Gesicht" klassifizieren, Textpassagen bewerten, Ausgaben von Sprachmodellen auf Qualität prüfen. Diese Arbeit wird häufig über Crowdsourcing-Plattformen an schlecht bezahlte Clickworker ausgelagert, oft in Niedriglohnländern. Mary L. Gray und Siddharth Suri nennen sie *Ghost Workers*: Sie bilden das unsichtbare Fundament jedes modernen KI-Systems, kommen in der öffentlichen Wahrnehmung von KI aber schlicht nicht vor. Zeitdruck, geringe Entlohnung und schlechte Arbeitsbedingungen begünstigen dabei flüchtige, inkonsistente Beschriftungen — und damit unbeabsichtigte Annotationsverzerrungen, die fest ins Modell-Fundament eingebettet werden.
+
+::: {.case-study}
+#### Amazons Recruiting-Algorithmus
+
+Amazon entwickelte ab 2014 einen KI-basierten Algorithmus zur automatischen Vorauswahl von Stellenbewerbungen. Trainiert wurde er auf tatsächliche Einstellungsentscheidungen der vergangenen zehn Jahre — aus einer Branche, in der historisch Männer dominierten. Das Modell lernte das Muster: „Erfolgreiche Kandidat:innen ähnelten in der Vergangenheit eher Männern." Ergebnis: Der Algorithmus benachteiligte systematisch Lebensläufe, die das Wort „Frauen" enthielten — etwa „Vorsitzende des Frauen-Schachclubs" oder Abschlüsse von Frauenhochschulen. Amazon stellte das Projekt 2018 ein, nachdem das Muster intern entdeckt worden war.
+
+::: {.solution}
+**Was das zeigt:** Das Problem lag nicht im Algorithmus — es lag in den Trainingsdaten, die eine historisch ungleiche Wirklichkeit widerspiegelten. Der Algorithmus optimierte korrekt das, wofür er konfiguriert wurde: statistische Muster vergangener Einstellungsentscheidungen. Bias In, Bias Out. Die Lösung — einfach das Merkmal „Geschlecht" aus den Daten entfernen — funktioniert ebenfalls nicht: Algorithmen finden sich selbst sogenannte *Proxy-Variablen* — Merkmale, die zwar nicht direkt das Geschlecht benennen, aber statistisch damit korrelieren — wie Hochschulname, Formulierungsstil oder Vereinsmitgliedschaften, um das entfernte Merkmal zu rekonstruieren.
+:::
+:::
+
+Das folgende Netzwerk macht sichtbar, welche Variablen im Amazon-Fall als Proxies für das entfernte Merkmal fungierten — und warum das einfache Entfernen eines sensiblen Attributs allein keine Lösung ist.
+
+::: {.widget}
+<iframe src="widgets/kapitel-02/widget-proxy-variablen-netzwerk.html"
+        width="100%" height="440px" frameborder="0" style="border:none;"
+        title="Proxy-Variablen-Netzwerk: Wie korrelierende Merkmale ein entferntes Attribut rekonstruieren">
+</iframe>
+:::
+
+## Rechenleistung — die unsichtbare Infrastruktur
+
+Die dritte Säule ist die am wenigsten sichtbare und zugleich die politisch zunehmend folgenreichste: **Rechenleistung** (*Compute*). Während Algorithmen und Daten in öffentlichen Debatten über KI gelegentlich vorkommen, bleibt die physische Infrastruktur dahinter weitgehend unsichtbar.
+
+Normale Prozessoren (CPUs, *Central Processing Units*) sind für sequenzielle, vielseitige Aufgaben ausgelegt — Texte schreiben, Tabellen verwalten, Webseiten rendern. KI-Training erfordert etwas grundlegend anderes: Millionen gleichzeitiger Matrixberechnungen. Dafür sind **GPUs** (*Graphics Processing Units*) optimiert — ursprünglich für Videospiele entwickelt, eignen sich ihre massiv parallelen Architekturen ideal für die Rechenoperationen neuronaler Netze. Eine vereinfachte Analogie: CPU = verarbeitet einen Buchstaben gleichzeitig; GPU = verarbeitet eine ganze Textzeile gleichzeitig. Google entwickelte ab 2016 **TPUs** (*Tensor Processing Units*) speziell für KI-Matrixberechnungen — eine ganze Seite auf einmal, sozusagen. Für das Training großer Modelle werden Tausende solcher Chips in gewaltigen Rechenzentren vernetzt: Microsoft baute 2020 einen Supercomputer mit 10.000 GPUs eigens für die Entwicklung von ChatGPT.
+
+::: {.quick-check}
+Ein Start-up behauptet, es könne ein Frontier-KI-Modell auf Augenhöhe mit GPT-4 trainieren — es habe schließlich gute Algorithmen und Zugang zu öffentlichen Daten. Was übersieht es?
+
+- Mit guten Algorithmen lassen sich Hardware-Nachteile vollständig kompensieren
+- Öffentliche Daten reichen für das Training von Frontier-Modellen aus
+- **Frontier-Modelle erfordern Milliarden-Dollar-Investitionen in Rechenleistung (Compute) — ohne diese ist selbst der beste Algorithmus auf den besten Daten wirkungslos**
+:::
+
+Diese Infrastruktur hat erhebliche ökologische Kosten, die selten kommuniziert werden. Nach Schätzungen von Strubell et al. (2019) erzeugte das Training eines einzelnen großen Sprachmodells (*Large Language Model*, LLM) rund **300 Tonnen CO₂** — vergleichbar mit etwa 125 Hin- und Rückflügen New York–Peking; für Frontier-Modelle der GPT-4-Klasse dürften die Werte deutlich höher liegen, genaue Zahlen veröffentlichen die Anbieter nicht. Hinzu kommen massive Wassermengen zur Kühlung der Rechenzentren. Diese strukturelle Intransparenz ist kein Versehen: Cloud-Anbieter haben kommerzielle Interessen daran, ihren tatsächlichen Energieverbrauch nicht offenzulegen.
+
+Die politisch folgenreichste Dimension von Compute ist die **Machtkonzentration**, die sie systematisch erzeugt. Die *Scaling Laws* — empirisch beobachtete Skalierungsgesetze — zeigen: Mehr Trainingsdaten, mehr Modellparameter und mehr Rechenleistung ergeben in Kombination vorhersagbar leistungsfähigere Modelle. Dieses Prinzip hat die KI-Industrie dominiert und bedeutet, dass Frontier-Modelle heute Milliarden-Dollar-Investitionen in Hardware erfordern. Universitäten, gemeinnützige Einrichtungen und Akteure des Globalen Südens sind damit strukturell von der Entwicklungsfrontier ausgeschlossen — die Forschungsagenda wird von kommerziellen Interessen weniger hochkapitalisierter Konzerne dominiert.
+
+Hinzu kommt eine geopolitische Dimension: Taiwan Semiconductor Manufacturing Company (TSMC) und Samsung produzieren gemeinsam rund **70% der weltweiten Hochleistungschips**. Diese extreme Konzentration auf Infrastrukturebene — kombiniert mit dem US-amerikanischen Exportkontrollregime für KI-Chips — hat Compute zu einer strategischen Ressource gemacht, vergleichbar mit Energie oder kritischen Rohstoffen. Der US CHIPS Act (2022) und der EU Chips Act (2023) sind direkte politische Reaktionen auf diese Abhängigkeit.
+
+::: {.flip-card}
+#### Scaling Laws
+Empirisch belegte Gesetzmäßigkeiten der KI-Forschung: Mehr Trainingsdaten + mehr Modellparameter + mehr Rechenleistung = vorhersagbar leistungsfähigere Modelle. Das Prinzip macht Compute zur strategischen Ressource — wer sich größere Trainingsläufe leisten kann, baut leistungsfähigere Frontier-Modelle und dominiert die Forschungsagenda.
+:::
+
+Cloud-Computing verspricht eine Teillösung: Unternehmen können Rechenleistung mieten, statt eigene Supercomputer zu bauen. Das macht Compute grundsätzlich zugänglicher — erzeugt aber neue Abhängigkeiten von wenigen großen Anbietern (Google, Microsoft, Amazon), die erneut Machtkonzentration produzieren, diesmal auf der Ebene der Infrastruktur statt der Hardware.
+
+![Compute-Machtlandschaft: Wer kontrolliert die KI-Infrastruktur?](diagrams/kapitel-02/diagram-compute-machtlandschaft.png){fig-alt="Hierarchisches Diagramm mit vier Ebenen: (1) Chip-Produktion — TSMC Taiwan ~55% und Samsung Korea ~15%, zusammen ~70% der weltweiten Hochleistungschips. (2) Hardware — NVIDIA GPUs und Google TPUs. (3) Cloud-Infrastruktur — Google Cloud, Microsoft Azure, Amazon AWS. (4) Ergebnis: links wenige Tech-Konzerne mit Milliarden-Dollar-Investitionen, rechts strukturell Ausgeschlossene (Universitäten, NGOs, Globaler Süden)." width="85%"}
+
+::: {.widget}
+<iframe src="widgets/kapitel-02/widget-scaling-laws-explorer.html"
+        width="100%" height="400px" frameborder="0"
+        title="Scaling Laws Explorer — Wie Daten, Parameter und Rechenleistung die Modell-Leistung bestimmen">
+</iframe>
+:::
+
+## Das Zusammenspiel der drei Säulen
+
+Algorithmen, Daten und Rechenleistung sind keine unabhängigen Komponenten — sie bedingen und begrenzen einander wechselseitig. Ein ausgereifter Algorithmus ohne ausreichende Trainingsdaten lernt nichts Nützliches. Exzellente Daten ohne geeigneten Algorithmus liefern kein brauchbares Modell. Selbst der konzeptionell überzeugendste Algorithmus auf den qualitativ hochwertigsten Daten bleibt ohne Compute-Infrastruktur eine theoretische Übung. Und alle drei Säulen sind, wie dieses Kapitel gezeigt hat, das Ergebnis von Entscheidungen.
+
+Ein Blick auf ein konkretes System macht das greifbar: Hinter ChatGPT stehen Chips von TSMC und Samsung (Chip-Produktion), NVIDIA-Grafikkarten in Microsoft-Rechenzentren (Compute), Texte aus dem gesamten Internet plus Millionen Stunden Annotationsarbeit durch schlecht bezahlte Clickworker in Kenia, Indien und den Philippinen (Daten) — und ein Reinforcement-Learning-Algorithmus mit Zielfunktionen, die OpenAI und Microsoft formuliert haben. Jede dieser Entscheidungen formte das Verhalten des Systems: welche Sprachen es gut beherrscht, wessen kulturelle Normen es bevorzugt, welche Inhalte es als angemessen bewertet.
+
+::: {.widget}
+<iframe src="widgets/kapitel-02/widget-chatgpt-anatomy.html"
+        width="100%" height="440px" frameborder="0"
+        title="ChatGPT — Anatomie eines KI-Systems: Algorithmus, Daten, Compute">
+</iframe>
+:::
+
+Wessen Daten werden gesammelt — und wessen nicht? Wer definiert die Zielfunktion des Algorithmus? Wer hat Zugang zu welcher Rechenleistung? Wer entwickelt die Chips, die das Training ermöglichen? Diese Fragen sind keine technischen Randbedingungen. Sie sind die politische Ökonomie von KI — und sie bestimmen, welche Systeme entstehen, wem sie nützen und wer ihre Kosten trägt.
+
+::: {.drag-exercise}
+Kein KI-System entsteht aus *neutralen* Zutaten — Algorithmus, Daten und Compute sind jeweils das Ergebnis von *Entscheidungen*, die widerspiegeln, wer *Macht* über Ressourcen, Zielsetzungen und Infrastruktur hat.
+:::
+
+Wie genau der Trainingsprozess abläuft — was dabei mit dem Algorithmus geschieht, was ein Modell tatsächlich „weiß" und warum KI-Systeme gleichzeitig beeindruckend leistungsfähig und strukturell anfällig sein können — zeigt Kapitel 3.

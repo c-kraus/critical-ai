@@ -1,0 +1,261 @@
+```{=html}
+<script>
+window.addEventListener('message', function (e) {
+  if (e.data && typeof e.data.iframeHeight === 'number') {
+    var frames = document.querySelectorAll('iframe');
+    frames.forEach(function (f) {
+      try {
+        if (f.contentWindow === e.source) {
+          f.style.height = (e.data.iframeHeight + 16) + 'px';
+        }
+      } catch (err) {}
+    });
+  }
+});
+</script>
+```
+
+## Regelbasiert vs. lernend — der Paradigmenwechsel
+
+In Kapitel 2 haben wir gesehen, dass Trainingsdaten nicht einfach der Treibstoff eines KI-Systems sind, sondern seine eigentliche **Spezifikation** — sie legen fest, was das System für normal hält, wessen Perspektive es verallgemeinert und welche Verzerrungen es reproduziert. Bevor wir vertiefen können, was dabei schiefgeht, müssen wir verstehen, was beim Training überhaupt passiert: Wie entsteht aus Millionen von Datenpunkten eine KI-Anwendung? Was ist der Unterschied zwischen dem Schreiben eines Programms und dem Trainieren eines Modells?
+
+Der Schlüssel liegt im Unterschied zwischen **regelbasierten Systemen** und **lernenden Systemen**. Dieser Unterschied ist nicht bloß technisch — er ist der Ausgangspunkt für alle normativen Fragen, die wir in diesem Kurs verhandeln.
+
+### Explizite Regeln und ihre Grenzen
+
+Traditionelle Softwareentwicklung ist im Kern ein Regelschreibprozess. Programmierer:innen spezifizieren explizit, was das System tun soll: „Wenn Temperatur über 37,5 Grad, dann gib ‚Fieber' aus." „Wenn E-Mail das Wort ‚Gewinn' enthält, dann markiere als Spam." Der gesamte Entscheidungsbaum ist sichtbar, auditierbar und von Menschen verantwortet. Wenn der Spam-Filter fehlerhaft urteilt, lässt sich der Fehler in einer konkreten Regel lokalisieren.
+
+Dieses Paradigma stößt an Grenzen, sobald die Aufgabe zu komplex wird. Wie formuliert man eine Regel, die ein Hunde-Bild von einem Katzen-Bild unterscheidet? Man könnte Regeln über Ohren, Schnurrhaare und Körperproportionen versuchen — und scheitert schon an der enormen Varianz zwischen Tierrassen, Belichtungssituationen und Bildauschnitten. Sprache ist noch komplexer: Die Bedeutung eines Satzes hängt von Kontext, Ironie, kulturellem Wissen und impliziten Konventionen ab, die sich unmöglich vollständig explizit kodieren lassen. Für diese Klasse von Problemen — vage, hochdimensional, kontextabhängig — ist das regelbasierte Paradigma strukturell ungeeignet.
+
+### Lernen aus Beispielen
+
+Maschinelles Lernen (Machine Learning, ML) löst dieses Problem auf elegante Weise: Statt Regeln zu schreiben, zeigt man dem System Beispiele. Man stellt Tausende Bilder zur Verfügung, beschriftet als „Hund" oder „Katze", und lässt einen *Lernalgorithmus* selbst statistische Muster destillieren. Das System lernt Repräsentationen — welche Pixel-Konfigurationen typischerweise mit welcher Kategorie zusammenhängen — ohne dass ein Mensch diese Muster explizit formuliert hat.
+
+Das erzeugt sofort eine fundamentale epistemische Veränderung: Was das System gelernt hat, ist nicht mehr vollständig lesbar. Das Ergebnis sind keine Wenn-dann-Regeln, die man ausdrucken und prüfen könnte, sondern Millionen von Zahlenwerten in einer Gewichtsmatrix. Die Fähigkeit, ein Hund-Bild zu erkennen, steckt verteilt in diesen Zahlen — nirgendwo als kompakte Regel repräsentiert. Damit beginnt das Problem der **Erklärbarkeit**, das die KI-Regulierung bis heute beschäftigt.
+
+::: {.flip-card}
+#### Regelbasiertes System
+Ein Computerprogramm, dessen Verhalten durch explizit von Menschen formulierte Wenn-dann-Regeln definiert wird. Vollständig transparent und auditierbar — der Entscheidungsweg ist jederzeit nachvollziehbar. Stößt an Grenzen bei komplexen, hochdimensionalen Aufgaben wie Bilderkennung oder Sprachverarbeitung.
+:::
+
+::: {.flip-card}
+#### Maschinelles Lernen (ML)
+Ein Paradigma, bei dem ein System nicht durch explizite Regeln programmiert, sondern durch Beispiele trainiert wird. Der Lernalgorithmus destilliert eigenständig statistische Muster aus Daten — das Ergebnis ist ein Modell, dessen interne Logik für Menschen nicht direkt lesbar ist.
+:::
+
+::: {.drag-exercise}
+Beim regelbasierten Ansatz schreiben *Menschen* das Verhalten explizit als *Regeln*; beim maschinellen Lernen entsteht das Verhalten aus *statistischen Mustern* in den *Trainingsdaten*.
+:::
+
+Das folgende Widget lässt dich vier verschiedene E-Mails durch beide Systeme schicken und zeigt Schritt für Schritt, wie das regelbasierte System explizite Wenn-dann-Regeln prüft, während der ML-Klassifikator einen statistischen Score berechnet — besonders aufschlussreich ist der Grenzfall mit der Amazon-Marketing-Mail.
+
+::: {.widget}
+<iframe src="widgets/kapitel-03/widget-regelbasiert-vs-ml.html"
+        width="100%" height="620px"
+        frameborder="0" style="border:none;"
+        title="Interaktiver Vergleich: Regelbasiertes System vs. ML-Klassifikator am Beispiel Spam-Erkennung">
+</iframe>
+:::
+
+## Was ein Modell wirklich ist — das Artefakt hinter der Vorhersage
+
+Was genau entsteht am Ende eines Trainingsprozesses? Der Begriff „Modell" wird im Alltag suggestiv verwendet, als wäre da etwas, das die Welt „versteht". Tatsächlich ist ein Modell ein zutiefst prosaisches mathematisches Objekt — und das Verstehen dieser Prosaik ist entscheidend für eine kritische KI-Rezeption.
+
+### Das Modell als Gewichtsmatrix
+
+Ein trainiertes Modell ist eine Sammlung von Zahlen: Millionen oder Milliarden von Gewichtungsparametern, die in einem mehrstufigen Berechnungsgraph organisiert sind. Wenn ein neuronales Netz eine Eingabe — ein Bild, einen Text, eine Tabelle — verarbeitet, fließt diese Eingabe durch Schicht um Schicht von Multiplikationen und Transformationen, moduliert durch diese Gewichtswerte. Das Ergebnis ist eine Ausgabe: eine Wahrscheinlichkeitsverteilung über mögliche Klassen, eine fortgesetzte Textsequenz, ein numerischer Vorhersagewert.
+
+Die Gewichte selbst kodieren das, was das System „gelernt" hat — aber nicht als Regeln, sondern als hochdimensionale Geometrie von Ähnlichkeitsbeziehungen (man kann sich vorstellen, dass ähnliche Konzepte nah beieinander in einem riesigen Koordinatensystem liegen — Hund und Wolf nah, Hund und Taschenrechner weit entfernt). Das System hat Regionen im Parameterraum gefunden, in denen ähnliche Eingaben zu ähnlichen Ausgaben führen. „Verstehen" im menschlichen Sinne findet dabei nicht statt: kein Bewusstsein, keine Intentionalität, kein Bezug zur Welt jenseits der Trainingsdaten. Es handelt sich um statistische Mustererkennung — präzise, leistungsfähig und strukturell blind für alles, was in den Trainingsdaten nicht vorhanden war.
+
+Das hat eine direkte praktische Implikation: Das Modell **nimmt implizit an, dass die Zukunft der Vergangenheit gleicht**. Genauer: Es nimmt an, dass die Daten, auf die es bei der Anwendung trifft (*Inferenzdaten*), dieselbe statistische Verteilung aufweisen wie seine Trainingsdaten. Wenn diese Annahme verletzt wird — wenn sich die Welt verändert, wenn das System in einem anderen Kontext eingesetzt wird als dem, für den es trainiert wurde — dann beginnt die Qualität der Vorhersagen zu degradieren, oft ohne dass das System selbst ein Signal dafür ausgibt.
+
+### Vom Datenpunkt zur Entscheidung: der Inferenz-Kontext
+
+Es ist hilfreich, den **Weg vom Modell zur Entscheidung** zu trennen. Das Modell selbst produziert Ausgaben — Wahrscheinlichkeiten, Scores, Texte. Diese Ausgaben werden dann in einem Anwendungskontext **interpretiert und in Entscheidungen umgewandelt**: ab welchem Kredit-Score eine Bewerbung abgelehnt wird, welche Kund:innen ein Rabatt-Angebot erhalten, ob ein Bewerbungslebenslauf in die nächste Runde kommt.
+
+Die Entscheidungsgrenze — der Schwellenwert, der definiert, ab wann ein Modell-Score eine Handlung auslöst — wird von Menschen gesetzt, oft mit erheblichen ethischen Implikationen. Ein Modell, das für kriminologische Rückfallprognosen (*Recidivism Prediction*) eingesetzt wird, liefert Wahrscheinlichkeitswerte; ob diese Werte zu Freiheitsentzug oder -gewährung führen, hängt von menschlichen Designentscheidungen ab, die häufig intransparent bleiben. Das Modell ist das Artefakt — aber das Artefakt ist in einen sozialen und institutionellen Kontext eingebettet, der seine Wirkung erst vollständig macht.
+
+::: {.flip-card}
+#### Gewichtungsparameter
+Die Zahlenwerte, in denen ein trainiertes neuronales Netz sein „Wissen" speichert. Große Sprachmodelle können Hunderte von Milliarden solcher Parameter haben — genaue Zahlen werden von Hersteller:innen meist nicht veröffentlicht. Sie sind das Ergebnis des Trainingsprozesses und kodieren statistische Ähnlichkeitsbeziehungen — keine expliziten Regeln, kein Verständnis, kein Bewusstsein.
+:::
+
+::: {.flip-card}
+#### Inferenz
+Die Phase, in der ein fertig trainiertes Modell auf neue, bisher ungesehene Daten angewendet wird, um Vorhersagen zu treffen. Im Gegensatz zum Training, das sehr rechenintensiv ist, kann Inferenz auf vergleichsweise bescheidener Hardware stattfinden. Zentrale Frage: Wie gut hält das Modell, was das Training versprochen hat?
+:::
+
+::: {.quick-check}
+Was ist ein trainiertes KI-Modell?
+
+- Ein Computerprogramm, das explizite Entscheidungsregeln enthält
+- Ein System, das die Bedeutung von Sprache und Bildern versteht
+- **Ein mathematisches Artefakt aus Gewichtungsparametern, das statistische Muster aus Trainingsdaten kodiert**
+- Ein autonomes System, das eigenständig neue Regeln entwickeln kann
+:::
+
+Das folgende Diagramm zeigt vereinfacht, wie eine Eingabe durch die Schichten eines neuronalen Netzes fließt — und warum die gelernten Gewichte das eigentliche Ergebnis des Trainingsprozesses sind.
+
+::: {.widget}
+<iframe src="widgets/kapitel-03/widget-neuronales-netz-schichten.html"
+        width="100%" height="480px"
+        frameborder="0" style="border:none;"
+        title="Neuronales Netz: Schichten-Diagramm — wie Gewichte eine Eingabe transformieren">
+</iframe>
+:::
+
+## Wie Modelle lernen: die drei Trainingsphasen
+
+Der Übergang von rohen Daten zum fertigen Modell ist kein einmaliger Prozess, sondern ein strukturierter Ablauf aus drei Phasen, die klar voneinander getrennt werden müssen — im Idealfall. In der Praxis verschwimmen diese Grenzen, was zu einer häufigen Klasse von Fehlern führt.
+
+### Phase 1: Training
+
+In der **Trainingsphase** wird der Lernalgorithmus auf den Trainingsdaten ausgeführt. Bei neuronalen Netzen geschieht dies typischerweise über ein Verfahren namens *Backpropagation* mit *Gradientenabstieg*: Das Netz trifft eine Vorhersage, vergleicht sie mit dem bekannten richtigen Ergebnis (*Label*), berechnet den Fehler (*Loss*) und passt die Gewichte minimal so an, dass der Fehler bei dieser Art von Eingabe kleiner wird. Dieser Vorgang wird für Millionen von Trainingsbeispielen millionenfach wiederholt. Die Zielfunktion — die mathematische Metrik, die minimiert wird — definiert, was das Netz als „Fehler" betrachtet.
+
+Es gibt verschiedene Formen des Lernens, die unterschiedliche Datenstrukturen und Zielfunktionen voraussetzen. Beim *Supervised Learning* (überwachtes Lernen) ist jeder Trainingsdatenpunkt mit einem korrekten Label versehen — die Lernaufgabe ist, die Zuordnung von Eingabe zu Label zu generalisieren. Beim *Unsupervised Learning* (unüberwachtes Lernen) gibt es keine Labels; der Algorithmus sucht selbst nach Struktur in den Daten, etwa durch Cluster-Bildung oder Dimensionsreduktion. Moderne Sprachmodelle verwenden oft *Self-Supervised Learning*: Das Modell lernt, fehlende Teile einer Sequenz vorherzusagen — im Wesentlichen ein Lückentext-Prozess im industriellen Maßstab, der keine manuellen Labels benötigt.
+
+### Phase 2: Validierung
+
+Die **Validierungsphase** ist konzeptuell der wichtigste Schutzmechanismus gegen eine der häufigsten Fehlentwicklungen beim Modelltraining: **Overfitting** (Überanpassung). Ein Modell, das nur auf den Trainingsdaten bewertet wird, kann auf genau diese Daten perfekt optimiert sein — und auf neuen Daten katastrophal versagen. Es hat die Trainingsbeispiele auswendig gelernt statt zu generalisieren.
+
+Um das zu erkennen, wird ein Teil der Daten als **Validierungsset** zurückgehalten: Daten, die das Modell während des Trainings nie gesehen hat. Regelmäßig während des Trainingsprozesses wird das Modell auf dem Validierungsset bewertet. Wenn die Leistung auf den Trainingsdaten steigt, die Leistung auf dem Validierungsset aber stagniert oder fällt, liegt Overfitting vor. Die strikte Trennung von Trainings- und Validierungsdaten ist methodisch fundamental — und wird in der Praxis erschreckend oft verletzt, wenn dieselben Daten für mehrere Zwecke wiederverwendet werden.
+
+::: {.details}
+**Supervised vs. Unsupervised Learning — ein kurzer Vergleich**
+
+| Aspekt | Supervised Learning | Unsupervised Learning |
+|---|---|---|
+| **Datenbeschriftung** | Jeder Datenpunkt hat ein Label | Keine Labels nötig |
+| **Typische Aufgaben** | Klassifikation, Regression | Clustering, Dimensionsreduktion |
+| **Beispiele** | Spam-Filter, Kreditwürdigkeitsprüfung | Kundensegmentierung, Anomalieerkennung |
+| **Bias-Risiko** | Übernimmt Labels aus menschlichen Entscheidungen | Kann implizite Strukturen reifizieren |
+| **Erklärbarkeit** | Relativ besser (Aufgabe klar definiert) | Schwieriger (Cluster sind interpretationsbedürftig) |
+
+In der Praxis werden beide Paradigmen kombiniert — moderne Sprachmodelle verwenden zunächst unüberwachtes Vortraining und dann überwachte Feinabstimmung.
+:::
+
+### Phase 3: Inferenz
+
+In der **Inferenzphase** wird das fertige Modell auf neue, bisher unbekannte Daten angewendet. Das Modell ist zu diesem Zeitpunkt eingefroren — seine Gewichte ändern sich nicht mehr. Es wendet die gelernten statistischen Muster auf eingehende Anfragen an und gibt Vorhersagen zurück.
+
+Was das Modell in der Inferenz kann und nicht kann, ist vollständig durch das Training determiniert. Es kann keine neuen Fakten lernen, die nach dem Trainingsdaten-Cutoff entstanden sind. Es kann keine Aufgaben lösen, für die es keine analogen Beispiele im Training gab. Und es hat keine Möglichkeit, den eigenen Vertrauensgrad in eine Aussage zuverlässig zu kommunizieren — ein Problem, auf das wir in Kapitel 4 bei Halluzinationen ausführlicher eingehen werden.
+
+::: {.drag-exercise}
+Die drei Phasen des Modelllebenszyklus sind: *Training* (Muster aus Daten destillieren), *Validierung* (Generalisierung auf unbekannten Daten prüfen) und *Inferenz* (gelerntes Modell auf *neue Anfragen* anwenden).
+:::
+
+Das folgende Widget simuliert alle drei Phasen interaktiv: In Phase 1 läuft eine Backpropagation-Animation durch ein neuronales Netz und zeichnet die sinkende Verlustfunktion; in Phase 2 lässt sich Overfitting per Toggle aktivieren, um den Unterschied zwischen Trainings- und Validierungs-Loss sichtbar zu machen; Phase 3 zeigt anhand konkreter Anfragen, was Distribution Shift und temporale Verschiebung für Modellausgaben bedeuten.
+
+::: {.widget}
+<iframe src="widgets/kapitel-03/widget-training-validierung-inferenz.html"
+        width="100%" height="700px"
+        frameborder="0" style="border:none;"
+        title="Animierter Ablauf: Training, Validierung und Inferenz mit Backpropagation-Simulation und Overfitting-Visualisierung">
+</iframe>
+:::
+
+## Wenn Daten die Grenze setzen: Brittleness und Bias
+
+Wie gut ein Modell wirklich ist, zeigt sich erst in der Anwendung — und oft unter anderen Bedingungen als jenen, unter denen es trainiert wurde. Zwei Phänomene markieren die wichtigsten strukturellen Grenzen: *Brittleness* (Sprödigkeit) und Bias (systematische Verzerrung). Beide hängen fundamental mit der Beschaffenheit der Trainingsdaten zusammen.
+
+### Brittleness: die Grenzen der Generalisierung
+
+*Brittleness* bezeichnet die Eigenschaft von Modellen, bei kleinen, für Menschen irrelevanten Veränderungen der Eingabe drastisch zu versagen. Ein Bilderkennungssystem, das Katzen zuverlässig erkennt, kann an einem einzigen fehlplatzierten Pixel scheitern. Ein Sprachmodell, das auf englischsprachige Texte trainiert wurde, kann bei grammatisch korrekten, aber seltenen Satzkonstruktionen inkohärente Ausgaben produzieren. Ein Kreditwürdigkeitsmodell, das auf Daten aus Hochkonjunktur trainiert wurde, kann in einer Rezession systematisch falsch liegen.
+
+Der Grund ist strukturell: Das Modell hat keine Repräsentation der Welt — es hat eine Repräsentation der **statistischen Verteilung seiner Trainingsdaten**. Was in dieser Verteilung selten oder nicht vorhanden ist, liegt außerhalb des gelernten Kompetenzbereichs. Das System kommuniziert das typischerweise nicht: Es gibt weiterhin eine Ausgabe, oft mit hoher Konfidenz, auch wenn es sich weit außerhalb seiner tatsächlichen Kompetenz befindet.
+
+Wenn die statistischen Muster der Anwendungsdaten von denen der Trainingsdaten abweichen — Fachbegriff: *Distribution Shift* —, ist dies eines der praktisch folgenreichsten Probleme im ML-Deployment. Besonders kritisch ist sie bei Hochrisiko-Entscheidungssystemen: In der medizinischen Diagnose, der Kreditvergabe oder der Strafverfolgung kann ein Modell, das im Training gut funktioniert, im realen Einsatz systematisch Schaden anrichten — und dieser Schaden trifft typischerweise nicht zufällig, sondern strukturiert bestimmte Gruppen.
+
+::: {.flip-card}
+#### Brittleness (Sprödigkeit)
+Die Eigenschaft von ML-Modellen, bei kleinen Veränderungen der Eingabe oder bei Eingaben außerhalb der Trainingsverteilung (*Distribution Shift*) unerwartet zu versagen. Das Modell hat keine echte Welterkenntnis — es operiert auf statistischen Mustern. Was in den Trainingsdaten selten war, liegt außerhalb seiner Kompetenz.
+:::
+
+### Representation Bias: wessen Realität zählt?
+
+Der systematischste Mechanismus, durch den Trainingsdaten Schaden verursachen, ist **Representation Bias** (Repräsentationsverzerrung): Wenn bestimmte Gruppen, Kontexte oder Phänomene in den Trainingsdaten unterrepräsentiert sind, lernt das Modell für diese Gruppen weniger gut — mit real ungleich verteilten Konsequenzen.
+
+Joy Buolamwini und Timnit Gebru zeigten dies 2018 in der einflussreichen **Gender Shades**-Studie. Kommerzielle Gesichtserkennungssysteme von Microsoft, IBM und Face++ wurden auf einem Testdatensatz evaluiert, der systematisch nach Hautton und Geschlecht aufgeteilt war. Das Ergebnis war verblüffend: Für hellhäutige Männer lagen die Fehlerraten unter 1%. Für dunkelhäutige Frauen erreichten sie bis zu **34,7%** — eine Fehlerrate, die das System für diese Gruppe praktisch unbrauchbar macht. Die Erklärung ist naheliegend: Die Trainingsdatensätze bestanden überwiegend aus hellhäutigen männlichen Gesichtern. Das Modell hatte für dunklere Hauttöne schlicht weniger Trainingsbeispiele — und generalisierte schlechter.
+
+Was auf der technischen Ebene wie ein Leistungsproblem aussieht, ist auf der sozialen Ebene ein Gerechtigkeitsproblem. Gesichtserkennung wird in der Praxis für Zugangskontrollen, polizeiliche Fahndung und biometrische Verifikation eingesetzt. Eine Technologie, die für bestimmte Bevölkerungsgruppen strukturell schlechter funktioniert, produziert realen Schaden — falsche Verdächtigung, verweigerter Zugang, diskriminierende Überwachung — entlang von Kategorien, die in unserer Gesellschaft ohnehin mit Diskriminierung belastet sind.
+
+::: {.case-study}
+#### Amazons Recruiting-Algorithmus — eine Fallstudie in historischer Verzerrung
+
+Zwischen 2014 und 2018 entwickelte Amazon intern ein System zur automatisierten Vorauswahl von Stellenbewerbungen. Das Versprechen war attraktiv: maschinelle Vorauswahl sollte den Rekrutierungsprozess beschleunigen und menschliche Vorurteile aus der Entscheidung heraushalten.
+
+Das Modell wurde trainiert auf echten Einstellungsentscheidungen der vergangenen zehn Jahre — aus einer Branche, in der historisch Männer die überwältigende Mehrheit der Eingestellten stellten. Der Algorithmus lernte, was er sollte: statistische Muster vergangener Einstellungsentscheidungen. Und vergangene Einstellungsentscheidungen spiegelten eine männlich dominierte Branche wider.
+
+Das Ergebnis: Das System benachteiligte systematisch Lebensläufe, die das Wort „Frauen" enthielten — sei es als Teil von Vereinsnamen wie „Frauenfußball-Club", als Adjektiv in Kursbezeichnungen oder als Bestandteil von Hochschulnamen (Frauenhochschulen). Amazon unternahm mehrere Anpassungsversuche, musste aber schließlich eingestehen: Das Problem ließ sich nicht durch einfaches Entfernen explizit geschlechtsbezogener Merkmale beheben. Der Algorithmus fand eigenständig *Proxy-Variablen* — Merkmale wie Formulierungsstil, bestimmte Hochschulnamen und Vereinsmitgliedschaften, die statistisch mit dem Geschlecht korrelier-ten. Das Projekt wurde 2018 eingestellt.
+
+::: {.solution}
+**Drei Lektionen aus dem Amazon-Fall:**
+
+Erstens: Das Problem lag nicht im Algorithmus — er hat korrekt das gelernt, wofür er konfiguriert wurde. Das Problem lag in den Trainingsdaten, die historische Ungleichheit als statistisches Muster kodiert hatten. Bias In, Bias Out.
+
+Zweitens: Das Entfernen explizit diskriminierender Merkmale aus dem Datensatz reicht nicht aus. Algorithmen finden eigenständig Proxy-Variablen — Merkmale, die das entfernte Attribut statistisch rekonstruieren. Fairness durch Datenlöschung ist eine Illusion, wenn die zugrundeliegende gesellschaftliche Korrelation in anderen Merkmalen fortlebt.
+
+Drittens: Der Fall zeigt, was es bedeutet, dass Trainingsdaten die Spezifikation des Systems sind. Amazon wollte ein System, das „die besten Kandidat:innen" auswählt — trainierte aber faktisch ein System, das „Kandidat:innen, die historischen Einstellungsmustern ähneln" auswählt. Diese beiden Zielsetzungen sind nicht identisch. Die Verwechslung von historischen Mustern mit Qualität ist ein normativer Fehler, der vor dem ersten Algorithmus-Schritt stattfindet.
+:::
+:::
+
+### Proxy-Variablen und Ground Truthing
+
+Der Amazon-Fall verweist auf ein tieferes Problem: Selbst wenn man diskriminierende Merkmale explizit entfernt, können Algorithmen diese über *Proxy-Variablen* rekonstruieren. Postleitzahlen können als Proxy für Ethnizität oder Einkommen wirken. Schulabschlüsse können als Proxy für Klasse wirken. Vokabular und Formulierungsstil können als Proxy für Geschlecht oder kulturellen Hintergrund wirken. Je komplexer das Modell und je reicher die Merkmalsmenge, desto wahrscheinlicher findet es solche Korrelationen — auch wenn sie niemand explizit eingeplant hat.
+
+Ziad Obermeyer und Kollegen zeigten dies 2019 in einer einflussreichen Studie zum US-Gesundheitswesen. Ein weit verbreiteter Gesundheitsalgorithmus nutzte **vergangene Gesundheitskosten als Proxy** für die Schwere der Erkrankung: Wer in der Vergangenheit mehr Gesundheitsleistungen in Anspruch genommen hatte, wurde als kränker eingestuft und erhielt stärker priorisierte Versorgung. Das Problem: Strukturelle Zugangsbarrieren im amerikanischen Gesundheitssystem führen dazu, dass schwarze Patient:innen bei gleicher Krankheitsschwere systematisch weniger Gesundheitsleistungen in Anspruch nahmen — wegen geringerer Versicherungsabdeckung, historischen Erfahrungen mit institutionellem Rassismus und geografischen Disparitäten bei Gesundheitseinrichtungen. Das Modell lernte: gleiche Kosten = gleiche Gesundheit. Das war falsch. Und die Konsequenz: Bei gleichem Krankheitsstatus wurden schwarze Patient:innen systematisch als gesünder eingestuft und erhielten weniger Ressourcen.
+
+Proxy-Bias entsteht nicht nur in den Algorithmen selbst, sondern schon früher — bei der Vergabe der Labels, mit denen Trainingsdaten beschriftet werden (*Ground Truthing*). Kate Crawford und Trevor Paglen zeigten 2019 in *Excavating AI*, dass im ImageNet-Datensatz — dem einflussreichsten Benchmark der Bilderkennungsforschung — Tausende von Bildern mit beleidigenden, rassistischen und sexistischen Labels versehen waren. Diese Labels wurden in allen auf ImageNet trainierten Modellen als statistische Muster weitergegeben, ohne dass spätere Nutzer:innen davon wussten.
+
+::: {.details}
+**Ground Truthing und Ghost Workers**
+
+Beim Supervised Learning müssen Trainingsdaten mit korrekten Labels versehen werden — ein Prozess, der *Ground Truthing* genannt wird. Hinter jedem großen KI-Trainingsdatensatz stecken Millionen von manuellen Annotationsentscheidungen: Bilder als „sicher / unsicher" klassifizieren, Textpassagen auf Qualität bewerten, Ausgaben von Sprachmodellen nach Präferenz ranken.
+
+Diese Arbeit wird weitgehend über Crowdsourcing-Plattformen an schlecht bezahlte Clickworker ausgelagert. Mary L. Gray und Siddharth Suri nennen sie in ihrem Buch *Ghost Workers* (2019): unsichtbare Arbeitskräfte, die das Fundament moderner KI bilden und in der öffentlichen Erzählung über die Technologie schlicht nicht vorkommen. Typische Merkmale dieser Arbeit: Stücklohnvergütung im Cent-Bereich pro Aufgabe, keine sozialen Absicherungen, extreme Zeitarmut und Monotonie.
+
+Ground Truthing ist kein technischer Prozess — es ist ein sozialer Prozess, bei dem menschliche Kategorien, Vorurteile und Entscheidungsökonomien in mathematische Strukturen übertragen werden.
+:::
+
+::: {.quick-check}
+Das Gender-Shades-Experiment von Joy Buolamwini zeigte, dass kommerzielle Gesichtserkennungssysteme bei dunkelhäutigen Frauen Fehlerraten von bis zu 34,7% hatten, während sie bei hellhäutigen Männern unter 1% lagen. Was ist die Hauptursache dafür?
+
+- Die Algorithmen waren für Gesichtserkennung bei dunklen Hauttönen absichtlich schlechter designt
+- **Die Trainingsdatensätze enthielten überwiegend hellhäutige männliche Gesichter — das Modell hatte für unterrepräsentierte Gruppen weniger Lernbeispiele**
+- Gesichtserkennung ist bei Frauen grundsätzlich technisch schwieriger
+- Die Kameras, mit denen die Testbilder aufgenommen wurden, waren für dunkle Hauttöne nicht optimiert
+:::
+
+## Das Generalisierungsproblem — und was es für die Praxis bedeutet
+
+Alle beschriebenen Phänomene — Brittleness, Representation Bias, Proxy-Variablen — sind Manifestationen eines zentralen strukturellen Problems: **Generalisierung ist nicht garantiert**. Ein Modell kann auf dem Testdatensatz hervorragende Ergebnisse erzielen und im realen Einsatz systematisch versagen. Der Grund ist, dass Testdatensatz und reale Welt selten dieselbe Verteilung haben — und selbst wenn sie es bei der Deployment-Entscheidung tun, verschiebt sich die Welt weiter.
+
+### Das temporale Problem: Vergangenheit ist nicht Zukunft
+
+Das strukturell tiefste Problem liegt im Kern des ML-Paradigmas: Ein Modell nimmt implizit an, dass die Zukunft statistisch der Vergangenheit gleicht. Diese Annahme ist in stabilen, sich langsam verändernden Domänen vertretbar — und in dynamischen, gesellschaftlich eingebetteten Domänen gefährlich falsch. Kreditwürdigkeitsmodelle, die in einer Wachstumsphase trainiert wurden, unterschätzen Ausfallrisiken in Rezessionen. Personalauswahlmodelle, die auf historischen Einstellungsmustern trainiert wurden, reproduzieren vergangene Ungleichheiten als Zukunft. Gesundheitsmodelle, die auf der Patientenstruktur von 2010 trainiert wurden, bilden nicht die demografischen Verschiebungen von 2025 ab.
+
+Das Modell selbst hat keinen Mechanismus, um zu erkennen, wann seine Grundannahme verletzt ist. Es produziert weiterhin Ausgaben — oft mit hoher numerischer Konfidenz — auch wenn es in einem Verteilungsbereich operiert, der im Training nicht vorkam. **Model Monitoring** — die kontinuierliche Überwachung der Modell-Ausgaben im realen Betrieb — ist daher keine optionale Best Practice, sondern ethische Notwendigkeit überall dort, wo Modelle hochwertige Entscheidungen über Menschen unterstützen oder automatisieren.
+
+### Keine Neutralität: das Modell als politisches Artefakt
+
+Der letzte und wichtigste Punkt dieses Kapitels: Ein Modell ist kein neutrales Werkzeug. Es kodiert die normativen Entscheidungen, die bei seiner Entstehung getroffen wurden — welche Daten gesammelt wurden und welche nicht, wie Labels vergeben wurden, welche Zielfunktion optimiert wurde, welche Leistungsmetriken als Erfolg definiert wurden. Diese Entscheidungen sind nicht rein technisch, sie sind normativ und politisch.
+
+Wenn ein Algorithmus vergangene Einstellungsentscheidungen als Maßstab für künftige Qualität behandelt, ist das keine neutrale Optimierung — es ist die Entscheidung, historische Machtstrukturen in die Zukunft zu verlängern. Wenn ein Gesundheitsalgorithmus vergangene Kosten als Proxy für Krankheitsschwere verwendet, ist das keine neutrale Vereinfachung — es ist die Entscheidung, strukturellen Ungleichzugang in die Ressourcenzuteilung einzuschreiben. Neutralität ist beim maschinellen Lernen nicht der Default — sie wäre das Ergebnis aktiver, konsequenter Arbeit, die in der Praxis selten geleistet wird.
+
+::: {.drag-exercise}
+Ein Modell ist kein neutrales Werkzeug — es kodiert die *normativen Entscheidungen*, die bei seiner Entstehung getroffen wurden: welche Daten gesammelt, wie *gelabelt* und welche *Zielfunktion* optimiert wurde.
+:::
+
+Das folgende Widget stellt die drei Fallstudien dieses Kapitels systematisch gegenüber: Jeder Fall ist in aufklappbare Abschnitte gegliedert, die Bias-Mechanismus, betroffene Gruppen und Kernlektionen aufzeigen — der vierte Tab „Vergleich" fasst alle drei Fälle in einer Tabelle zusammen und macht den gemeinsamen strukturellen Kern sichtbar.
+
+::: {.widget}
+<iframe src="widgets/kapitel-03/widget-bias-fallvergleich.html"
+        width="100%" height="680px"
+        frameborder="0" style="border:none;"
+        title="Interaktiver Fallvergleich: Amazon Recruiting, Gender Shades und Obermeyer-Studie — Bias-Mechanismen im Vergleich">
+</iframe>
+:::
+
+Dieses Kapitel hat den Trainingsprozess als das analysiert, was er ist: ein sozialer und technischer Prozess, bei dem menschliche Entscheidungen, gesellschaftliche Strukturen und mathematische Optimierung untrennbar ineinandergreifen. Das Modell, das am Ende des Prozesses entsteht, ist ein Artefakt — präzise, leistungsfähig und gleichzeitig begrenzt durch das, was seine Schöpfer:innen (bewusst oder unbewusst) in die Trainingsdaten eingeschrieben haben.
+
+Kapitel 4 baut auf diesen Grundlagen auf: Wir differenzieren die verschiedenen KI-Typen, die in der Praxis eingesetzt werden — von *prädiktiver KI*, die auf strukturierten Daten klassifiziert und prognostiziert, bis zu *generativer KI* und großen Sprachmodellen (*Large Language Models*, LLMs), deren Halluzinationsneigung direkt aus den Lernmechanismen folgt, die wir in diesem Kapitel analysiert haben.

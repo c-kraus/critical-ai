@@ -1,0 +1,166 @@
+```{=html}
+<script>
+window.addEventListener('message', function (e) {
+  if (e.data && typeof e.data.iframeHeight === 'number') {
+    var frames = document.querySelectorAll('iframe');
+    frames.forEach(function (f) {
+      try {
+        if (f.contentWindow === e.source) {
+          f.style.height = (e.data.iframeHeight + 16) + 'px';
+        }
+      } catch (err) {}
+    });
+  }
+});
+</script>
+```
+
+## Wie Diskriminierung in den Code kommt
+
+Aufbauend auf der Erkenntnis aus Kapitel 5, dass automatisierte Systeme keine neutralen Instrumente sind — sondern Werte und historische Muster einbetten, für die niemand klar verantwortlich ist —, stellt sich die unmittelbar anschließende Frage: Woher genau kommt diese Nicht-Neutralität? Was passiert zwischen den Trainingsdaten und dem Zeitpunkt, an dem ein Mensch einen Kredit nicht bekommt, nicht zum Vorstellungsgespräch eingeladen wird oder in Verdacht gerät, rückfällig zu werden?
+
+Die intuitive Antwort ist fast immer falsch: Algorithmische Diskriminierung entsteht selten durch böse Absicht. Sie entsteht strukturell — aus historischen Ungleichheiten, die in Datensätzen eingefroren sind; aus Lücken bei der Stichprobenziehung; aus scheinbar harmlosen Variablen, die sensitive Merkmale statistisch approximieren; und aus menschlichen Vorurteilen, die beim Annotieren von Daten eingebracht werden. Das Ergebnis ist in allen Fällen dasselbe: ein System, das bestimmte Bevölkerungsgruppen systematisch schlechter behandelt — unabhängig davon, ob irgendjemand das beabsichtigt hat.
+
+::: {.flip-card}
+#### Algorithmic Bias (Algorithmische Verzerrung)
+Systematische Diskriminierung durch KI-Systeme, die aus verzerrten Trainingsdaten, fehlerhaften Optimierungszielen oder historischen Machtungleichgewichten entsteht — ohne böse Absicht, aber mit realen Schäden für betroffene Bevölkerungsgruppen.
+:::
+
+## Die vier Bias-Familien
+
+Die Forschung unterscheidet heute vier Einfallstore, durch die Bias in KI-Systeme gelangt. Sie sind keine Checkliste, sondern ineinandergreifende Mechanismen.
+
+Dabei ist ein grundlegendes Missverständnis aufzuklären: KI-Systeme lernen nicht so, wie Menschen lernen. Sie entwickeln kein Verständnis, keine Werte, kein Bewusstsein dafür, was gerecht oder ungerecht ist. Sie suchen statistische Muster in Daten, die helfen, einen bestimmten Output vorherzusagen — zum Beispiel: Wer wird wahrscheinlich einen Kredit zurückzahlen? Welches Gesicht gehört zu welcher Person? Wer ist wahrscheinlich rückfällig? Das Modell optimiert für Vorhersagekraft — es fragt nicht: „Ist dieses Muster gesellschaftlich gerecht?" Es fragt: „Hilft mir dieses Muster, die richtige Vorhersage zu treffen?" Wenn historische Ungerechtigkeit in den Daten steckt, ist sie für das Modell unsichtbar — sie ist einfach ein Muster unter vielen.
+
+**Historische Verzerrung** (*Historical Bias*) ist das älteste und grundlegendste Problem. Die historische Realität war diskriminierend — und der Datensatz kodiert diese Diskriminierung als scheinbar objektives Muster. Das Modell lernt sie, weil sie die statistisch „beste" Approximation der Vergangenheit ist. Ein Recruiting-Algorithmus, der auf einem Jahrzehnt männlich dominierter Tech-Branche trainiert wurde, lernt: die besten Kandidaten in der Vergangenheit waren Männer. Diese Aussage kann statistisch korrekt und gesellschaftlich katastrophal falsch sein.
+
+**Stichprobenverzerrung** (*Representation Bias*) entsteht, wenn bestimmte Bevölkerungsgruppen in den Trainingsdaten unterrepräsentiert sind. Das Modell wurde schlicht nicht darauf trainiert, mit ihnen umzugehen — und macht entsprechend mehr Fehler. Gesichtserkennungssysteme, die überwiegend auf hellhäutigen Gesichtern trainiert wurden, funktionieren für dunkelhäutige Personen deutlich schlechter. Das ist keine Böswilligkeit: Es ist die direkte Konsequenz einer unrepräsentativen Stichprobe.
+
+**Proxy-Variablen** (*Proxy Bias*) sind das technisch raffinierteste Einfallstor — und jenes, das am häufigsten unterschätzt wird. Sensitive Merkmale wie Ethnizität oder Geschlecht werden aus dem Datensatz entfernt, weil Entwickler:innen das Richtige tun wollen. Doch der Algorithmus sucht sich selbständig Stellvertretermerkmale, die mit diesen Merkmalen statistisch korrelieren. Postleitzahl korreliert mit Ethnizität durch historische Segregation. Vergangene Gesundheitskosten korrelieren mit Zugang zum Gesundheitssystem. Name korreliert mit Herkunft und Geschlecht. Die Diskriminierung bleibt erhalten; nur ihr Vehikel wechselt.
+
+Warum funktioniert das Entfernen sensitiver Merkmale nicht? Weil der Algorithmus nicht „weiß", welche Variablen er ignorieren soll — er optimiert rein auf Vorhersagekraft. Wenn die Postleitzahl eines Stadtteils statistisch mit Kreditausfällen korreliert (weil strukturelle Armut und Kreditvergabe zusammenhängen), wird das Modell sie nutzen, ohne zu verstehen, dass dahinter jahrzehntelange Diskriminierung steckt. Man kann dem Modell nicht einfach befehlen, das Muster zu ignorieren — denn das Muster ist real in den Daten vorhanden, auch wenn seine gesellschaftliche Ursache ungerecht ist.
+
+**Annotationsbias** (*Labeling Bias*) entsteht beim manuellen Beschriften von Trainingsdaten. Wer Texte als „toxisch" oder „harmlos" einstuft, wer Bewerbungen als „vielversprechend" oder „schwach" annotiert, bringt unweigerlich eigene Vorurteile in diesen Prozess ein. Da diese Arbeit häufig schlecht bezahlt und unter Zeitdruck erledigt wird, entziehen sich die entstehenden Muster jeder systematischen Kontrolle.
+
+Stellen Sie sich vor, wie eine Plattform für Content-Moderation entscheidet, was „Hassrede" ist. Tausende von Annotator:innen — häufig Subunternehmer aus Ländern mit anderen kulturellen Kontexten — sehen täglich Hunderte von Posts und sollen in Sekundenentscheidungen kategorisieren. Was in einer Sprachgemeinschaft als normale Umgangssprache gilt, ist in einer anderen beleidigend. Was eine Person als politischen Ausdruck liest, liest eine andere als Bedrohung. Das Modell, das auf diesen Labels trainiert wird, lernt keinen objektiven Standard — es mittelt die kulturellen Intuitionen der Annotationsgruppe. Und die ist alles andere als eine repräsentative Stichprobe der Nutzer:innen, die das System später betrifft.
+
+Das eigentlich Tückische an Annotationsbias: Er ist unsichtbar. Bei historischem Bias kann man (im Prinzip) historische Daten auf bekannte Ungleichheiten prüfen. Bei Representation Bias kann man zählen, wie viele Gesichter einer bestimmten Hautfarbe im Datensatz sind. Aber wer soll bewerten, ob eine Label-Entscheidung „richtig" oder „falsch" war, wenn es kein Ground Truth für subjektive Kategorisierungen gibt? Toxizität, Vertrauenswürdigkeit, Kompetenz — das sind keine Messwerte, sondern Urteile. Und Urteile sind immer perspektivisch.
+
+::: {.drag-exercise}
+Algorithmic Bias entsteht aus vier Quellen: *historischen Machtungleichgewichten* in Trainingsdaten, *unterrepräsentierten Bevölkerungsgruppen* bei der Stichprobenziehung, *Stellvertretermerkmalen* statt sensitiver Attribute sowie *menschlichen Vorurteilen* beim Annotationsprozess.
+:::
+
+::: {.quick-check}
+Welche Aussage beschreibt das Proxy-Variable-Problem korrekt?
+
+- Proxy-Variablen entstehen, wenn Entwickler:innen absichtlich diskriminierende Merkmale verwenden
+- **Proxy-Variablen sind scheinbar neutrale Merkmale, die mit sensitiven Eigenschaften wie Ethnizität korrelieren — und so Diskriminierung reproduzieren, obwohl die sensitiven Merkmale entfernt wurden**
+- Proxy-Variablen sind nur ein Problem bei kleinen Datensätzen
+:::
+
+## Fallstudien: Dokumentierte Schäden
+
+Bias ist kein theoretisches Risiko — er ist in realen, eingesetzten Systemen dokumentiert. Drei Fälle gehören zum Kernkanon dieser Debatte.
+
+::: {.case-study}
+#### Case: Der Amazon-Recruiting-Algorithmus (2018)
+
+Amazon entwickelte ein KI-System, das Bewerbungsunterlagen automatisch bewerten und ranken sollte. Das System wurde auf historischen Einstellungsdaten trainiert — einem Datensatz, der die tech-industrielle Realität der vergangenen zehn Jahre abbildete: überwiegend männliche Einstellungen. Das Modell lernte diese Korrelation als Signal für Qualität.
+
+Das Ergebnis: Das System bewertete Bewerbungen mit dem Wort „Frauen" (wie in „Hochschule für Frauen" oder „Frauenfußballteam") systematisch schlechter. Es deklassierte Absolventinnen rein weiblicher Institutionen. Amazon entschied 2018, das System zu verwerfen.
+
+::: {.solution}
+**Analyse:** Der Fall illustriert Historical Bias in Reinform. Kein Entwickler programmierte explizit Geschlechterdiskriminierung — das Modell extrahierte das Muster aus den Daten. Die „Objektivität" des Systems war eine Illusion: Es hatte die subjektiven Entscheidungsmuster der Vergangenheit formalisiert, nicht überwunden.
+:::
+:::
+
+::: {.case-study}
+#### Case: Gesundheitsalgorithmus und Proxy-Diskriminierung (Obermeyer et al. 2019)
+
+Ein in US-Krankenhäusern weit verbreitetes KI-System priorisierte Patient:innen für aufwändige Pflegeprogramme. Als Variable für Krankheitsschwere verwendete es vergangene Gesundheitskosten — eine scheinbar vernünftige Näherung. Das Problem: Schwarze Patient:innen hatten historisch weniger Gesundheitskosten generiert — nicht weil sie gesünder waren, sondern weil sie systematisch schlechtere Zugangsbedingungen zum Gesundheitssystem hatten.
+
+Das Modell interpretierte geringere Kosten als Gesundheit. Ergebnis: Schwarze Patient:innen wurden systematisch als weniger krank eingestuft und erhielten seltener Zugang zu den Pflegeprogrammen — obwohl ihre objektive Krankheitslast nach anderen Maßzahlen gleich oder höher war.
+
+::: {.solution}
+**Analyse:** Klassisches Proxy-Variable-Problem. Die diskriminierte Eigenschaft (Ethnizität) war im Modell nicht vorhanden — aber Gesundheitskosten als Proxy enthielten die Diskriminierung bereits. Das System optimierte korrekt für seine Zielvariable; die Zielvariable selbst war das Problem.
+:::
+:::
+
+Für Gender Shades, die dritte Schlüsselstudie dieser Debatte, gilt dasselbe Grundprinzip in einem anderen Kontext: Joy Buolamwini und Timnit Gebru dokumentierten 2018, dass kommerzielle Gesichtserkennungssysteme bei dunkelhäutigen Frauen Fehlerraten von bis zu 34,7 Prozent erzielten — gegenüber nahezu null bei hellhäutigen Männern. Das Modell war für eine Bevölkerungsgruppe schlicht nicht trainiert worden. Die Diskriminierung war statistisch, nicht intentional — aber für die Betroffenen real.
+
+::: {.quick-check}
+Was ist der entscheidende Unterschied zwischen dem Amazon-Recruiting-Fall und dem Gesundheitsalgorithmus von Obermeyer?
+
+- Beim Amazon-Fall war der Bias absichtlich; beim Gesundheitsalgorithmus nicht
+- **Beim Amazon-Fall entstand Bias aus historischen Mustern in den Labels; beim Gesundheitsalgorithmus entstand er durch eine Proxy-Variable — Gesundheitskosten statt Krankheitsschwere**
+- Beim Gesundheitsalgorithmus wurden geschützte Merkmale direkt verwendet; bei Amazon nicht
+:::
+
+## Wenn Bias sich selbst verstärkt: Feedback Loops
+
+![Feedback-Loop-Zyklus: Vier Phasen der iterativen Bias-Verstärkung am Beispiel Predictive Policing](diagrams/kapitel-06/feedback-loop.png){fig-alt="Kreisdiagramm mit vier Phasen: Verzerrte Trainingsdaten → Modell stuft Risiko ein → Mehr Polizeipräsenz → Neue Verhaftungsdaten → zurück zu Verzerrte Trainingsdaten. Zentrale Aussage: Bias wächst mit jedem Trainingszyklus." width="88%"}
+
+Algorithmische Diskriminierung wäre bereits problematisch, wenn sie lediglich historische Ungleichheiten reproduzierte. Tatsächlich kann sie diese unter bestimmten Bedingungen aktiv verstärken.
+
+::: {.flip-card}
+#### Feedback Loop (Rückkopplungsschleife)
+Ein Mechanismus, bei dem die Ausgaben eines KI-Systems als Eingaben für zukünftige Trainingsdaten genutzt werden. Bestehende Verzerrungen werden dabei nicht nur reproduziert, sondern iterativ verstärkt — eine sich selbst erfüllende Prophezeiung.
+:::
+
+Das klassische Beispiel ist *Predictive Policing*: Ein Modell wird auf historischen Verhaftungsdaten trainiert, die durch jahrzehntelange Überpolizierung bestimmter Stadtteile verzerrt sind. Das Modell stuft diese Gebiete als Hochrisikozonen ein. Mehr Polizeipräsenz führt zu mehr Verhaftungen. Die neuen Verhaftungsdaten bestätigen die Klassifikation des Modells bei der nächsten Trainingsrunde. Die Diskriminierung vertieft sich — nicht durch böse Absicht, sondern durch blinde Musterverstärkung.
+
+Dieselbe Dynamik gilt für Kreditscoring (wer keinen Kredit bekommt, kann keine Kreditwürdigkeit aufbauen), für Empfehlungsalgorithmen (wer ignoriert wird, bleibt unsichtbar) und für medizinische Versorgung (wer keine Behandlung erhält, zeigt keine Verbesserung — was als geringer Bedarf protokolliert wird).
+
+::: {.widget}
+<iframe src="widgets/kapitel-06/widget-feedback-loop.html"
+        width="100%" height="500px"
+        frameborder="0" style="border:none;"
+        title="Interaktiver Bias-Feedback-Loop — vier Phasen der Bias-Verstärkung am Beispiel Predictive Policing">
+</iframe>
+:::
+
+::: {.details}
+#### Dynamische Bias-Verstärkung: Das spektrale Radiusproblem
+
+Ahmad et al. (2026) formalisieren diese Dynamik: Bei Feedback-Systemen, deren spektraler Radius größer als 1 ist, wächst die Bias-Magnitude exponentiell über die Zeit. Das bedeutet: Ein relativ kleiner initialer Bias kann sich über wiederholte Trainingszyklen zu einem massiven, systemischen Diskriminierungsproblem entwickeln. Statische Compliance-Prüfungen — die den Bias zu einem bestimmten Zeitpunkt messen — erfassen diese Dynamik strukturell nicht. Monitoring muss kontinuierlich und über die Zeit erfolgen.
+:::
+
+::: {.quick-check}
+Worin besteht der Unterschied zwischen einfacher Bias-Reproduktion und einem Feedback Loop?
+
+- Feedback Loops betreffen nur prädiktive KI, nicht generative Systeme
+- Einfache Bias-Reproduktion betrifft nur Menschen, Feedback Loops nur Algorithmen
+- **Bei einfacher Bias-Reproduktion wiederholt das System historische Muster; bei einem Feedback Loop verstärkt sich der Bias iterativ, weil Systemausgaben als neue Trainingsdaten zurückfließen**
+:::
+
+## Was das Recht fordert
+
+Der Regulierungsrahmen für algorithmische Diskriminierung ist in Europa zweischichtig: Das EU-Antidiskriminierungsrecht (Racial Equality Directive 2000/43/EC, Employment Equality Directive 2000/78/EC) gilt grundsätzlich auch für algorithmengestützte Entscheidungen — stößt aber auf strukturelle Grenzen, weil es auf individuelle Klagen nach einem Schadensereignis ausgelegt ist, nicht auf die präventive Kontrolle von Systemdesign.
+
+Was bedeutet das in der Praxis? Das klassische Antidiskriminierungsrecht wurde für eine Welt entworfen, in der eine Person eine andere Person diskriminiert — ein Vorgesetzter, der eine Bewerberin wegen ihres Geschlechts ablehnt; ein Vermieter, der einem Bewerber wegen seiner Herkunft absagt. In dieser Welt gibt es ein Opfer, einen Täter, ein Ereignis und einen Kausalzusammenhang. Algorithmische Diskriminierung funktioniert anders: Sie trifft nicht einen Menschen, sondern tausende gleichzeitig — durch ein System, das niemand für jeden Einzelfall konfiguriert hat. Das Opfer weiß oft nicht einmal, dass es diskriminiert wurde: Es bekommt eine Ablehnung, aber keine Begründung und keinen Hinweis, dass ein Algorithmus entschieden hat. Und selbst wenn es Verdacht schöpft: Wie soll es den Beweis führen, wenn die Entscheidungslogik eine Black Box ist? Diese strukturelle Beweisführungsschwäche ist keine Schwäche des Opfers — sie ist eine Eigenschaft des Systems.
+
+Für KI-Diskriminierung ist eine rechtliche Unterscheidung besonders relevant: Das Antidiskriminierungsrecht differenziert zwischen **unmittelbarer Diskriminierung** (direkte Verwendung eines geschützten Merkmals wie Ethnizität oder Geschlecht, Art. 2 Abs. 2 lit. a der Richtlinien) und **mittelbarer Diskriminierung** (scheinbar neutrale Kriterien, die eine geschützte Gruppe disproportional benachteiligen, Art. 2 Abs. 2 lit. b). Proxy-Variablen sind der präzise technische Mechanismus mittelbarer Diskriminierung durch KI: Das Merkmal selbst fehlt im Modell, aber seine gesellschaftliche Korrelation bleibt wirksam. Bei mittelbarer Diskriminierung liegt die Beweislast umgekehrt — wer nachweist, dass ein Kriterium disproportionale Wirkungen hat, zwingt den Anbieter zur Rechtfertigung.
+
+Der EU AI Act adressiert Bias im Design-Stadium:
+
+::: {.details}
+#### Art. 10(2)(f) EU AI Act — Bias-Prüfung in Trainings- und Testdaten
+
+Anbieter von Hochrisiko-KI-Systemen müssen sicherstellen, dass ihre Trainings-, Validierungs- und Testdatensätze auf mögliche Verzerrungen untersucht werden, die zu Risiken für Grundrechte oder zu Diskriminierung führen können. Die Definition dessen, was als „möglicher Bias" gilt, delegiert der AI Act an das bestehende Antidiskriminierungsrecht.
+
+**Kritische Einschränkung:** Der AI Act mandatiert die Bias-Prüfung, schreibt aber keine spezifischen Fairness-Metriken vor. Anbieter entscheiden selbst, wie und ob sie Bias messen — eine bedeutsame regulatorische Lücke, die im folgenden Kapitel vertieft wird.
+:::
+
+::: {.drag-exercise}
+Der EU AI Act verlangt für Hochrisiko-KI, dass Trainingsdaten auf *mögliche Verzerrungen* untersucht werden, die zu *Diskriminierung* führen könnten — die Definition liegt beim *Antidiskriminierungsrecht*, konkrete Metriken werden nicht vorgeschrieben.
+:::
+
+::: {.quick-check}
+Was ist die wichtigste regulatorische Lücke des EU AI Act bei der Bias-Kontrolle?
+
+- Der EU AI Act enthält keine Bias-Vorschriften für KI-Systeme
+- **Der EU AI Act verlangt Bias-Prüfung, schreibt aber keine spezifischen Fairness-Metriken vor — Anbieter bestimmen selbst, was „hinreichend geprüft" bedeutet**
+- Der EU AI Act gilt nur für staatliche Stellen, nicht für private Unternehmen
+:::
+
+Was Kapitel 7 zeigen wird: Selbst wenn verbindliche Fairness-Metriken existierten, stünden Entwickler:innen vor einem fundamentalen mathematischen Problem — verschiedene Fairness-Definitionen sind nicht gleichzeitig erfüllbar.

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatGPT — Anatomie eines KI-Systems</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 16px;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #f8f8f8;
+            color: #333;
+        }
+        .widget-container { max-width: 800px; margin: 0 auto; }
+
+        .widget-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #999;
+            margin: 0 0 6px;
+        }
+        .widget-subtitle {
+            font-size: 0.82rem;
+            color: #888;
+            margin: 0 0 14px;
+        }
+
+        /* Pillar tabs */
+        .pillars {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 0;
+        }
+
+        .pillar {
+            flex: 1;
+            padding: 16px 12px 14px;
+            border-radius: 8px;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-top: 3px solid transparent;
+            cursor: pointer;
+            text-align: center;
+            user-select: none;
+            transition: background 0.15s;
+        }
+        .pillar:hover { background: #fafafa; }
+
+        .pillar-icon { font-size: 1.8rem; line-height: 1; margin-bottom: 6px; }
+        .pillar-name { font-size: 0.92rem; font-weight: 700; margin-bottom: 3px; }
+        .pillar-hint { font-size: 0.72rem; color: #999; line-height: 1.35; }
+
+        .p-algo  { border-top-color: #ff6a00; background: #fff7f2; }
+        .p-daten { border-top-color: #1a7e8c; background: #f0fafb; }
+        .p-comp  { border-top-color: #2c3e50; background: #f2f4f5; }
+
+        .p-algo  .pillar-name { color: #cc4400; }
+        .p-daten .pillar-name { color: #1a7e8c; }
+        .p-comp  .pillar-name { color: #2c3e50; }
+
+        /* Detail panel */
+        .detail-panel {
+            display: none;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 18px 20px;
+            margin-top: 10px;
+        }
+        .detail-panel.open { display: block; }
+
+        .detail-head {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid currentColor;
+        }
+        .d-algo .detail-head  { color: #ff6a00; }
+        .d-daten .detail-head { color: #1a7e8c; }
+        .d-comp .detail-head  { color: #2c3e50; }
+
+        .detail-rows { display: flex; flex-direction: column; gap: 9px; }
+        .detail-row  { display: flex; gap: 10px; font-size: 0.84rem; line-height: 1.5; }
+        .dl { font-weight: 700; min-width: 110px; color: #555; white-space: nowrap; }
+        .dv { color: #333; }
+
+        .question-box {
+            background: #1a1a2e;
+            color: #fff;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-top: 10px;
+            font-size: 0.84rem;
+            line-height: 1.55;
+        }
+        .question-box strong {
+            display: block;
+            font-size: 0.72rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+<div class="widget-container">
+    <p class="widget-title">ChatGPT — Anatomie eines KI-Systems</p>
+    <p class="widget-subtitle">Klicke auf eine Säule, um zu sehen, wer welche Entscheidungen getroffen hat.</p>
+
+    <div class="pillars">
+        <div class="pillar" id="tab-algo" onclick="toggle('algo')" role="button" tabindex="0" aria-expanded="false">
+            <div class="pillar-icon">🧠</div>
+            <div class="pillar-name">Algorithmus</div>
+            <div class="pillar-hint">Wie lernt ChatGPT?</div>
+        </div>
+        <div class="pillar" id="tab-daten" onclick="toggle('daten')" role="button" tabindex="0" aria-expanded="false">
+            <div class="pillar-icon">💾</div>
+            <div class="pillar-name">Daten</div>
+            <div class="pillar-hint">Woraus lernt ChatGPT?</div>
+        </div>
+        <div class="pillar" id="tab-comp" onclick="toggle('comp')" role="button" tabindex="0" aria-expanded="false">
+            <div class="pillar-icon">⚡</div>
+            <div class="pillar-name">Compute</div>
+            <div class="pillar-hint">Womit rechnet ChatGPT?</div>
+        </div>
+    </div>
+
+    <div class="detail-panel d-algo" id="panel-algo">
+        <div class="detail-head">Algorithmus bei ChatGPT</div>
+        <div class="detail-rows">
+            <div class="detail-row">
+                <span class="dl">Architektur:</span>
+                <span class="dv">Transformer (2017 von Google entwickelt, Open-Source-Veröffentlichung); mehrere Milliarden Parameter.</span>
+            </div>
+            <div class="detail-row">
+                <span class="dl">Lernverfahren:</span>
+                <span class="dv">Supervised Learning auf Textdaten + Reinforcement Learning from Human Feedback (RLHF) — der entscheidende Schritt, der aus dem Sprachmodell einen „Assistenten" macht.</span>
+            </div>
+            <div class="detail-row">
+                <span class="dl">Zielfunktion:</span>
+                <span class="dv">„Helpful, harmless, honest" — definiert von OpenAI und Microsoft. Was „angemessen" bedeutet, ist keine technische, sondern eine normative Entscheidung dieser Unternehmen.</span>
+            </div>
+            <div class="detail-row">
+                <span class="dl">Entscheider:</span>
+                <span class="dv">OpenAI (Forschungsteam) + Microsoft (Investor &amp; Infrastrukturpartner)</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-panel d-daten" id="panel-daten">
+        <div class="detail-head">Daten bei ChatGPT</div>
+        <div class="detail-rows">
+            <div class="detail-row">
+                <span class="dl">Quellen:</span>
+                <span class="dv">Texte aus dem gesamten Internet (Common Crawl), Bücher, Wikipedia, Code-Repositorys — überwiegend in englischer Sprache, überwiegend aus dem globalen Norden.</span>
+            </div>
+            <div class="detail-row">
+                <span class="dl">Ground Truthing:</span>
+                <span class="dv">Millionen Stunden manuelle Annotation durch Clickworker, u. a. in Kenia, Indien und den Philippinen — oft für 1–2 USD/Stunde, unter hohem Zeitdruck.</span>
+            </div>
+            <div class="detail-row">
+                <span class="dl">Was fehlt:</span>
+                <span class="dv">Sprachen und Kulturen des globalen Südens sind drastisch unterrepräsentiert. Das System generalisiert die Normen, Werte und Wissensbestände, die in seinen Trainingsdaten dominieren.</span>
+            </div>
+            <div class="detail-row">
+                <span class="dl">Entscheider:</span>
+                <span class="dv">OpenAI (Datenselektion) + Annotationsagenturen in Niedriglohnländern + die Autorinnen und Autoren aller Texte im Internet (ohne explizite Zustimmung)</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-panel d-comp" id="panel-comp">
+        <div class="detail-head">Compute bei ChatGPT</div>
+        <div class="detail-rows">
+            <div class="detail-row">
+                <span class="dl">Hardware:</span>
+                <span class="dv">NVIDIA A100/H100-GPUs — produziert von TSMC (Taiwan) und Samsung (Südkorea), entworfen von NVIDIA (USA).</span>
+            </div>
+            <div class="detail-row">
+                <span class="dl">Infrastruktur:</span>
+                <span class="dv">Microsoft Azure Cloud — speziell ausgebaute Supercomputer-Cluster mit zehntausenden GPUs, dediziert für OpenAI-Training.</span>
+            </div>
+            <div class="detail-row">
+                <span class="dl">Kosten:</span>
+                <span class="dv">Training von GPT-4: geschätzt 50–100+ Millionen USD — zuzüglich laufender Inferenzkosten pro Anfrage. Ökologisch: ~300.000 kg CO₂ pro LLM-Training (Schätzwert).</span>
+            </div>
+            <div class="detail-row">
+                <span class="dl">Entscheider:</span>
+                <span class="dv">Microsoft (Infrastrukturinvestition ~10 Mrd. USD), TSMC und Samsung (Chip-Produktion), NVIDIA (GPU-Design) — alle kommerziell motiviert.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="question-box">
+        <strong>Politische Ökonomie</strong>
+        Hinter jedem Output von ChatGPT stehen Entscheidungen von Tech-Konzernen in den USA, Taiwan und Südkorea sowie die unsichtbare Arbeit von Clickworkern in Kenia, Indien und den Philippinen. Wessen Werte stecken im System — und wessen Perspektiven fehlen?
+    </div>
+</div>
+<script>
+    const tabs = ['algo', 'daten', 'comp'];
+    let current = null;
+
+    function toggle(key) {
+        if (current === key) {
+            close(key);
+            current = null;
+        } else {
+            if (current) close(current);
+            open(key);
+            current = key;
+        }
+    }
+
+    function open(key) {
+        const map = { algo: 'p-algo', daten: 'p-daten', comp: 'p-comp' };
+        document.getElementById('tab-' + key).classList.add(map[key]);
+        document.getElementById('tab-' + key).setAttribute('aria-expanded', 'true');
+        document.getElementById('panel-' + key).classList.add('open');
+    }
+
+    function close(key) {
+        const map = { algo: 'p-algo', daten: 'p-daten', comp: 'p-comp' };
+        document.getElementById('tab-' + key).classList.remove(map[key]);
+        document.getElementById('tab-' + key).setAttribute('aria-expanded', 'false');
+        document.getElementById('panel-' + key).classList.remove('open');
+    }
+
+    document.querySelectorAll('.pillar').forEach(el => {
+        el.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                el.click();
+            }
+        });
+    });
+</script>
+
+
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

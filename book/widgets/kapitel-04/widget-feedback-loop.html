@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback Loop: Predictive Policing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: auto; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #f5f5f5;
+      color: #333;
+      padding: 24px 16px 32px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ff6a00;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: #666;
+      margin-bottom: 24px;
+    }
+
+    /* Loop diagram */
+    .loop-diagram {
+      position: relative;
+      background: #fff;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .steps-grid { grid-template-columns: 1fr; }
+    }
+
+    .step-card {
+      border: 2px solid #e8e8e8;
+      border-radius: 8px;
+      padding: 14px 16px;
+      position: relative;
+      transition: border-color 0.35s, background 0.35s, transform 0.25s;
+      cursor: default;
+    }
+
+    .step-card.active {
+      border-color: #ff6a00;
+      background: #fff4ec;
+      transform: scale(1.02);
+    }
+
+    .step-card.done {
+      border-color: #f0c08a;
+      background: #fffaf5;
+    }
+
+    .step-number {
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #e8e8e8;
+      color: #333;
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-align: center;
+      line-height: 26px;
+      margin-bottom: 8px;
+      transition: background 0.35s, color 0.35s;
+    }
+
+    .step-card.active .step-number {
+      background: #ff6a00;
+      color: #fff;
+    }
+
+    .step-card.done .step-number {
+      background: #f0a05a;
+      color: #fff;
+    }
+
+    .step-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      color: #333;
+    }
+
+    .step-desc {
+      font-size: 0.8rem;
+      color: #555;
+      line-height: 1.5;
+    }
+
+    .step-detail {
+      font-size: 0.78rem;
+      color: #ff6a00;
+      margin-top: 6px;
+      font-style: italic;
+      min-height: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, opacity 0.3s;
+      opacity: 0;
+    }
+
+    .step-card.active .step-detail {
+      max-height: 80px;
+      opacity: 1;
+    }
+
+    /* Arrow indicators between steps */
+    .loop-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #bbb;
+      font-size: 1.4rem;
+      transition: color 0.35s;
+      margin: 4px 0;
+    }
+
+    .loop-arrow.active { color: #ff6a00; }
+
+    /* Cycle counter */
+    .cycle-bar {
+      background: #fff;
+      border-radius: 8px;
+      padding: 14px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .cycle-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #555;
+      white-space: nowrap;
+    }
+
+    .cycle-track {
+      flex: 1;
+      height: 8px;
+      background: #e8e8e8;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .cycle-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff6a00, #ff9a40);
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    .cycle-counter {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #ff6a00;
+      white-space: nowrap;
+      min-width: 60px;
+    }
+
+    /* Info box */
+    .info-box {
+      background: #fff;
+      border-radius: 8px;
+      border-left: 4px solid #ff6a00;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: #444;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      min-height: 72px;
+      transition: opacity 0.3s;
+    }
+
+    .info-box strong {
+      color: #ff6a00;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: #ff6a00;
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: #e05f00; }
+
+    .btn-secondary {
+      background: #e8e8e8;
+      color: #333;
+    }
+
+    .btn-secondary:hover { background: #d0d0d0; }
+
+    .btn-primary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .tag-bias {
+      display: inline-block;
+      background: #fde8d8;
+      color: #c84a00;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2>Der Feedback Loop: Predictive Policing</h2>
+  <p class="subtitle">Schritt für Schritt: Wie ein algorithmischer Bias sich selbst verstärkt</p>
+
+  <div class="info-box" id="infoBox">
+    Klicken Sie auf <strong>Nächster Schritt</strong>, um den Feedback Loop zu durchlaufen — und zu sehen, wie jede Runde den Bias weiter verstärkt.
+  </div>
+
+  <div class="loop-diagram">
+    <div class="steps-grid" id="stepsGrid">
+      <!-- steps injected by JS -->
+    </div>
+  </div>
+
+  <div class="cycle-bar">
+    <span class="cycle-label">Loop-Intensität:</span>
+    <div class="cycle-track">
+      <div class="cycle-fill" id="cycleFill"></div>
+    </div>
+    <span class="cycle-counter" id="cycleCounter">Runde 1</span>
+  </div>
+
+  <div class="controls">
+    <button class="btn-primary" id="btnNext" onclick="nextStep()">▶ Nächster Schritt</button>
+    <button class="btn-secondary" onclick="reset()">↺ Zurücksetzen</button>
+  </div>
+</div>
+
+<script>
+const STEPS = [
+  {
+    title: "Historische Verbrechensdaten",
+    desc: "Die Daten zeigen erhöhte Kriminalitätsraten in bestimmten Stadtvierteln.",
+    detail: "Diese Daten spiegeln nicht tatsächliche Kriminalität wider — sie spiegeln vergangene Polizeipräsenz.",
+    bias: true
+  },
+  {
+    title: "Algorithmus berechnet Risiko-Score",
+    desc: "PredPol/Geolitica berechnet für jedes Viertel einen Risiko-Score und empfiehlt Polizei-Einsatzgebiete.",
+    detail: "Je höher die historische Quote registrierter Delikte, desto höher der Score — ein Kreislauf beginnt.",
+    bias: true
+  },
+  {
+    title: "Mehr Polizeipräsenz in Risikovierteln",
+    desc: "Streifenpolizist:innen werden bevorzugt in die als risikoreich eingestuften Gebiete geschickt.",
+    detail: "In anderen Vierteln bleibt Kriminalität unbemerkt — sie erzeugt keine Daten.",
+    bias: false
+  },
+  {
+    title: "Mehr registrierte Delikte → neue Trainingsdaten",
+    desc: "Mehr Präsenz führt zu mehr Verhaftungen — diese neuen Daten fließen ins Modell zurück.",
+    detail: "Der Score steigt weiter — nicht weil mehr Verbrechen passieren, sondern weil mehr gezählt werden.",
+    bias: true
+  }
+];
+
+const INFOS = [
+  "Schritt 1: Ausgangspunkt sind historische Verbrechensdaten. Das Problem: Diese Daten zeigen <strong>registrierte</strong> Kriminalität — die direkt davon abhängt, wo früher schon mehr Polizei war.",
+  "Schritt 2: Der Algorithmus liest die ungleich verteilten Daten als <strong>objektives Risikosignal</strong>. Viertel mit historisch höherer Polizeidichte erhalten hohe Scores.",
+  "Schritt 3: Mehr Polizeistreifen werden in diese Viertel geschickt. In anderen Gebieten bleiben Delikte unentdeckt — sie produzieren <strong>keine Daten</strong> und keinen Score.",
+  "Schritt 4: Mehr Präsenz → mehr Verhaftungen → neue Trainingsdaten. <strong>Der Score steigt weiter</strong> — der Loop schließt sich. Im nächsten Durchlauf ist der Bias noch stärker eingefroren.",
+  "⚠️ <strong>Loop vollständig:</strong> Jede Runde zementiert die Ungleichheit tiefer in den Algorithmus. Die Kausalität dreht sich um: Nicht Verbrechen erzeugen den Score — der Score produziert die Verbrechen in den Statistiken.",
+];
+
+let currentStep = -1;
+let currentCycle = 1;
+let totalSteps = 0;
+
+function renderSteps() {
+  const grid = document.getElementById('stepsGrid');
+  grid.innerHTML = STEPS.map((s, i) => `
+    <div class="step-card" id="step${i}">
+      <div class="step-number">${i + 1}</div>
+      ${s.bias ? '<span class="tag-bias">Bias-Punkt</span>' : ''}
+      <div class="step-title">${s.title}</div>
+      <div class="step-desc">${s.desc}</div>
+      <div class="step-detail">${s.detail}</div>
+    </div>
+  `).join('');
+}
+
+function updateCycle() {
+  const pct = Math.min(100, (totalSteps / 8) * 100);
+  document.getElementById('cycleFill').style.width = pct + '%';
+  document.getElementById('cycleCounter').textContent = `Runde ${currentCycle}`;
+}
+
+function nextStep() {
+  currentStep++;
+  totalSteps++;
+
+  if (currentStep >= STEPS.length) {
+    // Completed one loop — start next cycle
+    currentCycle++;
+    currentStep = 0;
+    // Re-mark all as done first
+    for (let i = 0; i < STEPS.length; i++) {
+      document.getElementById('step' + i).className = 'step-card done';
+    }
+  }
+
+  // Mark previous as done
+  if (currentStep > 0) {
+    document.getElementById('step' + (currentStep - 1)).className = 'step-card done';
+  }
+
+  // Mark current as active
+  document.getElementById('step' + currentStep).className = 'step-card active';
+
+  // Info text
+  const infoIdx = (currentStep === 0 && currentCycle > 1) ? 4 : currentStep;
+  document.getElementById('infoBox').innerHTML = INFOS[Math.min(infoIdx, INFOS.length - 1)];
+
+  updateCycle();
+
+  if (totalSteps >= 12) {
+    document.getElementById('btnNext').disabled = true;
+    document.getElementById('btnNext').textContent = '✓ Loop-Ende';
+  }
+}
+
+function reset() {
+  currentStep = -1;
+  currentCycle = 1;
+  totalSteps = 0;
+  renderSteps();
+  document.getElementById('cycleFill').style.width = '0%';
+  document.getElementById('cycleCounter').textContent = 'Runde 1';
+  document.getElementById('infoBox').innerHTML = 'Klicken Sie auf <strong>Nächster Schritt</strong>, um den Feedback Loop zu durchlaufen — und zu sehen, wie jede Runde den Bias weiter verstärkt.';
+  document.getElementById('btnNext').disabled = false;
+  document.getElementById('btnNext').textContent = '▶ Nächster Schritt';
+}
+
+renderSteps();
+</script>
+
+
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

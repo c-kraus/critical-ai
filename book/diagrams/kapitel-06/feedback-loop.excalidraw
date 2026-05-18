@@ -1,0 +1,377 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "mcp-excalidraw-server",
+  "elements": [
+    {
+      "id": "mpbedvutu6ytgmheg1r",
+      "type": "text",
+      "x": 200,
+      "y": 20,
+      "width": 400,
+      "height": 30,
+      "strokeColor": "#cc5500",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "Feedback-Loop — Bias-Verstärkung durch iteratives Training",
+      "fontSize": 17,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:07:38.904Z",
+      "updatedAt": "2026-05-18T16:07:38.904Z",
+      "version": 1
+    },
+    {
+      "id": "box1",
+      "type": "rectangle",
+      "x": 60,
+      "y": 90,
+      "width": 190,
+      "height": 80,
+      "backgroundColor": "#fed7aa",
+      "strokeColor": "#c2410c",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "opacity": 100,
+      "fillStyle": "solid",
+      "createdAt": "2026-05-18T16:07:38.904Z",
+      "updatedAt": "2026-05-18T16:07:38.904Z",
+      "version": 1
+    },
+    {
+      "id": "mpbedvuzovkwy6zyikl",
+      "type": "text",
+      "x": 70,
+      "y": 105,
+      "width": 170,
+      "height": 50,
+      "strokeColor": "#333333",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "Verzerrte\nTrainingsdaten",
+      "fontSize": 15,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:07:38.905Z",
+      "updatedAt": "2026-05-18T16:07:38.905Z",
+      "version": 1
+    },
+    {
+      "id": "box2",
+      "type": "rectangle",
+      "x": 550,
+      "y": 90,
+      "width": 190,
+      "height": 80,
+      "backgroundColor": "#ddd6fe",
+      "strokeColor": "#6d28d9",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "opacity": 100,
+      "fillStyle": "solid",
+      "createdAt": "2026-05-18T16:07:38.905Z",
+      "updatedAt": "2026-05-18T16:07:38.905Z",
+      "version": 1
+    },
+    {
+      "id": "mpbedvuzl6f018e1oa9",
+      "type": "text",
+      "x": 560,
+      "y": 105,
+      "width": 170,
+      "height": 50,
+      "strokeColor": "#333333",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "Modell stuft Risiko\nein (Scoring)",
+      "fontSize": 15,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:07:38.905Z",
+      "updatedAt": "2026-05-18T16:07:38.905Z",
+      "version": 1
+    },
+    {
+      "id": "box3",
+      "type": "rectangle",
+      "x": 550,
+      "y": 330,
+      "width": 190,
+      "height": 80,
+      "backgroundColor": "#fee2e2",
+      "strokeColor": "#dc2626",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "opacity": 100,
+      "fillStyle": "solid",
+      "createdAt": "2026-05-18T16:07:38.905Z",
+      "updatedAt": "2026-05-18T16:07:38.905Z",
+      "version": 1
+    },
+    {
+      "id": "mpbedvuzq223plgwh4",
+      "type": "text",
+      "x": 560,
+      "y": 345,
+      "width": 170,
+      "height": 50,
+      "strokeColor": "#333333",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "Mehr Polizei-\npräsenz → Kontrollen",
+      "fontSize": 15,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:07:38.905Z",
+      "updatedAt": "2026-05-18T16:07:38.905Z",
+      "version": 1
+    },
+    {
+      "id": "box4",
+      "type": "rectangle",
+      "x": 60,
+      "y": 330,
+      "width": 190,
+      "height": 80,
+      "backgroundColor": "#ffe0c2",
+      "strokeColor": "#cc5500",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "opacity": 100,
+      "fillStyle": "solid",
+      "createdAt": "2026-05-18T16:07:38.905Z",
+      "updatedAt": "2026-05-18T16:07:38.905Z",
+      "version": 1
+    },
+    {
+      "id": "mpbedvuzhif1yqz7h1w",
+      "type": "text",
+      "x": 70,
+      "y": 345,
+      "width": 170,
+      "height": 50,
+      "strokeColor": "#333333",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "Neue Verhaftungen\n→ neue Daten",
+      "fontSize": 15,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:07:38.906Z",
+      "updatedAt": "2026-05-18T16:07:38.906Z",
+      "version": 1
+    },
+    {
+      "id": "mpbedvuzwqtgqwz9l1",
+      "type": "text",
+      "x": 235,
+      "y": 230,
+      "width": 330,
+      "height": 40,
+      "strokeColor": "#dc2626",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "Bias wächst mit\njedem Trainingszyklus",
+      "fontSize": 14,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:07:38.906Z",
+      "updatedAt": "2026-05-18T16:07:38.906Z",
+      "version": 1
+    },
+    {
+      "id": "arr1",
+      "type": "arrow",
+      "x": 258,
+      "y": 130,
+      "width": 296,
+      "height": 0,
+      "strokeColor": "#c2410c",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          284,
+          0
+        ]
+      ],
+      "start": {
+        "id": "box1"
+      },
+      "end": {
+        "id": "box2"
+      },
+      "endArrowhead": "arrow",
+      "createdAt": "2026-05-18T16:07:38.908Z",
+      "updatedAt": "2026-05-18T16:07:38.908Z",
+      "version": 1
+    },
+    {
+      "id": "mpbedvuzqmylz1dmlv",
+      "type": "text",
+      "x": 310,
+      "y": 108,
+      "width": 180,
+      "height": 20,
+      "strokeColor": "#64748b",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "① Training",
+      "fontSize": 12,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:07:38.908Z",
+      "updatedAt": "2026-05-18T16:07:38.908Z",
+      "version": 1
+    },
+    {
+      "id": "arr2",
+      "type": "arrow",
+      "x": 645,
+      "y": 178,
+      "width": 0,
+      "height": 156,
+      "strokeColor": "#6d28d9",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          144
+        ]
+      ],
+      "start": {
+        "id": "box2"
+      },
+      "end": {
+        "id": "box3"
+      },
+      "endArrowhead": "arrow",
+      "createdAt": "2026-05-18T16:07:38.913Z",
+      "updatedAt": "2026-05-18T16:07:38.913Z",
+      "version": 1
+    },
+    {
+      "id": "mpbedvuzreyidt6evp",
+      "type": "text",
+      "x": 652,
+      "y": 243,
+      "width": 130,
+      "height": 20,
+      "strokeColor": "#64748b",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "② Deployment",
+      "fontSize": 12,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:07:38.914Z",
+      "updatedAt": "2026-05-18T16:07:38.914Z",
+      "version": 1
+    },
+    {
+      "id": "arr3",
+      "type": "arrow",
+      "x": 542,
+      "y": 370,
+      "width": -296,
+      "height": 0,
+      "strokeColor": "#dc2626",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -284,
+          0
+        ]
+      ],
+      "start": {
+        "id": "box3"
+      },
+      "end": {
+        "id": "box4"
+      },
+      "endArrowhead": "arrow",
+      "createdAt": "2026-05-18T16:07:38.914Z",
+      "updatedAt": "2026-05-18T16:07:38.914Z",
+      "version": 1
+    },
+    {
+      "id": "mpbedvuzd73iw2k4u7h",
+      "type": "text",
+      "x": 282,
+      "y": 380,
+      "width": 236,
+      "height": 20,
+      "strokeColor": "#64748b",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "③ Datengenerierung",
+      "fontSize": 12,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:07:38.914Z",
+      "updatedAt": "2026-05-18T16:07:38.914Z",
+      "version": 1
+    },
+    {
+      "id": "arr4",
+      "type": "arrow",
+      "x": 155,
+      "y": 322,
+      "width": 0,
+      "height": -156,
+      "strokeColor": "#cc5500",
+      "strokeWidth": 3,
+      "roughness": 0,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -144
+        ]
+      ],
+      "start": {
+        "id": "box4"
+      },
+      "end": {
+        "id": "box1"
+      },
+      "endArrowhead": "arrow",
+      "createdAt": "2026-05-18T16:07:38.915Z",
+      "updatedAt": "2026-05-18T16:07:38.915Z",
+      "version": 1
+    },
+    {
+      "id": "mpbedvuz9dyf68u2ys",
+      "type": "text",
+      "x": 2,
+      "y": 243,
+      "width": 155,
+      "height": 20,
+      "strokeColor": "#cc5500",
+      "roughness": 0,
+      "opacity": 100,
+      "text": "④ ⚠ Bias verstärkt",
+      "fontSize": 12,
+      "fontFamily": 3,
+      "createdAt": "2026-05-18T16:07:38.915Z",
+      "updatedAt": "2026-05-18T16:07:38.915Z",
+      "version": 1
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff",
+    "gridSize": null
+  }
+}

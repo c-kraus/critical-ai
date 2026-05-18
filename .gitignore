@@ -1,0 +1,13 @@
+/.quarto/
+/book/_site/
+/book/_book/
+.DS_Store
+.ipynb_checkpoints/
+__pycache__/
+/.luarc.json
+excalidraw.log
+/wiki
+/wiki/
+/raw
+/raw/
+/book/*.html

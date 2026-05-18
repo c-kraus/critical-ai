@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EU AI Act Klassifikations-Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: auto; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #f5f5f5;
+      color: #333;
+      padding: 24px 16px 32px;
+    }
+
+    .container { max-width: 800px; margin: 0 auto; }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ff6a00;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    /* Progress */
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      background: #e8e8e8;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff6a00, #ff9a40);
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #888;
+      white-space: nowrap;
+    }
+
+    .score-badge {
+      background: #fff4ec;
+      border: 2px solid #ff6a00;
+      border-radius: 8px;
+      padding: 3px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ff6a00;
+      white-space: nowrap;
+    }
+
+    /* Card */
+    .card-box {
+      background: #fff;
+      border-radius: 8px;
+      padding: 22px 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .card-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #aaa;
+      margin-bottom: 8px;
+    }
+
+    .system-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #222;
+    }
+
+    .system-desc {
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #555;
+    }
+
+    /* Answer options */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 520px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+
+    .option-btn {
+      padding: 14px 12px;
+      border: 2px solid #e8e8e8;
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #444;
+      text-align: center;
+      transition: border-color 0.2s, background 0.2s, transform 0.1s;
+      line-height: 1.4;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: #f0a05a;
+      background: #fffaf5;
+      transform: translateY(-1px);
+    }
+
+    .option-btn:disabled { cursor: default; }
+
+    .option-btn.selected-correct {
+      border-color: #22c55e;
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    .option-btn.selected-wrong {
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .option-btn.reveal-correct {
+      border-color: #22c55e;
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    .option-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: block;
+      margin-bottom: 4px;
+      opacity: 0.7;
+    }
+
+    /* Feedback */
+    .feedback-box {
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .feedback-box.show { display: block; }
+
+    .feedback-box.correct {
+      background: #f0fdf4;
+      border-left: 4px solid #22c55e;
+      color: #166534;
+    }
+
+    .feedback-box.wrong {
+      background: #fef2f2;
+      border-left: 4px solid #ef4444;
+      color: #991b1b;
+    }
+
+    .feedback-box strong { font-weight: 700; }
+
+    /* Controls */
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn-primary, .btn-secondary {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: #ff6a00; color: #fff; }
+    .btn-primary:hover { background: #e05f00; }
+    .btn-secondary { background: #e8e8e8; color: #333; }
+    .btn-secondary:hover { background: #d0d0d0; }
+    .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+
+    /* Final screen */
+    .final-screen {
+      background: #fff;
+      border-radius: 8px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      display: none;
+    }
+
+    .final-screen.show { display: block; }
+
+    .final-score {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #ff6a00;
+      margin: 12px 0;
+    }
+
+    .final-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 8px;
+    }
+
+    .final-msg {
+      font-size: 0.88rem;
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2>EU AI Act Klassifikations-Quiz</h2>
+  <p class="subtitle">Ordnen Sie reale KI-Systeme dem richtigen Regulierungsregime zu</p>
+
+  <div class="progress-row">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <span class="progress-label" id="progressLabel">0 / 6</span>
+    <span class="score-badge" id="scoreBadge">Punkte: 0</span>
+  </div>
+
+  <div id="quizArea">
+    <div class="card-box">
+      <div class="card-label">KI-System</div>
+      <div class="system-title" id="systemTitle"></div>
+      <div class="system-desc" id="systemDesc"></div>
+    </div>
+
+    <div class="options-grid" id="optionsGrid">
+      <!-- injected -->
+    </div>
+
+    <div class="feedback-box" id="feedbackBox"></div>
+
+    <div class="controls">
+      <button class="btn-primary" id="btnNext" onclick="nextQuestion()" disabled>Weiter →</button>
+      <button class="btn-secondary" onclick="resetQuiz()">↺ Neustart</button>
+    </div>
+  </div>
+
+  <div class="final-screen" id="finalScreen">
+    <div class="final-title">Quiz abgeschlossen</div>
+    <div class="final-score" id="finalScore"></div>
+    <div class="final-msg" id="finalMsg"></div>
+    <button class="btn-primary" onclick="resetQuiz()">↺ Nochmal spielen</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    title: "COMPAS — Rückfallprognose",
+    desc: "Ein Algorithmus berechnet die Rückfallwahrscheinlichkeit von Straftäter:innen. Richter:innen nutzen den Score bei Bewährungsentscheidungen und Strafzumessungen in den USA.",
+    correct: "hochrisiko",
+    feedback: {
+      correct: "<strong>Korrekt!</strong> COMPAS operiert im Bereich Strafverfolgung/Justiz — einem der sensiblen Bereiche in Anhang III des EU AI Act. Als prädiktives System, das Entscheidungen über Freiheitsentzug beeinflusst, wäre es eindeutig als <em>Hochrisiko-KI</em> einzustufen. Pflichten: Risikomanagement, Datenqualität, menschliche Aufsicht.",
+      wrong: "<strong>Nicht ganz.</strong> COMPAS beeinflusst Entscheidungen über menschliche Freiheit im Bereich Justiz/Strafverfolgung — das ist einer der ausdrücklich genannten Hochrisikobereiche (Anhang III). Hochrisiko-Pflichten wären zwingend."
+    }
+  },
+  {
+    title: "ChatGPT / GPT-4",
+    desc: "Ein Large Language Model, das für eine breite Palette von Aufgaben genutzt werden kann: Textzusammenfassung, Übersetzung, Coding, kreatives Schreiben, Beratungsgespräche.",
+    correct: "gpai",
+    feedback: {
+      correct: "<strong>Korrekt!</strong> GPT-4 ist das Paradebeispiel eines <em>General Purpose AI (GPAI)</em>-Modells nach Art. 51+ EU AI Act. Es ist für keine spezifische Anwendung optimiert. Anbieter (OpenAI) unterliegen Transparenzpflichten über Trainingsdaten und Energieverbrauch.",
+      wrong: "<strong>Nicht ganz.</strong> GPT-4 ist nicht auf einen Verwendungszweck fixiert — es ist ein Allzweckmodell. Das EU AI Act behandelt solche Modelle als <em>GPAI</em> (Art. 51+), nicht als Hochrisiko-System. Wichtig: Wenn jemand GPT-4 für eine Hochrisiko-Anwendung einsetzt, trägt der Deployer die Hochrisiko-Pflichten."
+    }
+  },
+  {
+    title: "Kreditscoring-Algorithmus",
+    desc: "Eine Bank setzt einen ML-Algorithmus ein, der auf historischen Kreditdaten trainiert wurde und automatisch berechnet, ob einem Antragsteller ein Kredit bewilligt werden soll.",
+    correct: "hochrisiko",
+    feedback: {
+      correct: "<strong>Korrekt!</strong> Kreditvergabe ist explizit in Anhang III des EU AI Act als Hochrisiko-Bereich gelistet. Systeme, die automatisiert über Kreditentscheidungen urteilen, unterliegen strengen Anforderungen: Risikomanagement, Repräsentativität der Trainingsdaten, menschliche Aufsicht.",
+      wrong: "<strong>Nicht ganz.</strong> Kreditvergabe ist explizit in Anhang III (Hochrisiko-Bereiche) gelistet. Dieser Algorithmus entscheidet über wirtschaftliche Teilhabe — das ist genau das Szenario, das der EU AI Act als hochrisikoreich einstuft."
+    }
+  },
+  {
+    title: "Midjourney (Bildgenerator)",
+    desc: "Ein generatives KI-System, das aus Texteingaben fotorealistische Bilder erstellt — genutzt für kreative Projekte, Marketing, Illustration.",
+    correct: "gpai",
+    feedback: {
+      correct: "<strong>Korrekt!</strong> Midjourney ist ein GPAI-Modell: es erzeugt Bilder für beliebige Verwendungszwecke ohne Spezialisierung. GPAI-Pflichten: Transparenz über Trainingsdaten, Urheberrechtskonformität, Kennzeichnung synthetischer Inhalte. Solange es nicht für Hochrisiko-Anwendungen eingesetzt wird, kein Hochrisiko-Regime.",
+      wrong: "<strong>Nicht ganz.</strong> Midjourney ist ein Allzweck-Bildgenerator — das EU AI Act behandelt solche Modelle als GPAI (Art. 51+). Hochrisiko würde erst greifen, wenn ein spezifischer Hochrisiko-Einsatzfall vorliegt (z.B. biometrische Identifikation)."
+    }
+  },
+  {
+    title: "Automatisches Bewerbungsscreening",
+    desc: "Ein Unternehmen nutzt ein ML-System, das Lebensläufe und Bewerbungsunterlagen analysiert und eine Rangliste der Kandidat:innen erstellt — trainiert auf historischen Einstellungsentscheidungen.",
+    correct: "hochrisiko",
+    feedback: {
+      correct: "<strong>Korrekt!</strong> Beschäftigung ist explizit in Anhang III gelistet. KI-Systeme, die Einstellungsentscheidungen vorbereiten oder beeinflussen, fallen unter Hochrisiko. Das Unternehmen als Anwender trägt die Hochrisiko-Pflichten — auch wenn ein GPAI-Modell darunterliegt.",
+      wrong: "<strong>Nicht ganz.</strong> Beschäftigung ist einer der Hochrisiko-Bereiche in Anhang III. Ein System, das Bewerbungen rankt und damit Einstellungsentscheidungen prägt, ist Hochrisiko-KI — unabhängig davon, ob die finale Entscheidung beim Menschen liegt."
+    }
+  },
+  {
+    title: "Musik-Empfehlungsalgorithmus",
+    desc: "Ein Streaming-Dienst nutzt ein Recommendation-Modell, das basierend auf Hörmuster-Daten personalisierte Playlists vorschlägt.",
+    correct: "minimal",
+    feedback: {
+      correct: "<strong>Korrekt!</strong> Musik-Empfehlungen fallen nicht in einen der Hochrisiko-Bereiche des EU AI Act. Dieses System unterliegt nur den allgemeinen Transparenzanforderungen (Nutzer sollten wissen, dass KI empfiehlt). Es ist kein GPAI und kein Hochrisiko-System — das Schadenpotenzial bei Fehlentscheidungen ist gering.",
+      wrong: "<strong>Nicht ganz.</strong> Musik-Empfehlungen berühren keinen der sensiblen Bereiche in Anhang III (keine Entscheidungen über Freiheit, Bildung, Kredit, Beschäftigung). Dieses System fällt unter das Minimal-Risk-Regime — grundlegende Transparenz genügt."
+    }
+  }
+];
+
+const OPTIONS = [
+  { key: "hochrisiko", label: "Hochrisiko-KI", sub: "Art. 6 + Anhang III", color: "#ef4444" },
+  { key: "gpai",       label: "GPAI",          sub: "Art. 51+ EU AI Act", color: "#3b82f6" },
+  { key: "minimal",    label: "Minimal Risk",  sub: "Allg. Transparenz",  color: "#22c55e" }
+];
+
+let currentQ = 0;
+let score = 0;
+let answered = false;
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById('systemTitle').textContent = q.title;
+  document.getElementById('systemDesc').textContent = q.desc;
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = OPTIONS.map(o => `
+    <button class="option-btn" onclick="selectAnswer('${o.key}')" id="opt-${o.key}">
+      <span class="option-label">${o.sub}</span>
+      ${o.label}
+    </button>
+  `).join('');
+
+  document.getElementById('feedbackBox').className = 'feedback-box';
+  document.getElementById('feedbackBox').innerHTML = '';
+  document.getElementById('btnNext').disabled = true;
+  answered = false;
+
+  const pct = (currentQ / QUESTIONS.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${currentQ} / ${QUESTIONS.length}`;
+}
+
+function selectAnswer(key) {
+  if (answered) return;
+  answered = true;
+
+  const q = QUESTIONS[currentQ];
+  const isCorrect = key === q.correct;
+
+  if (isCorrect) score++;
+
+  // Style buttons
+  OPTIONS.forEach(o => {
+    const btn = document.getElementById('opt-' + o.key);
+    btn.disabled = true;
+    if (o.key === key) {
+      btn.className = 'option-btn ' + (isCorrect ? 'selected-correct' : 'selected-wrong');
+    }
+    if (!isCorrect && o.key === q.correct) {
+      btn.className = 'option-btn reveal-correct';
+    }
+  });
+
+  // Feedback
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box show ' + (isCorrect ? 'correct' : 'wrong');
+  fb.innerHTML = isCorrect ? q.feedback.correct : q.feedback.wrong;
+
+  document.getElementById('scoreBadge').textContent = `Punkte: ${score}`;
+  document.getElementById('btnNext').disabled = false;
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= QUESTIONS.length) {
+    showFinal();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showFinal() {
+  document.getElementById('quizArea').style.display = 'none';
+  const fs = document.getElementById('finalScreen');
+  fs.className = 'final-screen show';
+
+  document.getElementById('finalScore').textContent = `${score} / ${QUESTIONS.length}`;
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressLabel').textContent = `${QUESTIONS.length} / ${QUESTIONS.length}`;
+
+  let msg = '';
+  if (score === QUESTIONS.length) {
+    msg = 'Ausgezeichnet! Sie haben alle Systeme korrekt eingeordnet. Sie beherrschen die Grundstruktur des EU AI Act.';
+  } else if (score >= 4) {
+    msg = 'Gut gemacht! Die wichtigsten Kategorien sitzen. Wiederholen Sie die Fälle, bei denen Sie unsicher waren — besonders die Grenzfälle zwischen GPAI und Hochrisiko.';
+  } else {
+    msg = 'Noch Lernbedarf — das ist normal! Der EU AI Act unterscheidet vor allem zwischen dem Typ des Systems und dem konkreten Einsatzbereich. Lesen Sie die Erklärungen noch einmal und versuchen Sie es erneut.';
+  }
+  document.getElementById('finalMsg').textContent = msg;
+}
+
+function resetQuiz() {
+  currentQ = 0;
+  score = 0;
+  answered = false;
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('finalScreen').className = 'final-screen';
+  document.getElementById('scoreBadge').textContent = 'Punkte: 0';
+  renderQuestion();
+}
+
+// Init
+renderQuestion();
+</script>
+
+
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

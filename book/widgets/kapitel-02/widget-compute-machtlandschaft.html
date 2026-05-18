@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compute-Machtlandschaft</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 16px;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #f8f8f8;
+            color: #333;
+        }
+
+        .widget-container {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        /* Hierarchy */
+        .hierarchy {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        /* Arrow connector */
+        .arrow-row {
+            text-align: center;
+            color: #aaa;
+            font-size: 1.1rem;
+            line-height: 1;
+            padding: 3px 0;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* Single level */
+        .level {
+            border-radius: 8px;
+            padding: 13px 18px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: border-color 0.15s, background 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            user-select: none;
+        }
+
+        .level:hover { filter: brightness(0.97); }
+
+        .level.active {
+            border-width: 2px;
+        }
+
+        /* Split level row */
+        .split-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .level.half {
+            flex: 1;
+        }
+
+        /* Level colors — background tint */
+        .level-chip    { background: #f9ecea; }
+        .level-hw      { background: #fff4ee; }
+        .level-cloud   { background: #eaf0f8; }
+        .level-profit  { background: #fdf3e4; }
+        .level-out     { background: #f2f3f3; }
+
+        .level-chip.active   { border-color: #922b21; background: #f5ddd9; }
+        .level-hw.active     { border-color: #ff6a00; background: #ffe9d9; }
+        .level-cloud.active  { border-color: #1f618d; background: #d6e8f5; }
+        .level-profit.active { border-color: #e67e22; background: #fce4c4; }
+        .level-out.active    { border-color: #717d7e; background: #e4e6e6; }
+
+        .level-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .dot-chip   { background: #922b21; }
+        .dot-hw     { background: #ff6a00; }
+        .dot-cloud  { background: #1f618d; }
+        .dot-profit { background: #e67e22; }
+        .dot-out    { background: #717d7e; }
+
+        .level-label {
+            font-weight: 700;
+            font-size: 0.88rem;
+            white-space: nowrap;
+        }
+
+        .level-chip   .level-label { color: #922b21; }
+        .level-hw     .level-label { color: #c0550a; }
+        .level-cloud  .level-label { color: #1f618d; }
+        .level-profit .level-label { color: #b7600b; }
+        .level-out    .level-label { color: #555; }
+
+        .level-desc {
+            font-size: 0.83rem;
+            color: #555;
+            line-height: 1.4;
+        }
+
+        /* Info panel */
+        .info-panel {
+            overflow: hidden;
+            max-height: 0;
+            opacity: 0;
+            transition: max-height 0.3s ease, opacity 0.25s ease;
+        }
+
+        .info-panel.open {
+            max-height: 140px;
+            opacity: 1;
+        }
+
+        .info-inner {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin-top: 10px;
+            font-size: 0.87rem;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .info-inner .info-title {
+            font-weight: 700;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 6px;
+        }
+
+        /* Source note */
+        .source-note {
+            margin-top: 10px;
+            font-size: 0.74rem;
+            color: #999;
+            text-align: right;
+            padding-top: 6px;
+            border-top: 1px solid #e8e8e8;
+        }
+    </style>
+</head>
+<body>
+<div class="widget-container">
+
+    <div class="hierarchy">
+
+        <!-- Level 1: Chip-Produktion -->
+        <div class="level level-chip" id="lvl-chip" onclick="selectLevel('chip')" role="button" tabindex="0" aria-expanded="false">
+            <div class="level-dot dot-chip"></div>
+            <div>
+                <div class="level-label">1 · Chip-Produktion</div>
+                <div class="level-desc">TSMC (~55%) + Samsung (~15%) = ~70% aller Hochleistungschips</div>
+            </div>
+        </div>
+
+        <div class="arrow-row">↓</div>
+
+        <!-- Level 2: Hardware -->
+        <div class="level level-hw" id="lvl-hw" onclick="selectLevel('hw')" role="button" tabindex="0" aria-expanded="false">
+            <div class="level-dot dot-hw"></div>
+            <div>
+                <div class="level-label">2 · Hardware</div>
+                <div class="level-desc">NVIDIA GPUs · Google TPUs — spezialisierte KI-Prozessoren</div>
+            </div>
+        </div>
+
+        <div class="arrow-row">↓</div>
+
+        <!-- Level 3: Cloud -->
+        <div class="level level-cloud" id="lvl-cloud" onclick="selectLevel('cloud')" role="button" tabindex="0" aria-expanded="false">
+            <div class="level-dot dot-cloud"></div>
+            <div>
+                <div class="level-label">3 · Cloud-Infrastruktur</div>
+                <div class="level-desc">Google Cloud · Microsoft Azure · Amazon AWS</div>
+            </div>
+        </div>
+
+        <div class="arrow-row">↓</div>
+
+        <!-- Level 4: Split -->
+        <div class="split-row">
+            <div class="level level-profit half" id="lvl-profit" onclick="selectLevel('profit')" role="button" tabindex="0" aria-expanded="false">
+                <div class="level-dot dot-profit"></div>
+                <div>
+                    <div class="level-label">Profiteure</div>
+                    <div class="level-desc">Wenige hochkapitalisierte Tech-Konzerne (Milliarden-Dollar-Investitionen)</div>
+                </div>
+            </div>
+            <div class="level level-out half" id="lvl-out" onclick="selectLevel('out')" role="button" tabindex="0" aria-expanded="false">
+                <div class="level-dot dot-out"></div>
+                <div>
+                    <div class="level-label">Ausgeschlossen</div>
+                    <div class="level-desc">Universitäten · NGOs · Globaler Süden</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Info panel -->
+    <div class="info-panel" id="info-panel">
+        <div class="info-inner">
+            <div class="info-title" id="info-title"></div>
+            <div id="info-text"></div>
+        </div>
+    </div>
+
+    <div class="source-note">Quelle: Analyse basierend auf Scaling Laws (Kaplan et al. 2020), TSMC-Marktdaten 2024</div>
+
+</div>
+<script>
+    const levels = ['chip', 'hw', 'cloud', 'profit', 'out'];
+
+    const activeClass = {
+        chip:   'active',
+        hw:     'active',
+        cloud:  'active',
+        profit: 'active',
+        out:    'active'
+    };
+
+    const info = {
+        chip: {
+            title: 'Chip-Produktion',
+            text: 'Taiwan und Südkorea produzieren ~70% der weltweiten Hochleistungschips. Die USA reagierten mit dem CHIPS Act (2022), die EU mit dem EU Chips Act (2023). Eine geopolitische Abhängigkeit mit strategischer Vulnerabilität.'
+        },
+        hw: {
+            title: 'Hardware',
+            text: 'NVIDIA kontrolliert ~80% des GPU-Markts für KI-Training. Google entwickelt eigene TPUs. Microsoft baute 2020 einen 10.000-GPU-Supercomputer für ChatGPT.'
+        },
+        cloud: {
+            title: 'Cloud-Infrastruktur',
+            text: 'Nur 3 Anbieter dominieren die Cloud-Infrastruktur weltweit. Cloud demokratisiert Zugang — schafft aber neue Abhängigkeiten von denselben Tech-Konzernen.'
+        },
+        profit: {
+            title: 'Profiteure',
+            text: 'Skalierungsgesetze (Scaling Laws) zeigen: Mehr Compute = leistungsfähigere Modelle. Nur wer Milliarden in Hardware investieren kann, entwickelt Frontier-Modelle.'
+        },
+        out: {
+            title: 'Ausgeschlossen',
+            text: 'Universitäten, NGOs und Länder des Globalen Südens können die Hardware-Kosten für Frontier-Modelle nicht aufbringen. Die Forschungsagenda wird von kommerziellen Interessen dominiert.'
+        }
+    };
+
+    let current = null;
+
+    function selectLevel(key) {
+        if (current === key) {
+            deactivate(key);
+            current = null;
+            document.getElementById('info-panel').classList.remove('open');
+            return;
+        }
+        if (current) deactivate(current);
+        activate(key);
+        current = key;
+        document.getElementById('info-title').textContent = info[key].title;
+        document.getElementById('info-text').textContent = info[key].text;
+        document.getElementById('info-panel').classList.add('open');
+    }
+
+    function activate(key) {
+        const el = document.getElementById('lvl-' + key);
+        el.classList.add('active');
+        el.setAttribute('aria-expanded', 'true');
+    }
+
+    function deactivate(key) {
+        const el = document.getElementById('lvl-' + key);
+        el.classList.remove('active');
+        el.setAttribute('aria-expanded', 'false');
+    }
+
+    // Keyboard support
+    document.querySelectorAll('.level').forEach(el => {
+        el.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                el.click();
+            }
+        });
+    });
+</script>
+
+
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

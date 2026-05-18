@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drei Säulen der KI</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 16px;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #f8f8f8;
+            color: #333;
+        }
+
+        .widget-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .pillars {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 0;
+        }
+
+        .pillar {
+            flex: 1;
+            padding: 20px 16px 18px;
+            border-radius: 8px;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-top: 3px solid transparent;
+            cursor: pointer;
+            transition: background 0.18s, border-top-color 0.18s;
+            text-align: center;
+            user-select: none;
+        }
+
+        .pillar:hover {
+            background: #fafafa;
+        }
+
+        .pillar.active-algo  { border-top-color: #ff6a00; background: #fff7f2; }
+        .pillar.active-daten { border-top-color: #1a7e8c; background: #f0fafb; }
+        .pillar.active-comp  { border-top-color: #2c3e50; background: #f2f4f5; }
+
+        .pillar-icon {
+            font-size: 2.2rem;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .pillar-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .pillar-algo  .pillar-name { color: #ff6a00; }
+        .pillar-daten .pillar-name { color: #1a7e8c; }
+        .pillar-comp  .pillar-name { color: #2c3e50; }
+
+        .pillar-teaser {
+            font-size: 0.82rem;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        /* Detail panel */
+        .detail-panel {
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.32s ease, opacity 0.25s ease;
+            opacity: 0;
+        }
+
+        .detail-panel.open {
+            max-height: 260px;
+            opacity: 1;
+        }
+
+        .detail-inner {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 18px 20px;
+            margin-top: 12px;
+        }
+
+        .detail-inner .detail-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .detail-algo  .detail-title { color: #ff6a00; }
+        .detail-daten .detail-title { color: #1a7e8c; }
+        .detail-comp  .detail-title { color: #2c3e50; }
+
+        .detail-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .detail-row {
+            display: flex;
+            gap: 8px;
+            font-size: 0.87rem;
+            line-height: 1.5;
+        }
+
+        .detail-label {
+            font-weight: 700;
+            white-space: nowrap;
+            min-width: 90px;
+            color: #555;
+        }
+
+        .detail-text {
+            color: #333;
+        }
+
+        /* Bottom bar */
+        .formula-bar {
+            background: #1a1a2e;
+            color: #fff;
+            text-align: center;
+            font-size: 0.875rem;
+            font-weight: 500;
+            padding: 11px 16px;
+            border-radius: 8px;
+            margin-top: 12px;
+            letter-spacing: 0.01em;
+        }
+    </style>
+</head>
+<body>
+<div class="widget-container">
+
+    <div class="pillars">
+        <div class="pillar pillar-algo" id="pillar-algo" onclick="toggle('algo')" role="button" tabindex="0" aria-expanded="false">
+            <div class="pillar-icon">🧠</div>
+            <div class="pillar-name">Algorithmen</div>
+            <div class="pillar-teaser">Lernmechanismus &amp; Zielfunktion</div>
+        </div>
+        <div class="pillar pillar-daten" id="pillar-daten" onclick="toggle('daten')" role="button" tabindex="0" aria-expanded="false">
+            <div class="pillar-icon">💾</div>
+            <div class="pillar-name">Daten</div>
+            <div class="pillar-teaser">Spezifikation &amp; gesellschaftliche Prägung</div>
+        </div>
+        <div class="pillar pillar-comp" id="pillar-comp" onclick="toggle('comp')" role="button" tabindex="0" aria-expanded="false">
+            <div class="pillar-icon">⚡</div>
+            <div class="pillar-name">Compute</div>
+            <div class="pillar-teaser">Infrastruktur &amp; Machtverteilung</div>
+        </div>
+    </div>
+
+    <div class="detail-panel" id="panel-algo">
+        <div class="detail-inner detail-algo">
+            <div class="detail-title">Algorithmen</div>
+            <div class="detail-rows">
+                <div class="detail-row">
+                    <span class="detail-label">Was:</span>
+                    <span class="detail-text">Abfolge von Schritten, die ein Problem löst — im ML ein Lernmechanismus, der Muster sucht.</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Zielfunktion:</span>
+                    <span class="detail-text">Definiert, was „Erfolg" bedeutet — eine normative, nicht technische Entscheidung.</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Frage:</span>
+                    <span class="detail-text">Was genau wird optimiert — und wessen Interessen bedient das?</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-panel" id="panel-daten">
+        <div class="detail-inner detail-daten">
+            <div class="detail-title">Daten</div>
+            <div class="detail-rows">
+                <div class="detail-row">
+                    <span class="detail-label">Was:</span>
+                    <span class="detail-text">Trainingsdaten sind die Spezifikation des Systems — was es für „normal" hält, wen es benachteiligen kann.</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">GIGO:</span>
+                    <span class="detail-text">Bias In, Bias Out — historische Ungleichheit wird als Muster gelernt.</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Ghost Work:</span>
+                    <span class="detail-text">Millionen Datenpunkte werden von schlecht bezahlten Clickworkern beschriftet.</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Frage:</span>
+                    <span class="detail-text">Wessen Realität ist in den Daten kodiert?</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-panel" id="panel-comp">
+        <div class="detail-inner detail-comp">
+            <div class="detail-title">Compute</div>
+            <div class="detail-rows">
+                <div class="detail-row">
+                    <span class="detail-label">Was:</span>
+                    <span class="detail-text">Rechenleistung (GPUs, TPUs, Cloud) — die physische Infrastruktur, die KI-Training erst möglich macht.</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Kosten:</span>
+                    <span class="detail-text">~300.000 kg CO₂ pro LLM-Training.</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Macht:</span>
+                    <span class="detail-text">Milliarden-Investitionen → Zugang nur für wenige Tech-Konzerne.</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Frage:</span>
+                    <span class="detail-text">Wer hat Zugang — und wer ist strukturell ausgeschlossen?</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="formula-bar">
+        KI-System = Algorithmus × Daten × Compute — keine Säule allein genügt
+    </div>
+
+</div>
+<script>
+    const pillars = ['algo', 'daten', 'comp'];
+    const activeClassMap = { algo: 'active-algo', daten: 'active-daten', comp: 'active-comp' };
+    let current = null;
+
+    function toggle(key) {
+        if (current === key) {
+            close(key);
+            current = null;
+        } else {
+            if (current) close(current);
+            open(key);
+            current = key;
+        }
+    }
+
+    function open(key) {
+        document.getElementById('pillar-' + key).classList.add(activeClassMap[key]);
+        document.getElementById('pillar-' + key).setAttribute('aria-expanded', 'true');
+        document.getElementById('panel-' + key).classList.add('open');
+    }
+
+    function close(key) {
+        document.getElementById('pillar-' + key).classList.remove(activeClassMap[key]);
+        document.getElementById('pillar-' + key).setAttribute('aria-expanded', 'false');
+        document.getElementById('panel-' + key).classList.remove('open');
+    }
+
+    // Keyboard support
+    document.querySelectorAll('.pillar').forEach(el => {
+        el.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                el.click();
+            }
+        });
+    });
+</script>
+
+
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

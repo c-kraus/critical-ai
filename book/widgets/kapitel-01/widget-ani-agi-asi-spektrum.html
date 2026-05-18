@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANI-AGI-ASI Spektrum Explorer</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #ffffff;
+    color: #333333;
+    padding: 20px 24px 16px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #ff6a00;
+    margin-bottom: 16px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  /* Spectrum Bar */
+  .spectrum-bar {
+    display: flex;
+    border-radius: 6px;
+    overflow: hidden;
+    height: 56px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    cursor: pointer;
+  }
+  .zone {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    transition: opacity 0.2s, transform 0.15s;
+    user-select: none;
+    border: 3px solid transparent;
+  }
+  .zone:hover { opacity: 0.85; }
+  .zone.active { transform: scaleY(1.06); box-shadow: inset 0 0 0 3px rgba(255,255,255,0.6); }
+
+  .zone-ani  { background: #d1fae5; border-color: #047857; color: #047857; }
+  .zone-agi  { background: #fef3c7; border-color: #b45309; color: #b45309; }
+  .zone-asi  { background: #fee2e2; border-color: #b91c1c; color: #b91c1c; }
+
+  .zone-ani.active  { background: #047857; color: #fff; }
+  .zone-agi.active  { background: #b45309; color: #fff; }
+  .zone-asi.active  { background: #b91c1c; color: #fff; }
+
+  /* Detail Panel */
+  .detail-panel {
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+    padding: 20px;
+    min-height: 240px;
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .panel-title {
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-green  { background: #d1fae5; color: #047857; }
+  .badge-amber  { background: #fef3c7; color: #b45309; }
+  .badge-red    { background: #fee2e2; color: #b91c1c; }
+
+  .description {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #444;
+    margin-bottom: 18px;
+    border-left: 3px solid #e5e7eb;
+    padding-left: 12px;
+  }
+
+  .examples-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #888;
+    margin-bottom: 10px;
+  }
+  .examples-grid {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .example-card {
+    flex: 1;
+    min-width: 130px;
+    padding: 10px 12px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    border: 1px solid;
+  }
+  .card-green { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+  .card-amber { background: #fffbeb; border-color: #fcd34d; color: #78350f; font-style: italic; }
+  .card-red   { background: #fff1f2; border-color: #fca5a5; color: #7f1d1d; font-style: italic; }
+
+  .legend {
+    margin-top: 18px;
+    font-size: 11px;
+    color: #aaa;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<h1>ANI · AGI · ASI — Fähigkeitsspektrum</h1>
+
+<div class="spectrum-bar" role="tablist" aria-label="KI-Kategorien">
+  <div class="zone zone-ani active" role="tab" aria-selected="true"  tabindex="0" onclick="selectZone('ani')"  onkeydown="if(event.key==='Enter'||event.key===' ')selectZone('ani')">ANI</div>
+  <div class="zone zone-agi"        role="tab" aria-selected="false" tabindex="0" onclick="selectZone('agi')"  onkeydown="if(event.key==='Enter'||event.key===' ')selectZone('agi')">AGI</div>
+  <div class="zone zone-asi"        role="tab" aria-selected="false" tabindex="0" onclick="selectZone('asi')"  onkeydown="if(event.key==='Enter'||event.key===' ')selectZone('asi')">ASI</div>
+</div>
+
+<div class="detail-panel" id="detail-panel" role="tabpanel"></div>
+
+<div class="legend">Klicken Sie auf ANI, AGI oder ASI, um Details anzuzeigen.</div>
+
+<script>
+const data = {
+  ani: {
+    title: 'Artificial Narrow Intelligence',
+    abbr: 'ANI',
+    badgeClass: 'badge-green',
+    badgeText: 'Heute real ✓',
+    titleColor: '#047857',
+    description: 'Für eine einzige Aufgabe trainiert, in diesem Bereich oft übermenschlich gut — aber außerhalb davon hilflos. Kein Wissenstransfer, kein Common Sense.',
+    examples: ['Spam-Filter', 'Gesichtserkennung', 'ChatGPT'],
+    cardClass: 'card-green'
+  },
+  agi: {
+    title: 'Artificial General Intelligence',
+    abbr: 'AGI',
+    badgeClass: 'badge-amber',
+    badgeText: 'Existiert nicht ✗',
+    titleColor: '#b45309',
+    description: 'Theoretisches System, das beliebige intellektuelle Aufgaben auf menschlichem Niveau erledigen kann. Kein heutiges System erfüllt diese Definition.',
+    examples: ['HAL 9000 (Fiktion)', "Samantha aus 'Her' (Fiktion)", "'Sparks of AGI' – umstrittene Behauptung"],
+    cardClass: 'card-amber'
+  },
+  asi: {
+    title: 'Artificial Super Intelligence',
+    abbr: 'ASI',
+    badgeClass: 'badge-red',
+    badgeText: 'Rein hypothetisch ✗',
+    titleColor: '#b91c1c',
+    description: 'Übertrifft menschliche Intelligenz in allen Bereichen weit. Verbunden mit dem Begriff der »Singularität«. Kein Forschungsgegenstand, sondern Spekulation.',
+    examples: ['Skynet (Terminator, Fiktion)', 'Die Büroklammern-KI (Gedankenexperiment)', 'Superintelligenz-Szenarien (Bostrom)'],
+    cardClass: 'card-red'
+  }
+};
+
+let current = 'ani';
+
+function selectZone(key) {
+  current = key;
+  // Update tab states
+  document.querySelectorAll('.zone').forEach(z => {
+    z.classList.remove('active');
+    z.setAttribute('aria-selected', 'false');
+  });
+  const activeZone = document.querySelector('.zone-' + key);
+  activeZone.classList.add('active');
+  activeZone.setAttribute('aria-selected', 'true');
+  renderPanel(key);
+}
+
+function renderPanel(key) {
+  const d = data[key];
+  const panel = document.getElementById('detail-panel');
+  panel.innerHTML = `
+    <div class="panel-header">
+      <span class="panel-title" style="color:${d.titleColor}">${d.abbr}</span>
+      <span class="status-badge ${d.badgeClass}">${d.badgeText}</span>
+    </div>
+    <p class="description">${d.description}</p>
+    <div class="examples-label">Beispiele</div>
+    <div class="examples-grid">
+      ${d.examples.map(e => `<div class="example-card ${d.cardClass}">${e}</div>`).join('')}
+    </div>
+  `;
+}
+
+// Init
+renderPanel('ani');
+</script>
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

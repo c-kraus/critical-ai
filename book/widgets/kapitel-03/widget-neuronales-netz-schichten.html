@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neuronales Netz – Schichten-Diagramm</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 16px 20px 20px;
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #ffffff;
+            color: #333333;
+        }
+
+        .widget-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .btn-activate {
+            background: #ff6a00;
+            color: white;
+            border: none;
+            padding: 9px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            transition: opacity 0.15s;
+        }
+        .btn-activate:hover { opacity: 0.88; }
+        .btn-activate:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .weight-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .weight-control label { white-space: nowrap; }
+        .weight-control input[type="range"] {
+            width: 130px;
+            accent-color: #ff6a00;
+            cursor: pointer;
+        }
+        .weight-badge {
+            background: #fff3eb;
+            color: #ff6a00;
+            border: 1px solid #ffd5b0;
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            min-width: 38px;
+            text-align: center;
+        }
+
+        /* Network SVG area */
+        .network-wrapper {
+            background: #fafafa;
+            border: 1px solid #e8e8e8;
+            border-radius: 8px;
+            padding: 10px 4px 6px;
+        }
+
+        svg#network {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        /* Layer labels */
+        .layer-label {
+            font-size: 11px;
+            font-weight: 600;
+            fill: #999;
+            text-anchor: middle;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Node styles */
+        .node-circle {
+            stroke-width: 2;
+            transition: fill 0.15s, stroke 0.15s;
+        }
+        .node-circle.inactive {
+            fill: #e8e8e8;
+            stroke: #cccccc;
+        }
+        .node-circle.active {
+            fill: #ff6a00;
+            stroke: #cc5500;
+        }
+        .node-circle.output-spam.winner {
+            fill: #ff6a00;
+            stroke: #cc5500;
+        }
+        .node-circle.output-nospam.winner {
+            fill: #2ecc71;
+            stroke: #27ae60;
+        }
+        .node-circle.output-spam.loser,
+        .node-circle.output-nospam.loser {
+            fill: #e8e8e8;
+            stroke: #cccccc;
+        }
+
+        /* Node text */
+        .node-label {
+            font-size: 10px;
+            font-weight: 500;
+            fill: #555;
+            text-anchor: middle;
+            pointer-events: none;
+        }
+        .node-label.input-label {
+            font-size: 9.5px;
+            fill: #444;
+        }
+        .node-label.output-label {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Connections */
+        .conn {
+            fill: none;
+            stroke: #e8e8e8;
+            opacity: 0.8;
+            transition: stroke 0.2s, opacity 0.2s;
+        }
+        .conn.flowing {
+            stroke: #ff6a00;
+            opacity: 0.85;
+        }
+
+        /* Result badge */
+        .result-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            min-height: 28px;
+        }
+        .result-label {
+            font-size: 12px;
+            color: #888;
+            font-weight: 500;
+        }
+        .result-badge {
+            display: none;
+            padding: 3px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+        .result-badge.spam {
+            background: #fff0e6;
+            color: #ff6a00;
+            border: 1.5px solid #ff6a00;
+        }
+        .result-badge.nospam {
+            background: #eafaf1;
+            color: #27ae60;
+            border: 1.5px solid #27ae60;
+        }
+        .result-badge.visible { display: inline-block; }
+
+        /* Info box */
+        .info-box {
+            margin-top: 12px;
+            background: #fff8f3;
+            border-left: 3px solid #ff6a00;
+            border-radius: 0 8px 8px 0;
+            padding: 10px 14px;
+            font-size: 12.5px;
+            line-height: 1.55;
+            color: #555;
+        }
+        .info-box strong { color: #333; }
+    </style>
+</head>
+<body>
+<div class="widget-container">
+
+    <!-- Controls -->
+    <div class="controls">
+        <button class="btn-activate" id="btnActivate" onclick="runAnimation()">▶ Aktivieren</button>
+
+        <div class="weight-control">
+            <label for="weightSlider">Gewichte anpassen:</label>
+            <input type="range" id="weightSlider" min="0" max="2" step="1" value="0"
+                   oninput="onWeightChange(this.value)">
+            <span class="weight-badge" id="weightLabel">Gelernt</span>
+        </div>
+    </div>
+
+    <!-- Network diagram -->
+    <div class="network-wrapper">
+        <svg id="network" viewBox="0 0 760 310" xmlns="http://www.w3.org/2000/svg">
+
+            <!-- Layer labels -->
+            <text class="layer-label" x="100" y="20">Eingabe</text>
+            <text class="layer-label" x="380" y="20">Hidden Layer</text>
+            <text class="layer-label" x="660" y="20">Ausgabe</text>
+
+            <!-- Connection lines (drawn first, behind nodes) -->
+            <g id="connections"></g>
+
+            <!-- Input nodes -->
+            <g id="inputNodes"></g>
+
+            <!-- Hidden nodes -->
+            <g id="hiddenNodes"></g>
+
+            <!-- Output nodes -->
+            <g id="outputNodes"></g>
+
+        </svg>
+    </div>
+
+    <!-- Result -->
+    <div class="result-row">
+        <span class="result-label">Ergebnis:</span>
+        <span class="result-badge spam" id="badgeSpam">Spam erkannt</span>
+        <span class="result-badge nospam" id="badgeNoSpam">Kein Spam</span>
+    </div>
+
+    <!-- Info box -->
+    <div class="info-box">
+        <strong>Hinweis:</strong> Das Modell „weiß" nichts — es hat nur gelernte Gewichtungen, die bestimmte Muster verstärken. Mit dem Regler oben siehst du, wie <em>andere Gewichte</em> bei gleicher Eingabe ein anderes Ergebnis erzeugen.
+    </div>
+
+</div>
+
+<script>
+// ─── Network layout ────────────────────────────────────────────────────────
+const SVG_W = 760, SVG_H = 310;
+const INPUT_X = 100, HIDDEN_X = 380, OUTPUT_X = 660;
+
+const inputNodes = [
+    { id: 'i0', label: 'Enthält "Gewinn"',     y: 90  },
+    { id: 'i1', label: 'Unbekannter Absender', y: 165 },
+    { id: 'i2', label: 'Fehlende Anrede',      y: 240 },
+];
+const hiddenNodes = [
+    { id: 'h0', label: 'Neuron 1', y: 66  },
+    { id: 'h1', label: 'Neuron 2', y: 130 },
+    { id: 'h2', label: 'Neuron 3', y: 195 },
+    { id: 'h3', label: 'Neuron 4', y: 258 },
+];
+const outputNodes = [
+    { id: 'o0', label: 'Spam',      y: 120, cls: 'output-spam'   },
+    { id: 'o1', label: 'Kein Spam', y: 200, cls: 'output-nospam' },
+];
+
+// Weight presets: [input→hidden strength (0–1), hidden→output winner index]
+// Each preset: { ih: [12 weights], ho: [8 weights], winner: 0|1 }
+const WEIGHT_PRESETS = [
+    {
+        label: 'Gelernt',
+        // high weights toward spam features
+        ih: [0.9,0.8,0.7,0.5,  0.6,0.9,0.8,0.4,  0.5,0.6,0.9,0.7],
+        ho: [0.9,0.8,0.7,0.6,  0.2,0.3,0.3,0.2],
+        winner: 0
+    },
+    {
+        label: 'Umgelernt',
+        ih: [0.3,0.2,0.4,0.8,  0.2,0.3,0.5,0.9,  0.3,0.2,0.4,0.8],
+        ho: [0.2,0.3,0.2,0.3,  0.8,0.9,0.8,0.7],
+        winner: 1
+    },
+    {
+        label: 'Zufällig',
+        ih: [0.5,0.5,0.5,0.5,  0.5,0.5,0.5,0.5,  0.5,0.5,0.5,0.5],
+        ho: [0.5,0.5,0.5,0.5,  0.5,0.5,0.5,0.5],
+        winner: 0
+    },
+];
+
+let currentPreset = 0;
+let animating = false;
+let animTimeouts = [];
+
+// ─── SVG helpers ─────────────────────────────────────────────────────────────
+const ns = 'http://www.w3.org/2000/svg';
+
+function svgEl(tag, attrs) {
+    const el = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+}
+
+function svgText(txt, x, y, cls, dy = 0) {
+    const el = svgEl('text', { x, y: y + dy, class: cls });
+    el.textContent = txt;
+    return el;
+}
+
+// ─── Build static network ─────────────────────────────────────────────────────
+function buildNetwork() {
+    const connG  = document.getElementById('connections');
+    const inG    = document.getElementById('inputNodes');
+    const hidG   = document.getElementById('hiddenNodes');
+    const outG   = document.getElementById('outputNodes');
+
+    const p = WEIGHT_PRESETS[currentPreset];
+
+    // --- Connections input → hidden ---
+    let idx = 0;
+    for (const inp of inputNodes) {
+        for (const hid of hiddenNodes) {
+            const w = p.ih[idx++];
+            const line = svgEl('line', {
+                id: `conn-ih-${inp.id}-${hid.id}`,
+                x1: INPUT_X + 22, y1: inp.y,
+                x2: HIDDEN_X - 22, y2: hid.y,
+                class: 'conn',
+                'stroke-width': (w * 4 + 0.5).toFixed(1),
+            });
+            connG.appendChild(line);
+        }
+    }
+
+    // --- Connections hidden → output ---
+    idx = 0;
+    for (const hid of hiddenNodes) {
+        for (const out of outputNodes) {
+            const w = p.ho[idx++];
+            const line = svgEl('line', {
+                id: `conn-ho-${hid.id}-${out.id}`,
+                x1: HIDDEN_X + 22, y1: hid.y,
+                x2: OUTPUT_X - 30, y2: out.y,
+                class: 'conn',
+                'stroke-width': (w * 4 + 0.5).toFixed(1),
+            });
+            connG.appendChild(line);
+        }
+    }
+
+    // --- Input nodes ---
+    for (const n of inputNodes) {
+        const g = svgEl('g', { id: `g-${n.id}` });
+        g.appendChild(svgEl('circle', { cx: INPUT_X, cy: n.y, r: 22, class: 'node-circle inactive', id: n.id }));
+        // wrap long label
+        const words = n.label.split(' ');
+        const mid = Math.ceil(words.length / 2);
+        const l1 = words.slice(0, mid).join(' ');
+        const l2 = words.slice(mid).join(' ');
+        if (l2) {
+            g.appendChild(svgText(l1, INPUT_X, n.y, 'node-label input-label', -6));
+            g.appendChild(svgText(l2, INPUT_X, n.y, 'node-label input-label', 7));
+        } else {
+            g.appendChild(svgText(n.label, INPUT_X, n.y, 'node-label input-label', 4));
+        }
+        inG.appendChild(g);
+    }
+
+    // --- Hidden nodes ---
+    for (const n of hiddenNodes) {
+        const g = svgEl('g', { id: `g-${n.id}` });
+        g.appendChild(svgEl('circle', { cx: HIDDEN_X, cy: n.y, r: 22, class: 'node-circle inactive', id: n.id }));
+        g.appendChild(svgText(n.label, HIDDEN_X, n.y, 'node-label', 4));
+        hidG.appendChild(g);
+    }
+
+    // --- Output nodes ---
+    for (const n of outputNodes) {
+        const g = svgEl('g', { id: `g-${n.id}` });
+        g.appendChild(svgEl('circle', { cx: OUTPUT_X, cy: n.y, r: 30, class: `node-circle inactive ${n.cls}`, id: n.id }));
+        g.appendChild(svgText(n.label, OUTPUT_X, n.y, 'node-label output-label', 4));
+        outG.appendChild(g);
+    }
+}
+
+// ─── Update connection weights (without full rebuild) ─────────────────────────
+function updateWeights() {
+    const p = WEIGHT_PRESETS[currentPreset];
+
+    let idx = 0;
+    for (const inp of inputNodes) {
+        for (const hid of hiddenNodes) {
+            const w = p.ih[idx++];
+            const el = document.getElementById(`conn-ih-${inp.id}-${hid.id}`);
+            if (el) el.setAttribute('stroke-width', (w * 4 + 0.5).toFixed(1));
+        }
+    }
+    idx = 0;
+    for (const hid of hiddenNodes) {
+        for (const out of outputNodes) {
+            const w = p.ho[idx++];
+            const el = document.getElementById(`conn-ho-${hid.id}-${out.id}`);
+            if (el) el.setAttribute('stroke-width', (w * 4 + 0.5).toFixed(1));
+        }
+    }
+}
+
+// ─── Reset visual state ───────────────────────────────────────────────────────
+function resetVisuals() {
+    animTimeouts.forEach(clearTimeout);
+    animTimeouts = [];
+
+    for (const n of [...inputNodes, ...hiddenNodes]) {
+        const el = document.getElementById(n.id);
+        if (el) { el.className.baseVal = 'node-circle inactive'; }
+    }
+    for (const n of outputNodes) {
+        const el = document.getElementById(n.id);
+        if (el) { el.className.baseVal = `node-circle inactive ${n.cls}`; }
+    }
+    document.querySelectorAll('.conn').forEach(c => c.classList.remove('flowing'));
+    document.getElementById('badgeSpam').classList.remove('visible');
+    document.getElementById('badgeNoSpam').classList.remove('visible');
+}
+
+// ─── Animation ────────────────────────────────────────────────────────────────
+function runAnimation() {
+    if (animating) return;
+    animating = true;
+    resetVisuals();
+
+    const btn = document.getElementById('btnActivate');
+    btn.disabled = true;
+
+    const p = WEIGHT_PRESETS[currentPreset];
+    const delay = 320;
+    let t = 0;
+
+    // Phase 1: light up input nodes
+    for (const n of inputNodes) {
+        const nId = n.id;
+        animTimeouts.push(setTimeout(() => {
+            document.getElementById(nId).className.baseVal = 'node-circle active';
+        }, t));
+        t += delay;
+    }
+
+    // Phase 2: flow input→hidden connections + light hidden
+    t += 100;
+    for (const inp of inputNodes) {
+        for (const hid of hiddenNodes) {
+            const connId = `conn-ih-${inp.id}-${hid.id}`;
+            animTimeouts.push(setTimeout(() => {
+                document.getElementById(connId).classList.add('flowing');
+            }, t));
+        }
+        t += 80;
+    }
+
+    t += 150;
+    for (const n of hiddenNodes) {
+        const nId = n.id;
+        animTimeouts.push(setTimeout(() => {
+            document.getElementById(nId).className.baseVal = 'node-circle active';
+        }, t));
+        t += delay * 0.6;
+    }
+
+    // Phase 3: flow hidden→output + show winner
+    t += 150;
+    for (const hid of hiddenNodes) {
+        for (const out of outputNodes) {
+            const connId = `conn-ho-${hid.id}-${out.id}`;
+            animTimeouts.push(setTimeout(() => {
+                document.getElementById(connId).classList.add('flowing');
+            }, t));
+        }
+        t += 60;
+    }
+
+    t += 300;
+    animTimeouts.push(setTimeout(() => {
+        const winner = p.winner; // 0 = spam, 1 = no spam
+        for (let i = 0; i < outputNodes.length; i++) {
+            const el = document.getElementById(outputNodes[i].id);
+            if (i === winner) {
+                el.className.baseVal = `node-circle ${outputNodes[i].cls} winner`;
+            } else {
+                el.className.baseVal = `node-circle ${outputNodes[i].cls} loser`;
+            }
+        }
+        if (winner === 0) {
+            document.getElementById('badgeSpam').classList.add('visible');
+        } else {
+            document.getElementById('badgeNoSpam').classList.add('visible');
+        }
+
+        animating = false;
+        btn.disabled = false;
+    }, t));
+}
+
+// ─── Weight slider handler ────────────────────────────────────────────────────
+const weightLabels = ['Gelernt', 'Umgelernt', 'Zufällig'];
+
+function onWeightChange(val) {
+    currentPreset = parseInt(val);
+    document.getElementById('weightLabel').textContent = weightLabels[currentPreset];
+    resetVisuals();
+    animating = false;
+    document.getElementById('btnActivate').disabled = false;
+    updateWeights();
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+buildNetwork();
+</script>
+
+
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

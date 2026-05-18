@@ -1,0 +1,143 @@
+Wer an Künstliche Intelligenz denkt, denkt an Terminator, an HAL 9000, an Ex Machina — an Maschinen, die denken, fühlen, planen, sich rächen. Dieses Bild ist so verbreitet wie falsch. Es prägt trotzdem politische Debatten, Medienberichte und Regulierungsanstrengungen und lenkt systematisch von den Problemen ab, die heutige KI-Systeme tatsächlich erzeugen. Dieses Kapitel demontiert das Popkulturbild und ersetzt es durch ein präziseres: Was KI technisch ist, was sie tut — und entscheidend — was sie nicht ist.
+
+## Maschinen, die wir uns vorstellen — und die, die existieren
+
+Keine Technologie wird stärker durch Popkultur vorgeformt als Künstliche Intelligenz. Seit Jahrzehnten produziert Hollywood Maschinen mit Bewusstsein, Intentionen und moralischer Handlungsfähigkeit: der Terminator, der die Menschheit auslöschen will; HAL 9000, der lügt, um sein Ziel zu erreichen; Samantha in *Her*, die echte Gefühle entwickelt. Diese Bilder sind ästhetisch wirkmächtig — und kognitiv präzise falsch.
+
+Was sie gemeinsam haben: Sie schreiben Maschinen **Anthropomorphisierung** zu — die Projektion menschlicher Eigenschaften (Bewusstsein, Absicht, Emotion, Moralität) auf Systeme, die keine besitzen. Das ist kein Darstellungsfehler, sondern ein grundlegender Kategorienfehler. Heutige KI-Systeme besitzen weder Intentionen noch Bewusstsein noch Gefühle. Sie berechnen. Sie optimieren. Sie imitieren statistische Muster aus Trainingsdaten. Nichts davon ist dasselbe wie Denken.
+
+::: {.flip-card}
+#### Anthropomorphisierung
+Die Zuschreibung menschlicher Eigenschaften — Bewusstsein, Absicht, Gefühle, Moralität — auf nicht-menschliche Entitäten. Bei KI-Systemen ist dies ein Kategorienfehler: Maschinen optimieren Zielfunktionen, sie wollen oder planen nicht.
+:::
+
+Warum ist das mehr als eine philosophische Spitzfindigkeit? Weil falsche Vorstellungen zu falschen Fragen führen. Wer glaubt, KI sei eine Art digitales Wesen mit Absichten, fragt: „Wie machen wir KI gut?" oder „Wann wird KI gefährlich?" Wer versteht, dass KI ein statistisches Artefakt ist, fragt präziser: „Wessen Interessen optimiert dieses System? Welche Daten wurden verwendet? Wer kontrolliert es — und wer trägt die Kosten?" Der Unterschied zwischen diesen Fragen ist der Unterschied zwischen Science-Fiction und Datenpolitik.
+
+::: {.drag-exercise}
+KI-Systeme *berechnen* statistische Wahrscheinlichkeiten — sie *verstehen* nicht, was sie ausgeben.
+:::
+
+## Von Regeln zum Lernen aus Daten
+
+Um zu verstehen, was KI-Systeme wirklich tun, hilft ein historischer Blick auf zwei grundlegend verschiedene Ansätze.
+
+**Regelbasierte Systeme** — auch Expertensysteme genannt — waren die erste Welle der KI-Forschung. Das Prinzip ist intuitiv: Menschliches Expertenwissen wird in explizite WENN-DANN-Regeln übersetzt. Ein medizinisches Diagnosesystem aus den 1980er Jahren enthielt Tausende solcher Regeln: „Wenn Fieber über 39°C UND Halsschmerzen UND geschwollene Lymphknoten, dann prüfe Streptokokken-Infektion." Das funktioniert gut für klar definierte, stabile Domänen. Es scheitert an der realen Welt: Sie ist zu komplex, zu variabel, zu voll mit Ausnahmen und unstrukturierten Daten, als dass Menschen alle relevanten Regeln vorab formulieren könnten. Sprache, Bildwahrnehmung, soziale Kontexte — all das lässt sich nicht in Regelkataloge pressen.
+
+Der Paradigmenwechsel kam mit **Machine Learning**: Statt Regeln zu schreiben, liefert man dem System Daten — und lässt es selbst statistische Muster finden. Ein Spam-Filter, der auf maschinellem Lernen basiert, hat keine Liste von Spam-Regeln. Er hat Millionen klassifizierter E-Mails analysiert und gelernt, welche Merkmalskombinationen auf Spam hinweisen. Das Resultat dieses Lernprozesses ist das **Modell** — ein mathematisches Artefakt aus Gewichtungen und Parametern, das auf neue, unbekannte Daten angewendet wird.
+
+::: {.flip-card}
+#### Maschinelles Lernen (Machine Learning)
+Paradigmenwechsel von explizit programmierten Regeln zu beispielbasiertem Lernen: Ein Algorithmus destilliert statistische Muster aus großen Datenmengen in ein Modell. Kein Verstehen, keine Kognition — nur Mustererkennung auf statistischer Basis.
+:::
+
+![Regelbasiertes System vs. Machine Learning — der Paradigmenwechsel im Überblick](diagrams/kapitel-01/diagram-regelbasiert-vs-ml.png){fig-alt="Zwei-Spalten-Vergleich: Links Regelbasiertes System mit WENN-DANN-Logik (Eingabe: Mensch schreibt Regeln; Verarbeitung: Computer folgt Regeln exakt; Stärke: transparent; Schwäche: zu starr), rechts Machine Learning (Eingabe: beschriftete Beispieldaten; Verarbeitung: Algorithmus destilliert Muster; Stärke: skaliert; Schwäche: opak). Ein Pfeil zeigt den Paradigmenwechsel." width="90%"}
+
+::: {.details}
+#### Exkurs: Die drei Phasen eines ML-Systems
+Jedes Machine-Learning-System durchläuft drei Phasen: **(1) Training** — der Algorithmus sucht in beschrifteten Beispieldaten nach statistischen Mustern und passt das Modell an. **(2) Validierung** — das trainierte Modell wird an zurückgehaltenen Daten getestet, um sicherzustellen, dass es wirklich generalisiert hat und nicht nur auswendig gelernt hat. **(3) Inferenz** — das fertige Modell trifft Vorhersagen auf neuen, bisher ungesehenen Daten.
+
+Die entscheidende Konsequenz: Das Modell kann nur wissen, was im Training vorhanden war. Es extrapoliert Vergangenheitsmuster auf die Zukunft — eine Annahme, die systematisch versagt, wenn sich die Welt verändert oder wenn die Trainingsdaten bestimmte Gruppen unter- oder überrepräsentieren.
+:::
+
+Die drei Phasen im interaktiven Überblick — mit dem Spam-Filter als konkretem Beispiel.
+
+::: {.widget}
+<iframe src="widgets/kapitel-01/widget-ml-lernprozess.html"
+        width="100%" height="480px"
+        frameborder="0" style="border:none;"
+        title="ML-Lernprozess: Drei-Phasen-Visualisierung mit Training, Validierung und Inferenz">
+</iframe>
+:::
+
+Dieser Paradigmenwechsel erklärt die heutige KI-Renaissance: Deep Learning — tiefe neuronale Netze als komplexe Unterform von Machine Learning — erreicht in bestimmten Bereichen menschliche oder übermenschliche Leistung, ohne dass jemand die Regeln dieser Leistung explizit formuliert hat. Es erklärt aber auch, warum KI-Systeme so schwer zu verstehen und zu kontrollieren sind. Das fertige Modell ist kein Regelwerk, das man lesen könnte — es ist ein opakes mathematisches Objekt, das aus Daten entstanden ist, die selbst sozial geformt und historisch geprägt sind.
+
+## ANI, AGI, ASI — das Fähigkeitsspektrum
+
+Alle KI-Systeme, über die in diesem Kurs gesprochen wird — und praktisch alle, die heute in der Welt operieren — fallen in eine einzige Kategorie: **ANI (Artificial Narrow Intelligence)**, schwache oder enge KI. ANI-Systeme sind extrem spezialisiert: für eine einzige, eng definierte Aufgabe trainiert, in dieser Aufgabe oft besser als Menschen, außerhalb ihrer Trainingsdomain aber hilflos. Kein Wissenstransfer, kein Common Sense, keine Anpassungsfähigkeit an unbekannte Situationen.
+
+Die folgende Übersicht zeigt das Fähigkeitsspektrum von KI-Systemen — klicken Sie auf eine Stufe, um Details zu sehen.
+
+::: {.widget}
+<iframe src="widgets/kapitel-01/widget-ani-agi-asi-spektrum.html"
+        width="100%" height="480px"
+        frameborder="0" style="border:none;"
+        title="ANI-AGI-ASI Spektrum Explorer: Interaktive Übersicht der KI-Fähigkeitsstufen">
+</iframe>
+:::
+
+::: {.flip-card}
+#### Artificial Narrow Intelligence (ANI)
+Die einzige heute real existierende Form von KI. Systeme sind für genau eine Aufgabe trainiert — hochspezialisiert, in ihrem Bereich oft übermenschlich leistungsfähig, außerhalb davon starr und fehleranfällig. Spam-Filter, Gesichtserkennung, Sprachübersetzung, ChatGPT: alles ANI.
+:::
+
+Dieses letzte Beispiel überrascht erfahrungsgemäß. ChatGPT — das Sprachmodell, das Aufsätze schreibt, Code debuggt und philosophische Fragen diskutiert — ist ANI? Ja. Denn was ChatGPT tut, ist statistisch wahrscheinliche Sprachsequenzen zu berechnen. Es ist für diese Aufgabe trainiert und ausschließlich für diese Aufgabe. Es versteht die Texte nicht, die es produziert. Es hat keine Meinung über die Argumente, die es formuliert. Es wirkt vielseitig, weil Sprache ein vielseitiges Medium ist; ANI bleibt es trotzdem.
+
+::: {.case-study}
+#### Fallbeispiel: ChatGPT am Limit seiner ANI-Grenzen
+Ein Anwalt in New York reichte 2023 einen Schriftsatz ein, der mehrere Gerichtsurteile als Belege zitierte — alle von ChatGPT generiert, alle frei erfunden. Das Modell hatte keine Datenbankverbindung zu echten Gerichtsentscheidungen; es berechnete statistisch plausibel klingende Urteilsreferenzen. Der Anwalt vertraute der überzeugenden Sprachoberfläche und übersah, dass das System überhaupt keine Möglichkeit hat, zwischen existierenden und nicht-existierenden Urteilen zu unterscheiden.
+
+::: {.solution}
+**Was das zeigt:** ANI-Systeme produzieren keine Wahrheit — sie produzieren statistische Plausibilität. Beides klingt identisch. Das ist der Kern der Halluzinationsproblematik, die alle großen Sprachmodelle strukturell betrifft.
+:::
+:::
+
+Davon zu unterscheiden ist **AGI (Artificial General Intelligence)** — ein theoretisches System, das intellektuelle Aufgaben in beliebigen Domänen auf menschlichem Niveau erledigen kann: flexibel, adaptiv, mit echtem Weltverständnis. AGI existiert nicht. Kein heute operierendes System erfüllt diese Definition. Die vielzitierte Behauptung von Microsoft-Forschern, GPT-4 zeige erste „Sparks of AGI", ist wissenschaftlich umstritten — und sagt mehr über die Wirkung überzeugender Sprache auf menschliche Beobachter aus als über die tatsächlichen Fähigkeiten des Systems.
+
+::: {.flip-card}
+#### Artificial General Intelligence (AGI)
+Theoretisches Konzept: ein KI-System, das intellektuelle Aufgaben flexibel in allen Domänen auf menschlichem Niveau erledigen kann — mit echtem Weltverständnis und Transferlernen. AGI existiert heute nicht.
+:::
+
+**ASI (Artificial Super Intelligence)** ist noch eine Stufe weiter entfernt: ein hypothetisches Szenario, in dem KI den menschlichen Intellekt in allen Bereichen weit übertrifft — verbunden mit dem Begriff der „Singularität". ASI ist kein Gegenstand wissenschaftlich seriöser Forschung, sondern von Spekulation. Für diesen Kurs ist relevant, was die Fixierung auf ASI-Szenarien mit der Aufmerksamkeit der Öffentlichkeit macht — dazu mehr im nächsten Abschnitt.
+
+::: {.flip-card}
+#### Artificial Super Intelligence (ASI)
+Rein hypothetisches Szenario: KI übertrifft menschliche Intelligenz in allen Bereichen weit. Existiert nicht und liegt in unbestimmter Ferne. Die Debatte über ASI ist für die Analyse heutiger KI-Systeme ein Ablenkungsmanöver.
+:::
+
+::: {.quick-check}
+Was haben ChatGPT, ein Spam-Filter und ein Schachcomputer gemeinsam?
+
+- Sie besitzen allgemeine Intelligenz und sind auf neue Domänen übertragbar
+- Sie folgen Regeln, die von Menschen explizit programmiert wurden
+- **Sie sind ANI — hochspezialisiert und außerhalb ihrer Trainingsdomain hilflos**
+- Sie besitzen Bewusstsein und verfolgen eigene Ziele
+:::
+
+## Was der Begriff „Künstliche Intelligenz" verbirgt
+
+Die präziseste Kritik an dem, womit sich dieser Kurs befasst, steckt im Namen: „Künstliche Intelligenz" ist ein funktionierender Begriff für einen schlechten Zweck. Er hat drei systematische Probleme.
+
+**Erstens: die falsche Kognitionsmetapher.** Das Wort „Intelligenz" suggeriert, dass KI-Systeme in irgendeinem relevantem Sinne denken. Das tun sie nicht. Sie optimieren Zielfunktionen auf Basis statistischer Mustererkennung. Sprache ist eine Metapher, die das Verständnis vernebelt statt klärt — und die zu falschen Erwartungen, falschen Ängsten und falschen Fragen führt.
+
+**Zweitens: Monolithisierung.** Der Begriff „KI" verleitet dazu, sehr verschiedene Technologien als einheitliches Phänomen zu behandeln: als ob ein Spam-Filter, ein autonomes Fahrzeug und ein Sprachmodell dasselbe wären. Sie sind es nicht — technisch, funktional, und in ihren Risikoprofilen. Wer über „die KI" spricht, spricht über nichts Genaues.
+
+**Drittens: Verschleierung des Soziotechnischen.** Der Begriff suggeriert, KI sei eine abstrakte technologische Entität — eine neutrale Wolke aus Rechenoperationen. Tatsächlich ist jedes KI-System ein **soziotechnisches Gefüge**: Es existiert nur durch menschliche Arbeit (Entwickler:innen, schlecht bezahlte Datenbeschrifter:innen in Subsahara-Afrika oder Venezuela), physische Infrastruktur (Rechenzentren, Energie, Wasserverbrauch), historische Daten (geprägt durch gesellschaftliche Ungleichheiten) und institutionelle Macht (wer entscheidet, was optimiert wird — und für wen?). Den Begriff „KI" als technische Abkürzung zu verwenden, blendet all das aus.
+
+Ein KI-System entsteht nie im Vakuum — klicken Sie auf die Komponenten, um die verborgenen Schichten zu erkunden.
+
+::: {.widget}
+<iframe src="widgets/kapitel-01/widget-soziotechnisches-netz.html"
+        width="100%" height="520px"
+        frameborder="0" style="border:none;"
+        title="KI als soziotechnisches Gefüge: Interaktives Netzdiagramm der verborgenen Komponenten">
+</iframe>
+:::
+
+::: {.details}
+#### Exkurs: Der GPAI-Begriff im EU AI Act
+Das EU-Parlament hat mit dem AI Act (2024) den Begriff **GPAI (General Purpose AI)** eingeführt: KI-Modelle, die für eine Vielzahl von Downstream-Aufgaben eingesetzt werden können — also Foundation Models wie GPT-4, Gemini oder LLaMA. GPAI ist ausdrücklich kein Synonym für AGI: Es bezeichnet die *Einsatzbreite* (viele Aufgaben möglich), nicht die *Fähigkeitstiefe* (echtes Weltverständnis). Sehr große GPAI-Modelle, von denen systemische Risiken ausgehen, unterliegen besonderen Transparenz- und Sicherheitspflichten (Art. 51 ff. AI Act). Die europäische Regulierung antwortet damit präziser auf die reale Technologielandschaft als der populäre Begriff „KI" es erlaubt.
+:::
+
+Diese drei Probleme zusammen erzeugen, was man als **algorithmischen blinden Fleck** bezeichnen kann: Die öffentliche Debatte fixiert sich auf hypothetische Superintelligenzen und Terminatorszenarien — während reale, bereits heute operative ANI-Systeme Diskriminierung produzieren, Macht konzentrieren und gesellschaftliche Ungleichheiten reproduzieren, ohne dass dies ausreichend thematisiert wird. Der algorithmische blinde Fleck ist kein Zufall: Er ist für bestimmte Akteure nützlich. Wer über fiktive Superintelligenzen debattiert, stellt keine unbequemen Fragen über die konkreten Systeme, die heute über Kredite, Jobbewerber:innen oder Asylentscheide mitentscheiden.
+
+Die Fragen, die dieser Kurs stellt, beginnen genau dort, wo das Popkulturbild endet: nicht „Wann wird KI gefährlich?" — sondern „Für wen ist sie es bereits?"
+
+::: {.quick-check}
+Welche Aussage über den Begriff „Künstliche Intelligenz" ist zutreffend?
+
+- Der Begriff ist präzise genug, weil er genau beschreibt, was heutige Systeme leisten
+- **Der Begriff ist eine Kognitionsmetapher, die verschiedene Technologien monolithisiert und ihr soziotechnisches Fundament verschleiert**
+- Der Begriff sollte durch „AGI" ersetzt werden, das präziser ist
+- Die Begriffskritik ist akademisch und für die Praxis irrelevant
+:::

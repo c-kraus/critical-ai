@@ -1,0 +1,45 @@
+project:
+  type: book
+  output-dir: _site
+
+lang: de
+number-sections: true
+
+book:
+  title: "Critical AI"
+  subtitle: "Data Ethics for a Digital Society"
+  author: "Prof. Dr. Christian Kraus"
+  date: "last-modified"
+  chapters:
+    - index.qmd
+    - part: "Modul 1: How AI Systems Work"
+      chapters:
+        - kap-01-was-ist-ki.qmd
+        - kap-02-drei-saeulen.qmd
+        - kap-03-wie-modelle-lernen.qmd
+        - kap-04-ki-typen.qmd
+        - kap-05-wenn-systeme-entscheiden.qmd
+    - part: "Modul 2: Bias, Fairness & Accountability"
+      chapters:
+        - kap-06-algorithmische-diskriminierung.qmd
+        - kap-07-fairness.qmd
+        - kap-08-black-box-xai.qmd
+        - kap-09-eu-ai-act.qmd
+        - kap-10-accountability-governance.qmd
+
+  sidebar:
+    style: docked
+    background: light
+    collapse-level: 1
+    search: true
+  repo-url: https://github.com/c-kraus/critical-ai
+  repo-actions: [issue]
+
+format:
+  moodle-html:
+    toc: true
+    toc-depth: 1
+
+execute:
+  echo: false
+  warning: false

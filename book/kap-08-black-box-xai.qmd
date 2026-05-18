@@ -1,0 +1,158 @@
+```{=html}
+<script>
+window.addEventListener('message', function (e) {
+  if (e.data && typeof e.data.iframeHeight === 'number') {
+    var frames = document.querySelectorAll('iframe');
+    frames.forEach(function (f) {
+      try {
+        if (f.contentWindow === e.source) {
+          f.style.height = (e.data.iframeHeight + 16) + 'px';
+        }
+      } catch (err) {}
+    });
+  }
+});
+</script>
+```
+
+## Das Erklärbarkeitsproblem
+
+Aufbauend auf den Fairness-Debatten aus Kapitel 7, bei denen sich zeigte, dass Diskriminierung durch Black-Box-Systeme für Betroffene kaum nachweisbar ist, rückt nun die Ursache dieser Nachweisschwierigkeit ins Zentrum: Wie funktioniert ein KI-System — und kann man es erklären?
+
+Im Alltag begegnet uns diese Frage ständig, auch wenn wir sie nicht so benennen: Sie werden von einem Algorithmus nicht zum Vorstellungsgespräch eingeladen. Ihr Kreditantrag wird nach drei Sekunden abgelehnt. Ihnen wird ein höherer Versicherungstarif angeboten, ohne dass jemand erklärt, warum. In all diesen Situationen ist die Frage „Warum?" nicht nur praktisch wichtig — sie ist moralisch und rechtlich berechtigt. Und trotzdem ist sie erstaunlich schwer zu beantworten, selbst wenn das System korrekt funktioniert.
+
+Die ehrliche Antwort ist: manchmal ja, oft nur näherungsweise, und bei den leistungsstärksten Systemen strukturell nicht vollständig. Das ist kein vorläufiger Mangel, der mit mehr Forschungsaufwand behoben werden wird. Es ist eine Konsequenz der Art, wie moderne KI-Systeme lernen. Jenna Burrell hat diese Einsicht 2016 in eine Taxonomie gegossen, die bis heute das analytische Werkzeug für Transparenz-Debatten ist: drei Typen von Opazität, mit jeweils unterschiedlichen Ursachen — und unterschiedlichen regulatorischen Konsequenzen.
+
+## Burrells drei Typen der Opazität
+
+Die Black Box ist kein monolithisches Phänomen. Burrell unterscheidet drei grundlegend verschiedene Gründe, warum ein algorithmisches System undurchsichtig sein kann — und nur wer den Typ kennt, kann die richtige Reaktion wählen.
+
+::: {.flip-card}
+#### Opazität Typ 1 — Intentionale Geheimhaltung
+Unternehmen schützen ihre Algorithmen als Geschäftsgeheimnisse. Der Code existiert und ist verständlich — er wird nur nicht offengelegt. *Politisch lösbar:* Offenlegungspflichten, Auditrechte für Behörden, Whistleblower-Schutz.
+:::
+
+::: {.flip-card}
+#### Opazität Typ 2 — Technische Unverständlichkeit
+Selbst wenn der Quellcode öffentlich zugänglich wäre: Die meisten Menschen können weder Code lesen noch statistisches Modellverhalten interpretieren. Transparenz im technischen Sinne ist keine Transparenz im sozialen Sinne. *Adressierbar durch:* Bildung, Übersetzung, Visualisierung — und Werkzeuge wie XAI.
+:::
+
+::: {.flip-card}
+#### Opazität Typ 3 — Inhärente maschinelle Opazität
+Tiefe neuronale Netze mit Hunderten Millionen bis Milliarden von Parametern sind so komplex, dass selbst ihre Entwickler:innen nicht vollständig erklären können, warum das Modell eine spezifische Vorhersage getroffen hat. Die Entscheidungslogik verteilt sich auf nichtlineare Verbindungen, die nicht auf einen einzigen Pfad reduziert werden können. *Strukturell unlösbar:* Keine Offenlegungspflicht und kein Bildungsprogramm löst dieses Problem.
+:::
+
+Diese Taxonomie hat weitreichende Konsequenzen. Regulierung, die auf Transparenz als Lösung setzt — etwa durch Algorithmus-Offenlegung —, adressiert nur Typ 1. Typ 3 bleibt davon unberührt: Die hochleistungsfähigsten KI-Systeme, die gleichzeitig die breitesten gesellschaftlichen Auswirkungen haben (Credit Scoring, Rückfallprognosen, medizinische Diagnosen), sind genau jene, bei denen selbst vollständige Code-Offenlegung keine Erklärbarkeit erzeugen würde.
+
+Was das für die Regulierungspraxis bedeutet, lässt sich für jeden Typ konkret benennen. Gesetzliche Offenlegungspflichten — wie sie gelegentlich gefordert werden — sind eine sinnvolle Antwort auf Typ-1-Opazität: Sie zwingen Unternehmen, ihren Code nicht hinter Geschäftsgeheimnissen zu verstecken. Behörden und unabhängige Prüfer:innen könnten Einsicht nehmen. Das hilft, aber nur für Expert:innen und nur bei überschaubarer Modellkomplexität. Für Typ-2-Opazität — also die Tatsache, dass technische Transparenz keine soziale Transparenz ist — braucht es Übersetzungsarbeit: verständliche Zusammenfassungen, Visualisierungen, Erklärungen in Alltagssprache. Hier leisten XAI-Methoden und Erklärungspflichten etwas. Und für Typ-3-Opazität? Hier ist die ehrliche Antwort: Es gibt keine vollständige Lösung. Das Recht kann verlangen, dass Entscheidungen erklärt werden — aber wenn die Erklärung strukturell unmöglich ist, muss die Frage gestellt werden, ob bestimmte Entscheidungen überhaupt noch durch hochkomplexe opake Modelle getroffen werden dürfen.
+
+::: {.drag-exercise}
+Burrells Drei-Typen-Taxonomie unterscheidet: *intentionale Geheimhaltung* (politisch lösbar), *technische Unverständlichkeit* (durch Bildung adressierbar) und *inhärente maschinelle Opazität* (strukturell nicht auflösbar durch Deep-Learning-Architekturen).
+:::
+
+::: {.quick-check}
+Ein Unternehmen veröffentlicht den vollständigen Quellcode seines Kredit-Scoring-Algorithmus auf GitHub. Welchen Opazitätstyp nach Burrell löst das?
+
+- Alle drei Opazitätstypen gleichzeitig
+- Keinen — Quellcode-Veröffentlichung hilft bei Bias-Problemen nicht
+- **Nur Typ 1 (Geheimhaltung) — Typ 2 (Unverständlichkeit für Laien) und Typ 3 (inhärente Komplexität tiefer Netze) bleiben bestehen**
+:::
+
+::: {.widget}
+<iframe src="widgets/kapitel-08/widget-opazitaetstypen.html"
+        width="100%" height="480px"
+        frameborder="0" style="border:none;"
+        title="Burrells drei Opazitätstypen — Hub-and-Spoke-Visualisierung mit Ursache, Beispiel und Lösungsweg">
+</iframe>
+:::
+
+## Explainable AI: Methoden und ihre Grenzen
+
+Der Forschungsbereich *Explainable AI* (XAI) hat auf das Typ-3-Problem reagiert — nicht mit einer Lösung, aber mit einer Annäherung. XAI-Methoden versuchen, das Verhalten opaker Modelle nachträglich durch vereinfachte, menschlich interpretierbare Darstellungen zu erklären.
+
+Eine Analogie hilft, den Ansatz zu verstehen: Stellen Sie sich vor, ein Arzt stellt eine Diagnose, kann aber nicht erklären, wie er zu ihr gekommen ist — er spürt es einfach aus jahrelanger Erfahrung. Ein zweiter Arzt beobachtet die Diagnose und analysiert dann den Patienten: Er schaut, welche Symptome besonders ausgeprägt sind, welche Laberwerte vom Normalbereich abweichen, und schließt von dort auf die wahrscheinlichsten Ursachen der Diagnose. Er erklärt nicht, was im Kopf des ersten Arztes vorging — er konstruiert eine nachvollziehbare Erklärung von außen. Genau das tun XAI-Methoden: Sie schauen das Modell nicht von innen an, sondern beobachten sein Verhalten systematisch von außen, um daraus Muster abzuleiten.
+
+Es gibt zwei grundlegend unterschiedliche Strategien:
+
+| Strategie | Ansatz | Beispiele | Vorteil | Grenze |
+|---|---|---|---|---|
+| *Transparent by Design* | Das Modell ist von Natur aus interpretierbar | Lineare Regression, Entscheidungsbaum, GAMs | Vollständige Nachvollziehbarkeit | Oft weniger akkurat als Deep Learning |
+| *Post-hoc Explainability* | Ein opakes Modell wird nachträglich erklärt | LIME, SHAP, Saliency Maps | Auch für Hochleistungsmodelle anwendbar | Erklärung ist Approximation, nicht Wahrheit |
+
+: XAI-Strategien im Überblick {.striped}
+
+Die Wahl zwischen den beiden Strategien ist kein rein technisches Problem — sie ist auch eine ethische Entscheidung. Transparent-by-design-Modelle sind vollständig nachvollziehbar, aber häufig weniger akkurat als tiefe neuronale Netze. In der medizinischen Diagnostik, im Kreditscoring oder in der Strafverfolgung bedeutet „weniger akkurat" konkrete Schäden für konkrete Menschen. Andererseits bedeutet Post-hoc-Explainability: Man setzt ein hochleistungsfähiges, aber opakes Modell ein — und erklärt hinterher, was man nicht vollständig versteht. Das ist kein Ideallösung, sondern ein Kompromiss, den die XAI-Forschung ehrlich benennt.
+
+Die beiden wichtigsten Post-hoc-Methoden sind inzwischen de-facto-Standard in der XAI-Praxis:
+
+::: {.flip-card}
+#### LIME — Local Interpretable Model-Agnostic Explanations
+Erklärt eine einzelne Vorhersage, indem das Verhalten des komplexen Modells in der Umgebung dieses Datenpunkts durch ein einfacheres, interpretierbares Modell approximiert wird. Zeigt: Welche Features (Eingabemerkmale, z. B. Alter, Postleitzahl, Kredithistorie) haben zu *dieser* Entscheidung beigetragen? Lokal valide — sagt aber nichts über globales Modellverhalten.
+:::
+
+::: {.flip-card}
+#### SHAP — SHapley Additive exPlanations
+Basiert auf spieltheoretischen Shapley-Werten: Wie viel hat jedes Feature (Merkmal) zur Vorhersage beigetragen, gemittelt über alle möglichen Feature-Kombinationen? Erlaubt sowohl lokale (Einzelentscheidung) als auch globale (Gesamtmodell) Erklärungen. Konsistenter als LIME, aber rechenintensiver.
+:::
+
+Die entscheidende Einschränkung beider Methoden: Sie approximieren das Modellverhalten von außen. Eine LIME-Erklärung erklärt nicht, *warum* das neuronale Netz intern so funktioniert — sie konstruiert ein einfacheres Ersatzmodell, das sich in der Nähe dieses Datenpunkts ähnlich verhält. Die Erklärung kann falsch sein, ohne dass man es bemerkt. Wichtig: Bei einfacheren Modellen (wenige Features, lineare oder baumbasierte Architektur) können SHAP-Werte faktisch vollständige Erklärungen liefern. Die Approximationsgrenzen werden erst bei tiefen neuronalen Netzen mit hochdimensionalen Eingaben zum strukturellen Problem.
+
+> XAI lindert das Problem der inhärenten maschinellen Opazität — es löst es nicht. Die Frage, ob eine XAI-Approximation für rechtliche Zwecke ausreicht, ist offen.
+
+::: {.quick-check}
+Was ist die wichtigste Einschränkung von LIME und SHAP als Erklärungsmethoden?
+
+- Sie können nur für lineare Modelle verwendet werden
+- Sie sind zu rechenintensiv für den Praxiseinsatz
+- **Sie approximieren das Modellverhalten von außen — die Erklärung kann vom tatsächlichen internen Entscheidungsweg des Modells abweichen und ist damit keine vollständige Transparenz**
+:::
+
+## Erklärbarkeit als Rechtsanspruch
+
+Bis hierher war Erklärbarkeit eine technische und ethische Frage. Sie ist längst auch eine Rechtsfrage — mit konkreten Artikeln und konkreten Ansprüchen für Betroffene.
+
+::: {.details}
+#### DSGVO Art. 22 — Verbot vollautomatisierter Einzelentscheidungen
+
+Art. 22 DSGVO untersagt, dass natürliche Personen einer Entscheidung unterworfen werden, die *ausschließlich* auf automatisierter Verarbeitung beruht — wenn diese Entscheidung erhebliche rechtliche oder ähnliche Auswirkungen hat. Ausnahmen bestehen (Vertragserfüllung, ausdrückliche Einwilligung, gesetzliche Ermächtigung), aber auch dann muss die verantwortliche Stelle „zumindest das Recht einräumen, eine menschliche Überprüfung herbeizuführen" und auf Anfrage „aussagekräftige Informationen über die involvierte Logik" bereitstellen.
+
+Guidotti et al. (2019) kommentieren: Ohne XAI-Technologien bleibt Art. 22 ein „dead letter" — das Recht auf Erklärung kann nicht erfüllt werden, wenn die Erklärung technisch nicht möglich ist.
+:::
+
+::: {.details}
+#### EU AI Act Art. 13 und Art. 86 — Erklärbarkeit für Hochrisiko-KI
+
+Art. 13 EU AI Act verpflichtet Anbieter von Hochrisiko-KI-Systemen, diese so zu gestalten, dass Betreiber die Funktionsweise des Systems ausreichend interpretieren können. Art. 86 geht weiter: Betroffene Personen haben ein Recht auf verständliche Erklärungen zu Entscheidungen, die durch Hochrisiko-KI-Systeme getroffen oder unterstützt wurden.
+
+Das offene Rechtsproblem: Art. 13 und 86 mandatieren Erklärbarkeit als Ergebnis — aber definieren nicht, welcher Standard ausreicht. Ist eine SHAP-Erklärung „verständlich" im Sinne des Art. 86? Aktuell gibt es keine Präzedenzfälle.
+:::
+
+::: {.drag-exercise}
+Das europäische Recht verankert Erklärbarkeit in zwei Regelwerken: DSGVO Art. 22 schützt vor *vollautomatisierten Einzelentscheidungen* mit erheblicher Wirkung; EU AI Act Art. 86 gewährt Betroffenen ein Recht auf *verständliche Erklärungen* bei *Hochrisiko-KI*-Entscheidungen.
+:::
+
+::: {.quick-check}
+Was ist das zentrale Rechtsproblem bei der Umsetzung von DSGVO Art. 22 und AI Act Art. 86?
+
+- Beide Artikel gelten nur für staatliche Stellen, nicht für private Unternehmen
+- **Beide Artikel mandatieren Erklärbarkeit, ohne zu definieren welcher Standard ausreicht — und bei Typ-3-Opazität kann keine vollständige Erklärung gegeben werden**
+- Beide Artikel sind bereits durch nationale Gesetze vollständig umgesetzt
+:::
+
+## Wenn das Recht auf Erklärung auf die Black Box trifft
+
+::: {.case-study}
+#### Case: Automatisierter Kreditbescheid — die Erklärungspflicht in der Praxis
+
+Lena M. beantragt einen Kredit bei einer Online-Bank. Das Scoring-System gibt nach drei Sekunden eine Ablehnung aus. Auf Nachfrage erhält sie einen automatischen Hinweis: „Ihre Kreditwürdigkeit entspricht nicht unseren Anforderungen. Bei weiteren Fragen wenden Sie sich an unsere Hotline." Die Hotline-Mitarbeiterin erklärt: Der Algorithmus habe entschieden, sie könne die Logik nicht einsehen.
+
+Lena M. fragt sich: War die Ablehnung korrekt? Hat ein Feature-Fehler zu einer falschen Entscheidung geführt? War eine Proxy-Variable im Spiel?
+
+::: {.solution}
+**Rechtslage:** Art. 22 DSGVO gibt Lena M. das Recht, eine menschliche Überprüfung zu verlangen und Informationen über die „involvierte Logik" zu erhalten. Art. 86 EU AI Act (ab 2. August 2026) gibt ihr ein explizites Recht auf eine verständliche Erklärung — sofern das System als Hochrisiko-KI eingestuft ist (Kreditwürdigkeitsprüfungen fallen unter Anhang III des AI Acts).
+
+**Das strukturelle Problem:** Wenn das Scoring-Modell ein tiefes neuronales Netz ist (Typ-3-Opazität), kann keine vollständige kausale Erklärung geliefert werden. Das Unternehmen kann eine SHAP-basierte Erklärung bereitstellen. Diese würde für Lena M. etwa so aussehen: „Die wichtigsten Faktoren für Ihre Ablehnung waren: Alter der Kredithistorie (negativer Einfluss: −0.42), Anzahl offener Kreditlinien (+0.18), Wohnort (−0.31)." Die Zahlen zeigen den geschätzten Beitrag jedes Merkmals zur Ablehnungsentscheidung. Was sie nicht zeigen: Ob das Modell korrekt kalibriert ist. Ob der Wohnort eine Proxy-Variable für Ethnizität ist. Ob eine andere Konfiguration fairer gewesen wäre. Lena M. hat also eine Erklärung erhalten — aber keine, die ihr erlaubt zu beurteilen, ob die Entscheidung fair und korrekt war. Die Frage, ob das rechtlich ausreicht, ist ungelöst. Die Alternative wäre, für Hochrisikoanwendungen ausschließlich transparent-by-design-Modelle einzusetzen — auf Kosten von Genauigkeit.
+:::
+:::
+
+Was Kapitel 9 zeigen wird: Der EU AI Act versucht, genau diesen Spannungsfeldern — Erklärbarkeit, Fairness, menschliche Aufsicht — durch einen risikogestuften Regulierungsrahmen zu begegnen.

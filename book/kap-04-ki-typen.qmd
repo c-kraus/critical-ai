@@ -1,0 +1,244 @@
+```{=html}
+<script>
+window.addEventListener('message', function (e) {
+  if (e.data && typeof e.data.iframeHeight === 'number') {
+    var frames = document.querySelectorAll('iframe');
+    frames.forEach(function (f) {
+      try {
+        if (f.contentWindow === e.source) {
+          f.style.height = (e.data.iframeHeight + 16) + 'px';
+        }
+      } catch (err) {}
+    });
+  }
+});
+</script>
+```
+
+## Prädiktive KI — Vorhersagen auf Basis der Vergangenheit
+
+In Kapitel 3 haben wir gesehen, wie ein Modell aus Trainingsdaten entsteht: Der Lernprozess destilliert statistische Muster aus historischen Beispielen — und das fertige Modell ist ein Artefakt, das diese Muster eingefroren trägt. Was wir dort als *Brittleness* kennengelernt haben, die Sprödigkeit eines Modells gegenüber Daten, die es nicht kannte, wird in diesem Kapitel zu einer gesellschaftlichen Frage. Denn sobald Modelle nicht mehr nur in Labors laufen, sondern Entscheidungen über Menschen vorbereiten oder treffen, stellen sich neue Fragen — nicht nur technische, sondern normative und rechtliche. Und um diese Fragen präzise zu stellen, müssen wir zunächst verstehen, *was* verschiedene KI-Systeme eigentlich tun.
+
+Beginnen wir mit dem ältesten und verbreitetsten Typus: der *prädiktiven KI*. Ihr Grundprinzip ist einfach und mächtig zugleich: Sie analysiert historische und aktuelle Daten, erkennt Muster darin und trifft auf dieser Basis Vorhersagen über zukünftige Ereignisse oder unbekannte Eigenschaften. Eine Kredit­scoring-Lösung sieht die Zahlungshistorie vergangener Kund:innen und extrapoliert daraus, wie wahrscheinlich ein neuer Kreditnehmer seinen Verpflichtungen nachkommt. Ein Sepsis-Frühwarnsystem wertet kontinuierlich Vitalparameter aus und meldet, wenn das Muster auf eine lebensbedrohliche Infektion hindeutet. Ein Wetter­modell verarbeitet Tausende Messstationen und berechnet die Niederschlagswahrscheinlichkeit für morgen früh.
+
+Was all diese Anwendungen verbindet, ist die zentrale Grundannahme prädiktiver KI: **Muster aus der Vergangenheit setzen sich in der Zukunft fort.** Diese Annahme ist zugleich das Fundament und die zentrale Schwachstelle des Ansatzes. Solange sie zutrifft — bei Physik, Biologie, stabilen Märkten — liefert prädiktive KI beeindruckend zuverlässige Ergebnisse. Sobald sie nicht mehr zutrifft — bei gesellschaftlichem Wandel, bei seltenen Ereignissen, bei Populationen, die im Training unterrepräsentiert waren — versagt das Modell auf eine Weise, die im technischen Sinne völlig korrekt und im sozialen Sinne zutiefst problematisch sein kann.
+
+### Anwendungsfelder und ihre Risikoprofile
+
+Prädiktive KI ist heute in nahezu allen gesellschaftlichen Bereichen präsent. Im Gesundheitswesen erkennt sie Muster in Vitalwerten früher als jede menschliche Beobachtung es kann — TREWS (Targeted Real-time Early Warning System), entwickelt an der Johns Hopkins University, warnt Pflegepersonal Stunden vor dem klinischen Sepsisbild. Radiologische KI-Systeme analysieren Tausende Bilder auf Auffälligkeiten, die dem menschlichen Auge verborgen bleiben. Im Finanzbereich entscheiden Kreditscoring-Algorithmen darüber, wer Zugang zu Kapital erhält. In der Klimaforschung ermöglichen hochkomplexe Modelle die Wettervorhersage von morgen und die Klimaprojektion von übermorgen. In der Bildung versuchen *Student-Progress-Monitoring*-Systeme, Lernende mit erhöhtem Abbruchrisiko frühzeitig zu identifizieren.
+
+All diese Anwendungen teilen ein technisches Grundprinzip — *Time Series Forecasting*, die Analyse sequenzieller Daten im Zeitverlauf, oder *Classification*, die Zuweisung zu Kategorien. Was sie unterscheidet, sind die gesellschaftlichen Konsequenzen einer Fehlvorhersage. Bei einer Wetterprognose bedeutet ein falsches Positiv, dass jemand unnötig einen Schirm mitgenommen hat. Bei einer falsch-positiven Sepsis-Warnung führt das zu unnötigen, aber vertretbaren Maßnahmen. Bei einem falschen Kreditscoring oder einem ungenauen Rückfallrisiko-Score hingegen entscheidet das Modell mit über die Teilhabe eines Menschen am wirtschaftlichen Leben oder über seine Freiheit.
+
+::: {.flip-card}
+#### Prädiktive KI
+Ein KI-System, das aus historischen und aktuellen Daten statistische Muster extrahiert und diese nutzt, um Aussagen über die Zukunft oder unbekannte Merkmale zu treffen. Ausgabe: ein Score, eine Wahrscheinlichkeit oder eine Kategorie. Kernrisiko: Was in der Vergangenheit diskriminiert wurde, wird als „Muster" in die Zukunft fortgeschrieben.
+:::
+
+::: {.drag-exercise}
+Prädiktive KI trifft *Vorhersagen* auf Basis *historischer Muster* — die zentrale Schwachstelle liegt darin, dass vergangene *Ungleichheiten* als statistische Realität in die Zukunft *fortgeschrieben* werden.
+:::
+
+### Das COMPAS-Paradigma: wenn Vorhersagen zur Prophezeiung werden
+
+Kaum ein Fallbeispiel verdeutlicht die normativen Dimensionen prädiktiver KI so prägnant wie COMPAS — *Correctional Offender Management Profiling for Alternative Sanctions* — ein von der Firma Northpointe (heute Equivant) entwickelter Algorithmus, der in den USA in Dutzenden Bundesstaaten eingesetzt wird, um die Rückfallwahrscheinlichkeit von Straftäter:innen zu berechnen. Richter:innen nutzen diesen Score bei Bewährungsentscheidungen und Strafzumessungen.
+
+::: {.case-study}
+#### COMPAS: Rückfallprognose und das Problem der selbsterfüllenden Prophezeiung
+
+Im Jahr 2016 analysierte das investigative Nachrichtenportal ProPublica die COMPAS-Scores von mehr als 7.000 Straftäter:innen in Broward County, Florida. Das Ergebnis war alarmierend: Schwarze Angeklagte wurden doppelt so häufig fälschlich als hohes Rückfallrisiko eingestuft wie weiße Angeklagte — obwohl sie in den Folgejahren kein Verbrechen begingen. Umgekehrt wurden weiße Angeklagte, die tatsächlich rückfällig wurden, häufiger als geringes Risiko klassifiziert.
+
+Die Entwickler:innen von COMPAS entgegneten, ihr Algorithmus sei „akkurat" — gemessen an der Gesamtgenauigkeit von rund 65 Prozent. Beide Aussagen sind korrekt. Das ist keine logische Paradoxie, sondern ein Fenster in ein grundlegendes Problem: *Fairness* lässt sich mathematisch auf mehrere Weisen definieren, und diese Definitionen widersprechen einander, sobald die Basisraten zwischen Gruppen unterschiedlich sind (d.h. sobald sich die tatsächliche Häufigkeit eines Ereignisses — hier: Rückfälligkeit — zwischen verschiedenen Bevölkerungsgruppen unterscheidet). Ein Modell kann gesamthaft akkurat und zugleich systematisch ungerecht gegenüber einer spezifischen Gruppe sein.
+
+Die tiefere Frage lautet: Woher kommen diese unterschiedlichen Basisraten überhaupt? COMPAS wertet unter anderem aus, ob jemand in einem von der Polizei als „kriminell eingestuften" Viertel aufgewachsen ist, ob Familienangehörige vorbestraft sind, wie das soziale Umfeld strukturiert ist. All diese Merkmale spiegeln nicht „individuelle Neigungen" wider — sie spiegeln Jahrzehnte strukturell ungleicher Polizeipräsenz und Strafverfolgung wider. Historisch überwachte Minderheitsviertel sind in den Verbrechensstatistiken überrepräsentiert, weil sie historisch mehr überwacht wurden. Dieses Muster wird als Trainingsdatum erfasst, als Risikofaktor kodiert, als Score ausgegeben — und kann dann Bewährungsentscheidungen beeinflussen, die ihrerseits wieder Daten produzieren.
+
+::: {.solution}
+**Analytischer Kern:** COMPAS ist kein Ausreißer — es ist ein Paradigma. Das System tut technisch korrekt, wofür es optimiert wurde: statistische Muster aus der Vergangenheit in die Zukunft zu extrapolieren. Das Problem liegt nicht im Code, sondern in der Grundannahme, dass diese Muster ein Abbild individuellen Risikos sind, während sie tatsächlich ein Abbild gesellschaftlicher Ungleichheit sind. Der *Feedback Loop* entsteht, wenn Scores in Entscheidungen einfließen, die ihrerseits neue Daten erzeugen: Mehr Polizeipräsenz → mehr Verhaftungen → höhere Rückfall-Statistiken → höhere Scores → mehr Polizeipräsenz.
+:::
+:::
+
+::: {.details}
+**Predictive Policing: Der Feedback Loop in seiner reinsten Form**
+
+Predictive-Policing-Systeme wie PredPol (heute Geolitica) nutzen historische Verbrechensdaten, um zu berechnen, in welchen Stadtgebieten zu welchen Zeiten Straftaten wahrscheinlich stattfinden — und leiten daraus Einsatzempfehlungen für Streifenpolizist:innen ab.
+
+Das logische Problem ist transparent: Die historischen Verbrechensdaten sind keine neutrale Karte der Kriminalität einer Stadt. Sie sind eine Karte der *registrierten* Kriminalität — und diese hängt unmittelbar davon ab, wo Polizei präsent war. Viertel mit höherer historischer Polizeipräsenz haben mehr registrierte Delikte, nicht notwendigerweise mehr tatsächliche Delikte. PredPol liest diese Verteilung als Risikosignal und empfiehlt, genau dort mehr Polizei einzusetzen — womit dort mehr Delikte registriert werden, was den Risikoscore weiter erhöht. Der *Feedback Loop* ist vollständig geschlossen.
+
+Santa Cruz (Kalifornien) war 2020 die erste Stadt weltweit, die Predictive Policing per Gesetz verboten hat. Mehrere europäische Städte haben ähnliche Debatten geführt, teils mit vergleichbarem Ergebnis.
+:::
+
+Das folgende Widget animiert den Feedback Loop schrittweise: Klicken Sie sich durch jeden Schritt und beobachten Sie, wie der Bias sich in jeder Runde weiter in den Algorithmus einschreibt.
+
+::: {.widget}
+<iframe src="widgets/kapitel-04/widget-feedback-loop.html"
+        width="100%" height="520px"
+        frameborder="0" style="border:none;"
+        title="Interaktiver Feedback-Loop-Animator: Predictive Policing Bias-Verstärkung">
+</iframe>
+:::
+
+## Generative KI — wenn Systeme erschaffen
+
+Die zweite große Familie von KI-Systemen tut etwas grundlegend anderes: Sie erschafft. *Generative KI* produziert neue Inhalte — Text, Bilder, Audio, Video — die vorher nicht existierten. Während prädiktive KI eine Aussage über die Welt trifft („dieser Patient hat ein Risiko von 73 Prozent"), erzeugt generative KI etwas Neues: einen Brief, ein Foto, eine Komposition, ein Erklärvideo. Beides sind statistische Prozesse, aber die Ausgabe hat eine völlig andere Qualität und ruft völlig andere Erwartungen hervor — und genau diese Erwartungslücke ist ein Kernproblem.
+
+### Wie Large Language Models wirklich funktionieren
+
+Das prominenteste Werkzeug generativer KI sind Large Language Models (*Large Language Models*, LLMs) — jene Systeme, die hinter Produkten wie ChatGPT, Gemini oder GitHub Copilot stehen. Ihre Leistungsfähigkeit ist beeindruckend, ihre Ausgaben klingen überzeugend, und genau deswegen ist ein klares Verständnis ihres tatsächlichen Funktionsprinzips so wichtig.
+
+Ein LLM ist, auf der mechanistischen Ebene, ein hochkomplexer Wort-Rater: Es berechnet statistisch, welches Wort (genauer: welches *Token*, eine Einheit, die einem Wortfragment entspricht) am wahrscheinlichsten als nächstes folgt — gegeben den bisherigen Kontext. Das Modell hat in seinem Training Milliarden von Texten gesehen und dabei gelernt, welche sprachlichen Muster in welchen Kontexten auftreten. Es hat dabei keine Welterfahrung gesammelt, keine Überzeugungen ausgebildet, kein Verständnis im kognitiven Sinne entwickelt. Es hat gelernt, wie Sprache über Sachverhalte spricht — aber nicht, wie die Sachverhalte selbst beschaffen sind.
+
+::: {.flip-card}
+#### Large Language Model (LLM)
+Ein statistisches Sprachmodell, das auf Basis des bisherigen Textkon­texts berechnet, welches Token als nächstes am wahrscheinlichsten folgt. LLMs haben kein Weltwissen im Sinne verifizierbarer Fakten, keine Überzeugungen und keinen Wahrheitsbegriff — sie optimieren sprachliche Plausibilität, nicht faktische Korrektheit.
+:::
+
+Diese Unterscheidung — sprachliche Plausibilität versus faktische Korrektheit — ist keine akademische Spitzfindigkeit. Sie ist der Schlüssel zu einem der zentralsten Risiken generativer KI: *Halluzinationen* (vom englischen *hallucination*: das Produzieren überzeugend klingender, aber faktisch falscher oder frei erfundener Inhalte). Der entscheidende Punkt: LLMs verfügen über keinen eingebauten Faktenprüfmechanismus — es gibt keine Instanz im Modell, die eine generierte Aussage gegen eine Wissensquelle verifiziert. Ein LLM, das nach einem Gerichtsurteil gefragt wird, das nicht existiert, erfindet ein plausibel klingendes Urteil — mit Aktenzeichen, Datum, Gericht und argumentativer Struktur. Aus der Systemperspektive ist das kein Fehler: Das System produziert die statistisch wahrscheinlichste Fortsetzung des Kontexts „Gerichtsurteil zu Thema X". Die Wahrheit dieses Urteils ist schlicht keine Größe, die das System optimiert.
+
+::: {.case-study}
+#### Halluzinationen vor Gericht: Der Fall Mata v. Avianca
+
+Im Mai 2023 reichten US-amerikanische Anwälte in einem Zivilverfahren (Mata v. Avianca Airlines) einen Schriftsatz ein, der mehrere Präzedenzfälle zitierte (d.h. frühere Gerichtsurteile, auf die Anwälte als Argument verweisen können), darunter detaillierte Fallzusammenfassungen mit Aktenzeichen, Daten und Zitaten. Als die Gegenpartei die Fälle recherchierte, stellte sich heraus: Die Urteile existierten nicht. Die Anwälte hatten ChatGPT zur Recherche genutzt und die Ausgaben ohne Verifikation übernommen. Das Gericht verhängte eine Strafe von 5.000 US-Dollar und mahnte alle Beteiligten schriftlich ab.
+
+::: {.solution}
+**Lernpunkt:** Halluzinationen sind kein Bug, der mit dem nächsten Update behoben wird — sie sind ein Strukturmerkmal des Optimierungsprinzips. LLMs optimieren für sprachliche Plausibilität. Das macht sie ausgezeichnet für Zusammenfassungen, Brainstorming, Textbearbeitung und kreative Arbeit, und gefährlich für alle Aufgaben, die faktische Präzision erfordern: rechtliche Recherche, medizinische Beratung, wissenschaftliche Quellenangaben. Die kritische Nutzungskompetenz beginnt damit, zu wissen, wofür ein LLM geeignet ist — und wofür nicht.
+:::
+:::
+
+::: {.quick-check}
+Was ist eine Halluzination im Kontext von LLMs?
+
+- Ein technischer Fehler, der durch mehr Trainingsdaten behoben werden kann
+- **Ein strukturelles Merkmal: das Produzieren faktisch falscher, aber sprachlich plausibel klingender Inhalte — ohne eingebauten Faktenprüfmechanismus**
+- Ein seltener Ausreißer, der nur bei schwachen Modellen auftritt
+- Eine bewusste Entscheidung des Modells, falsche Informationen zu liefern
+:::
+
+### Bild, Audio, Video — und ihre gesellschaftlichen Risiken
+
+Neben Textmodellen umfasst generative KI heute Systeme für jede mediale Form: Bildgenerierung (*DALL-E*, *Midjourney*, *Stable Diffusion*), Videosynthese (*Sora*, *Runway*) und Audioklonierung. Was alle diese Systeme verbindet, sind nicht nur die technologischen Möglichkeiten, sondern auch die gesellschaftlichen Risiken — und diese sind anderer Natur als bei prädiktiver KI.
+
+*Deepfakes* — synthetische Medien, die real wirkende Personen in fiktiven Situationen zeigen — sind die politisch brisanteste Ausprägung. In Wahlkämpfen, in der Unternehmenskommunikation, in persönlichen Beziehungen stellen sie die Grundlage visueller und auditiver Evidenz in Frage. Die epistemische Vertrauenskrise, die damit einhergeht, berührt nicht nur einzelne Medieninhalte, sondern die gesellschaftliche Fähigkeit, zwischen wahr und falsch zu unterscheiden.
+
+::: {.flip-card}
+#### Stereotypenverstärkung durch Bildgenerierung
+Wenn ein Bildmodell auf Texte trainiert wird, die gesellschaftliche Repräsentationsmuster widerspiegeln, lernt es diese Muster als „normal". Fragt man ein solches System nach einem CEO, einem Arzt oder einer Wissenschaftlerin, produziert es statistisch das, was in seinen Trainingsdaten am häufigsten mit diesen Rollen assoziiert wurde — was historische Ausschlüsse und Ungleichgewichte als visuell plausible Norm fortschreibt.
+:::
+
+Hinzu kommen Fragen des Urheberrechts. Die Trainingsdaten für Bildmodelle bestehen zu großen Teilen aus Werken von Illustrator:innen, Fotograf:innen und Künstler:innen, die nie gefragt wurden, ob ihre Arbeiten für diesen Zweck genutzt werden dürfen. Mehrere Klagen in den USA und Europa sind anhängig; die rechtliche Klärung wird noch Jahre dauern. Dies ist kein Randthema — es berührt die Frage, wie gesellschaftlich wertvolle kreative Arbeit unter Bedingungen industrieller Trainingsdatensammlung organisiert werden soll.
+
+::: {.quick-check}
+Welche Aussage über generative KI ist korrekt?
+
+- Generative KI „versteht" Inhalte besser als prädiktive KI, weil sie kreativ ist
+- **Generative KI optimiert für sprachliche oder visuelle Plausibilität, nicht für Wahrheit — Halluzinationen sind ein Strukturmerkmal, kein Bug**
+- Deepfakes können durch bessere Modelle eliminiert werden
+- LLMs speichern faktisches Wissen wie eine Datenbank
+:::
+
+Die folgende Demo macht das Kernprinzip von LLMs erfahrbar: Wählen Sie einen Satz und klicken Sie sich Schritt für Schritt durch die Token-Auswahl — und sehen Sie, wie das Modell Wahrscheinlichkeiten berechnet, ohne ein einziges Faktum zu „wissen".
+
+::: {.widget}
+<iframe src="widgets/kapitel-04/widget-llm-wort-rater.html"
+        width="100%" height="580px"
+        frameborder="0" style="border:none;"
+        title="LLM Wort-Rater: Didaktische Demo zur Token-Wahrscheinlichkeit">
+</iframe>
+:::
+
+## Warum der Unterschied für kritische Bewertung entscheidend ist
+
+Jetzt, da wir beide Typen in ihrer Eigenlogik verstanden haben, stellt sich die wichtigste Frage dieses Kapitels: Warum ist diese Unterscheidung nicht nur akademisch, sondern für eine kritische Bewertung von KI-Systemen unverzichtbar?
+
+Der Grund ist einfach: **Prädiktive und generative KI versagen auf grundlegend verschiedene Weisen — und erfordern daher unterschiedliche kritische Fragen.** Wer beide Typen mit demselben Bewertungsrahmen analysiert, produziert das, was man im Feld mitunter als „Evaluierungstheater" bezeichnet: formale Überprüfungsverfahren, die an der zentralen Risikostruktur des jeweiligen Systems vorbeigehen.
+
+::: {.flip-card}
+#### Generative KI
+Ein KI-System, das auf Basis statistischer Muster in Trainingsdaten neue Inhalte erschafft — Text, Bilder, Audio, Video. Die Ausgabe ist keine Vorhersage über die Welt, sondern ein erzeugter Inhalt. Kernrisiko: sprachliche oder visuelle Plausibilität ohne Garantie faktischer Korrektheit; Stereotypenverstärkung; Deepfakes und Falschinformationen.
+:::
+
+Bei prädiktiver KI lautet die kritische Frage: *Wen schädigt die Vorhersage?* Wer trägt das Risiko einer Fehlklassifikation — und ist dieses Risiko ungleich verteilt? Welche historischen Ungleichheiten stecken in den Trainingsdaten, und wie werden sie in die Zukunft fortgeschrieben? Gibt es einen *Feedback Loop*, der die Verhältnisse stabilisiert, die das Modell zu beschreiben vorgibt? Dabei interessiert uns das Modell als **soziales Artefakt**, das in gesellschaftliche Machtstrukturen eingebettet ist.
+
+Bei generativer KI hingegen lautet die erste Frage: *Ist es wahr? Woher kommt es?* Hat das Modell eine faktische Grundlage für seine Aussage — oder produziert es sprachliche Plausibilität? Wie wurde die Trainingsbasis zusammengestellt, und wessen kreative Arbeit floss ohne Einwilligung ein? Welche Stereotype werden durch die visuelle Generierung verstärkt? Gibt es Hinweise auf manipulative Verwendung — Deepfakes, synthetische Desinformation?
+
+::: {.drag-exercise}
+Prädiktive KI erfordert die kritische Frage: *Wen schädigt* die Vorhersage? Generative KI erfordert die kritische Frage: *Ist es wahr* und woher *kommt* es?
+:::
+
+Der Vergleich zeigt: Beide Typen können gesellschaftlich schädlich wirken — aber auf unterschiedlichen Wegen. Prädiktiver KI haftet primär das Risiko an, historische Ungerechtigkeiten zu *perpetuieren* und zu *legitimieren* — durch die scheinbare Objektivität eines Algorithmus. Generativer KI haftet primär das Risiko an, eine *epistemische Infrastruktur* zu schaffen, in der die Unterscheidung zwischen wahr und falsch, zwischen real und synthetisch, zunehmend schwerer fällt.
+
+<!-- Widget placeholder: Interaktive Vergleichstabelle: Prädiktive vs. Generative KI — kritische Fragen, Risikotypen, Beispiele (klickbar und filterbar) -->
+
+## EU AI Act: Zwei Typen, zwei Regelwerke
+
+Die Unterscheidung zwischen prädiktiver und generativer KI spiegelt sich direkt in der Regulierungsarchitektur des EU AI Act wider — dem weltweit ersten umfassenden Rechtsrahmen für KI-Systeme, der seit 2024 schrittweise in Kraft tritt. Ein Verständnis dieser Regulierungslogik ist nicht nur für Jurist:innen relevant, sondern für alle, die in Organisationen mit KI-Systemen arbeiten.
+
+### Prädiktive KI im EU AI Act: Der Hochrisiko-Ansatz
+
+Der EU AI Act verfolgt gegenüber prädiktiver KI einen **risikobasierten Ansatz**: Je höher das gesellschaftliche Schadenspotenzial eines Systems, desto strengere Anforderungen gelten. Die wichtigste Kategorie ist dabei die der *Hochrisiko-KI-Systeme* (Art. 6 EU AI Act).
+
+Als Hochrisiko gilt ein KI-System, wenn es in einem der im Anhang III aufgelisteten sensiblen Bereiche eingesetzt wird — darunter: biometrische Identifizierung, Bildungszugang und Beschäftigung, Kreditvergabe und Sozialsysteme, Strafverfolgung und Justiz, kritische Infrastruktur. COMPAS wäre nach EU-Recht als Hochrisiko-System einzustufen; ein KI-gestütztes Bewerbungsauswahlverfahren ebenso; ein Kreditscoring-Algorithmus in gleicher Weise.
+
+::: {.flip-card}
+#### Hochrisiko-KI (EU AI Act, Art. 6)
+Ein KI-System, das in einem der im Anhang III aufgelisteten sensiblen Bereiche eingesetzt wird (Beschäftigung, Bildung, Kreditvergabe, Strafverfolgung u. a.). Solche Systeme unterliegen vor dem Markteintritt strengen Anforderungen: Risikomanagementprozess, Datenqualitätssicherung, technische Dokumentation, menschliche Aufsicht und Transparenzpflichten gegenüber Nutzer:innen.
+:::
+
+Für Hochrisiko-KI schreibt der EU AI Act einen umfangreichen Anforderungskatalog vor: einen dokumentierten Risikomanagementprozess, Anforderungen an Datenqualität und Repräsentativität der Trainingsdaten, technische Dokumentation und Konformitätsbewertung vor dem Markteintritt sowie verpflichtende menschliche Aufsicht während des Einsatzes. Die Idee dahinter ist nicht, prädiktive KI zu verbieten, sondern sie in einen Rechenschaftsrahmen zu zwingen: Wer ein System einsetzt, das über Menschen urteilt, muss nachweisen können, dass er die Risiken dieses Systems kannte, dokumentiert hat und mitigiert.
+
+### Generative KI im EU AI Act: GPAI und Transparenzpflichten
+
+Für generative KI entwickelt der EU AI Act eine eigene Regulierungslogik, konzentriert in den Artikeln 51 und folgenden unter dem Begriff *General Purpose AI* (GPAI) — zu Deutsch: KI mit allgemeinem Verwendungszweck.
+
+GPAI-Modelle sind solche, die für eine breite Palette von Aufgaben geeignet sind und nicht auf eine spezifische Anwendung optimiert wurden — im Gegensatz zu spezialisierten Systemen wie einem Kredit­scoring-Algorithmus, der ausschließlich für diesen einen Zweck trainiert wurde. LLMs wie GPT-4 oder Gemini sind der Prototyp dieser Kategorie. Die regulatorische Herausforderung liegt in ihrer Allzwecknatur: Man kann sie nicht einem einzigen Anwendungskontext und damit einem einzigen Risikolevel zuordnen, weil dasselbe Modell für harmlose Zusammenfassungen und für gerichtliche Schriftsätze genutzt werden kann.
+
+Wichtig für die Praxis: Die GPAI-Regeln richten sich primär an die *Anbieter* dieser Modelle (also OpenAI, Google, Mistral), nicht an die *Anwender* — also die Unternehmen und Organisationen, die ein GPAI-Modell in eigenen Produkten einsetzen. Als Anwender greift stattdessen die Verantwortung des Deployers: Wer ein GPAI-Modell für eine Hochrisiko-Anwendung nutzt, übernimmt damit die Hochrisiko-Pflichten des EU AI Act.
+
+::: {.flip-card}
+#### General Purpose AI / GPAI (EU AI Act, Art. 51+)
+KI-Modelle, die für eine breite Palette von Aufgaben geeignet sind — ohne auf einen spezifischen Verwendungszweck optimiert zu sein. LLMs wie GPT-4 oder Gemini sind der Prototyp. GPAI-Anbieter unterliegen Transparenzpflichten über Trainingsdaten und Energieverbrauch; Modelle mit „systemischem Risiko" (sehr hoher Kapazität) tragen zusätzliche Pflichten.
+:::
+
+Die EU unterscheidet dabei zwischen GPAI-Modellen allgemein — die vor allem Transparenzpflichten über Trainingsdaten, Urheberrechtskonformität und Energieverbrauch erfüllen müssen — und GPAI-Modellen mit „systemischem Risiko", einem Begriff für besonders leistungsfähige Modelle, die weitergehenden Anforderungen unterliegen, darunter obligatorische Adversarial Testing und Meldepflichten bei Vorfällen.
+
+::: {.quick-check}
+Ein Arbeitgeber nutzt ein KI-System, das Bewerbungsunterlagen analysiert und automatisch eine Rangliste der Kandidat:innen erstellt. Das System wurde auf historischen Einstellungsdaten des Unternehmens trainiert. Welche Aussage trifft zu?
+
+- Das System ist generative KI und unterliegt den GPAI-Regeln des EU AI Act
+- **Das System ist prädiktive KI im Hochrisiko-Bereich (Beschäftigung, Anhang III EU AI Act) — der Arbeitgeber als Anwender trägt die Hochrisiko-Pflichten**
+- Das System ist prädiktive KI, aber da es kein öffentlicher Sektor ist, greift der EU AI Act nicht
+- Das System ist unkritisch, weil die finale Entscheidung beim Menschen liegt
+:::
+
+### Die Tabelle: ein Werkzeug zur strukturierten Einordnung
+
+Die folgende Übersicht fasst die wesentlichen Unterschiede zusammen — nicht als abschließende Klassifikation, sondern als analytisches Werkzeug für die kritische Einordnung konkreter Systeme:
+
+| Dimension | Prädiktive KI | Generative KI |
+|---|---|---|
+| **Was sie tut** | Vorhersagen auf Basis historischer Muster treffen | Neue Inhalte erschaffen |
+| **Typische Ausgabe** | Score, Kategorie, Wahrscheinlichkeit | Text, Bild, Audio, Video |
+| **Kernrisiko** | Historische Diskriminierung wird fortgeschrieben | Halluzinationen, Stereotypenverstärkung, Deepfakes |
+| **Kritische Frage** | Wen schädigt die Vorhersage? | Ist es wahr? Woher kommt es? |
+| **Beispiele** | Kreditscoring, COMPAS, Sepsis-Warnung | ChatGPT, DALL-E, Midjourney |
+| **EU AI Act** | Oft Hochrisiko-KI (Art. 6 + Anhang III) | Oft GPAI (Art. 51+) |
+
+Diese Tabelle ist ein Anfang — kein Ende. In der Praxis überschneiden sich beide Kategorien: Ein System wie GitHub Copilot ist generativ, wird aber prädiktiv genutzt (Vorhersage des richtigen Code-Fragments). Viele prädiktive Systeme nutzen inzwischen generative Komponenten für die Erklärbarkeit ihrer Ausgaben. Die Grenze ist analytisch hilfreich und empirisch permeabel.
+
+::: {.drag-exercise}
+Im EU AI Act gilt für prädiktive KI in sensiblen Bereichen der *Hochrisiko*-Ansatz (Art. 6), während generative Allzweckmodelle als *GPAI* (Art. 51+) eingestuft werden und primär *Transparenzpflichten* unterliegen.
+:::
+
+Testen Sie Ihr Verständnis: Ordnen Sie sechs reale KI-Systeme dem richtigen EU AI Act-Regime zu — mit sofortigem Feedback und Erklärung der regulatorischen Logik.
+
+::: {.widget}
+<iframe src="widgets/kapitel-04/widget-eu-ai-act-quiz.html"
+        width="100%" height="560px"
+        frameborder="0" style="border:none;"
+        title="EU AI Act Klassifikations-Quiz: Hochrisiko, GPAI oder Minimal Risk">
+</iframe>
+:::
+
+## Abschluss: Von der Klassifikation zur Verantwortung
+
+Wir haben in diesem Kapitel zwei Grundtypen von KI-Systemen kennengelernt — und gesehen, dass ihre Unterschiede keine technischen Randnotizen sind, sondern gesellschaftlich folgenreiche Weichenstellungen. Prädiktive KI verfestigt das Bestehende; generative KI erschafft Neues. Beide tun dies auf Basis statistischer Muster, beide ohne ein Verständnis der Welt, über die sie urteilen oder die sie repräsentieren. Und beide können in unterschiedlichen Kontexten enorme Vorteile bringen — wenn sie mit dem richtigen kritischen Rahmen eingesetzt werden.
+
+Was uns in Kapitel 5 beschäftigen wird, ist die Frage, was passiert, wenn diese Systeme nicht mehr nur *unterstützen*, sondern *entscheiden*. Wenn Kredit, Freiheit, Jobzusage oder Prüfungsresultat am Ende einer automatisierten Pipeline stehen, stellen sich Fragen, die über die technische Bewertung eines Modells weit hinausgehen: Wer kann die Ausgabe eines Systems verstehen — und anfechten? Wer trägt die Verantwortung, wenn ein undurchsichtiges Modell falsch liegt? Was bedeutet *Opazität* nicht nur technisch, sondern rechtlich und demokratisch? Und wie kann man Rechenschaftspflicht organisieren, wo die Kausalkette zwischen Datenpunkt und Entscheidung durch Millionen von Modellgewichten verläuft? Diese Fragen — nach der *Black Box*, dem *Automation Bias* und der *Accountability Gap* — bilden den Kern von Kapitel 5.

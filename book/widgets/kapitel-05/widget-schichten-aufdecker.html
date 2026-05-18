@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Was steckt hinter der Entscheidung?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: auto; }
+  body {
+    font-family: Inter, system-ui, sans-serif;
+    background: #f5f5f5;
+    padding: 24px 16px;
+    color: #333;
+  }
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    font-size: 0.875rem;
+    color: #666;
+    margin-bottom: 24px;
+  }
+  .output-box {
+    background: #fff;
+    border: 2px solid #ff6a00;
+    border-radius: 8px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+    position: relative;
+  }
+  .output-box:hover { box-shadow: 0 4px 16px rgba(255,106,0,0.15); }
+  .output-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #ff6a00;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .output-icon svg { fill: #fff; }
+  .output-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #ff6a00;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .output-text {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #333;
+  }
+  .hint {
+    font-size: 0.78rem;
+    color: #999;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  .layers-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .layer {
+    background: #fff;
+    border-radius: 8px;
+    border: 2px solid #e8e8e8;
+    overflow: hidden;
+    transition: border-color 0.3s, opacity 0.3s;
+    opacity: 0.3;
+  }
+  .layer.revealed {
+    opacity: 1;
+    border-color: #ff6a00;
+  }
+  .layer-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .layer-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #e8e8e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #666;
+    flex-shrink: 0;
+    transition: background 0.3s, color 0.3s;
+  }
+  .layer.revealed .layer-num {
+    background: #ff6a00;
+    color: #fff;
+  }
+  .layer-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #333;
+  }
+  .layer-arrow {
+    margin-left: auto;
+    font-size: 1rem;
+    color: #aaa;
+    transition: transform 0.3s;
+  }
+  .layer.open .layer-arrow { transform: rotate(180deg); }
+  .layer-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.3s;
+  }
+  .layer.open .layer-body {
+    max-height: 400px;
+  }
+  .layer-body-inner {
+    padding: 0 18px 16px 58px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: #555;
+    border-top: 1px solid #f0f0f0;
+    padding-top: 12px;
+  }
+  .layer-body-inner strong { color: #ff6a00; }
+  .progress-bar-wrap {
+    margin-bottom: 16px;
+    background: #e8e8e8;
+    border-radius: 99px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 6px;
+    background: #ff6a00;
+    border-radius: 99px;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 0.75rem;
+    color: #999;
+    margin-bottom: 6px;
+  }
+  .reveal-all-btn {
+    display: inline-block;
+    margin-top: 20px;
+    background: #ff6a00;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .reveal-all-btn:hover { background: #e05900; }
+  .reset-btn {
+    display: inline-block;
+    margin-top: 20px;
+    margin-left: 10px;
+    background: transparent;
+    color: #666;
+    border: 2px solid #e8e8e8;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .reset-btn:hover { border-color: #aaa; color: #333; }
+  .callout {
+    margin-top: 24px;
+    background: #fff8f5;
+    border-left: 4px solid #ff6a00;
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: #555;
+    display: none;
+  }
+  .callout.visible { display: block; }
+  .callout strong { color: #ff6a00; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Was steckt hinter der Entscheidung?</h2>
+  <p class="subtitle">Klicken Sie auf die Systemausgabe, um Schicht für Schicht aufzudecken, was sich dahinter verbirgt.</p>
+
+  <div class="output-box" id="outputBox" onclick="revealNext()">
+    <div class="output-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+    </div>
+    <div>
+      <div class="output-label">Systemausgabe</div>
+      <div class="output-text">„Kreditantrag abgelehnt"</div>
+    </div>
+    <div class="hint" id="hintText">Klicken zum Aufdecken ▾</div>
+  </div>
+
+  <div class="progress-label" id="progressLabel">0 von 5 Schichten aufgedeckt</div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="layers-container" id="layersContainer">
+
+    <div class="layer" id="layer-1" onclick="toggleLayer(1)">
+      <div class="layer-header">
+        <div class="layer-num">1</div>
+        <div class="layer-title">Score &lt; Schwellenwert</div>
+        <div class="layer-arrow">▾</div>
+      </div>
+      <div class="layer-body">
+        <div class="layer-body-inner">
+          Das Modell hat einen <strong>Wahrscheinlichkeitsscore</strong> berechnet — z.&nbsp;B. 0,38. Der vordefinierte Schwellenwert liegt bei 0,50. Das System gibt „Ablehnung" aus. Kein Abwägen, keine Empathie — nur ein Zahlenvergleich. Die Wahl des Schwellenwerts (0,50 statt 0,45 oder 0,55) ist selbst eine normative Entscheidung, die bestimmt, wie viele Fehler welcher Art akzeptiert werden.
+        </div>
+      </div>
+    </div>
+
+    <div class="layer" id="layer-2" onclick="toggleLayer(2)">
+      <div class="layer-header">
+        <div class="layer-num">2</div>
+        <div class="layer-title">Zielfunktion des Modells</div>
+        <div class="layer-arrow">▾</div>
+      </div>
+      <div class="layer-body">
+        <div class="layer-body-inner">
+          Der Score ist das Ergebnis einer <strong>Optimierung</strong>: Das Modell minimiert Kreditausfälle aus Bankperspektive. Es optimiert nicht für gesellschaftliche Wohlfahrt, Chancengleichheit oder individuelle Fairness. Wessen Interessen zählen — das ist eine Wertentscheidung, die von den Entwickler:innen getroffen wurde, bevor eine einzige Zeile Code geschrieben war.
+        </div>
+      </div>
+    </div>
+
+    <div class="layer" id="layer-3" onclick="toggleLayer(3)">
+      <div class="layer-header">
+        <div class="layer-num">3</div>
+        <div class="layer-title">Trainingsdaten</div>
+        <div class="layer-arrow">▾</div>
+      </div>
+      <div class="layer-body">
+        <div class="layer-body-inner">
+          Das Modell hat auf <strong>historischen Kreditentscheidungen</strong> gelernt — Entscheidungen, die von Menschen mit möglichen Vorurteilen getroffen wurden. Es hat „gelernt", welche Profile in der Vergangenheit Kredit erhielten. Diese Geschichte ist jetzt im Modell eingefroren. Postleitzahl, Bildungsgrad, Berufsfeld — alles ist im Score enthalten.
+        </div>
+      </div>
+    </div>
+
+    <div class="layer" id="layer-4" onclick="toggleLayer(4)">
+      <div class="layer-header">
+        <div class="layer-num">4</div>
+        <div class="layer-title">Proxy-Variablen &amp; historische Ungleichheiten</div>
+        <div class="layer-arrow">▾</div>
+      </div>
+      <div class="layer-body">
+        <div class="layer-body-inner">
+          Obwohl das Modell kein explizites Merkmal „Herkunft" oder „Geschlecht" verwendet, nutzt es <strong>Proxy-Variablen</strong>: Wohnort (Postleitzahl), Berufsbezeichnung, Hochschule — Merkmale, die statistisch mit geschützten Eigenschaften korrelieren. Die historischen Ungleichheiten (wer bekam früher Kredit?) sind in den Daten eingeschrieben und werden reproduziert.
+        </div>
+      </div>
+    </div>
+
+    <div class="layer" id="layer-5" onclick="toggleLayer(5)">
+      <div class="layer-header">
+        <div class="layer-num">5</div>
+        <div class="layer-title">Unsichtbares normatives Deutungsgerüst</div>
+        <div class="layer-arrow">▾</div>
+      </div>
+      <div class="layer-body">
+        <div class="layer-body-inner">
+          Zwischen dem Score 0,38 und dem sozialen Akt, einer Person den Kredit zu verweigern, liegt ein <strong>normatives Deutungsgerüst</strong>, das unsichtbar bleibt: Wer hat festgelegt, dass 0,50 die richtige Grenze ist? Wer trägt Verantwortung? Welche Rechte hat die Person? Das Framing als „Entscheidung" verschleiert all diese Fragen — das Framing als „statistische Schätzung" macht sie sichtbar.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div>
+    <button class="reveal-all-btn" onclick="revealAll()">Alle Schichten aufdecken</button>
+    <button class="reset-btn" onclick="resetAll()">Zurücksetzen</button>
+  </div>
+
+  <div class="callout" id="callout">
+    <strong>Fazit:</strong> Was als einfache „Entscheidung" erscheint, ist das sichtbare Ergebnis von fünf unsichtbaren Schichten: mathematischer Optimierung, normativen Werteentscheidungen, historischen Trainingsdaten, Proxy-Diskriminierung und einem Deutungsgerüst, das Verantwortung verschleiert. Artikel 22 DSGVO und Art. 13/14 EU AI Act reagieren genau auf diese Opazität — mit Transparenz- und Erklärungspflichten.
+  </div>
+</div>
+
+<script>
+  var revealed = 0;
+  var total = 5;
+  var open = null;
+
+  function revealNext() {
+    if (revealed < total) {
+      revealed++;
+      var layer = document.getElementById('layer-' + revealed);
+      layer.classList.add('revealed');
+      updateProgress();
+      if (revealed === total) {
+        document.getElementById('callout').classList.add('visible');
+        document.getElementById('hintText').textContent = 'Alle Schichten aufgedeckt ✓';
+      }
+    }
+  }
+
+  function toggleLayer(n) {
+    if (n > revealed) { revealNext(); }
+    var layer = document.getElementById('layer-' + n);
+    if (!layer.classList.contains('revealed')) return;
+    if (open === n) {
+      layer.classList.remove('open');
+      open = null;
+    } else {
+      if (open !== null) {
+        document.getElementById('layer-' + open).classList.remove('open');
+      }
+      layer.classList.add('open');
+      open = n;
+    }
+  }
+
+  function revealAll() {
+    for (var i = 1; i <= total; i++) {
+      document.getElementById('layer-' + i).classList.add('revealed');
+    }
+    revealed = total;
+    updateProgress();
+    document.getElementById('callout').classList.add('visible');
+    document.getElementById('hintText').textContent = 'Alle Schichten aufgedeckt ✓';
+  }
+
+  function resetAll() {
+    for (var i = 1; i <= total; i++) {
+      var l = document.getElementById('layer-' + i);
+      l.classList.remove('revealed', 'open');
+    }
+    revealed = 0;
+    open = null;
+    updateProgress();
+    document.getElementById('callout').classList.remove('visible');
+    document.getElementById('hintText').textContent = 'Klicken zum Aufdecken ▾';
+  }
+
+  function updateProgress() {
+    var pct = (revealed / total) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = revealed + ' von ' + total + ' Schichten aufgedeckt';
+  }
+</script>
+
+
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

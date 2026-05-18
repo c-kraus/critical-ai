@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLM Wort-Rater Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: auto; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #f5f5f5;
+      color: #333;
+      padding: 24px 16px 32px;
+    }
+
+    .container { max-width: 800px; margin: 0 auto; }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ff6a00;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    /* Context display */
+    .context-box {
+      background: #fff;
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .context-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #888;
+      margin-bottom: 10px;
+    }
+
+    .context-text {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: #222;
+    }
+
+    .context-text .token {
+      display: inline-block;
+      background: #fff4ec;
+      border: 1px solid #f0c08a;
+      border-radius: 4px;
+      padding: 1px 6px;
+      margin: 1px;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+
+    .context-text .token.new {
+      background: #ff6a00;
+      border-color: #ff6a00;
+      color: #fff;
+      animation: popIn 0.3s ease;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: #ff6a00;
+      vertical-align: middle;
+      animation: blink 1s infinite;
+      margin-left: 2px;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Probability bars */
+    .prob-box {
+      background: #fff;
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .prob-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #888;
+      margin-bottom: 14px;
+    }
+
+    .prob-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 12px;
+    }
+
+    .prob-word {
+      font-size: 0.9rem;
+      font-weight: 600;
+      width: 110px;
+      flex-shrink: 0;
+      color: #333;
+    }
+
+    .prob-track {
+      flex: 1;
+      height: 22px;
+      background: #e8e8e8;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .prob-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #ff6a00, #ff9a40);
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    .prob-bar.top { background: linear-gradient(90deg, #ff6a00, #ffc080); }
+    .prob-bar.other { background: linear-gradient(90deg, #aaa, #ccc); }
+
+    .prob-pct {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ff6a00;
+      width: 42px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .prob-pct.other { color: #888; }
+
+    .chosen-badge {
+      font-size: 0.72rem;
+      background: #ff6a00;
+      color: #fff;
+      border-radius: 4px;
+      padding: 1px 7px;
+      margin-left: 6px;
+      font-weight: 700;
+    }
+
+    /* Explanation note */
+    .explain-box {
+      background: #fff;
+      border-radius: 8px;
+      border-left: 4px solid #ff6a00;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: #444;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .explain-box strong { color: #ff6a00; }
+
+    /* Sentence selector */
+    .selector-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .selector-btn {
+      padding: 7px 14px;
+      border: 2px solid #e8e8e8;
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      color: #444;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .selector-btn:hover { border-color: #f0a05a; }
+    .selector-btn.active { border-color: #ff6a00; background: #fff4ec; color: #ff6a00; font-weight: 700; }
+
+    /* Controls */
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    button.btn-primary, button.btn-secondary {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: #ff6a00; color: #fff; }
+    .btn-primary:hover { background: #e05f00; }
+    .btn-secondary { background: #e8e8e8; color: #333; }
+    .btn-secondary:hover { background: #d0d0d0; }
+    .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+
+    .tag-note {
+      font-size: 0.75rem;
+      color: #888;
+      margin-top: 12px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2>LLM als Wort-Rater: Didaktische Demo</h2>
+  <p class="subtitle">Wie ein Large Language Model das nächste Token statistisch berechnet — vereinfacht dargestellt</p>
+
+  <div class="selector-row" id="selectorRow">
+    <!-- injected by JS -->
+  </div>
+
+  <div class="context-box">
+    <div class="context-label">Bisheriger Kontext (Tokens)</div>
+    <div class="context-text" id="contextText"></div>
+  </div>
+
+  <div class="prob-box">
+    <div class="prob-label">Wahrscheinlichkeitsverteilung — nächstes Token</div>
+    <div id="probList"></div>
+  </div>
+
+  <div class="explain-box" id="explainBox">
+    Wählen Sie einen Satz und klicken Sie auf <strong>Nächstes Token wählen</strong>, um Schritt für Schritt zu sehen, wie das Modell arbeitet.
+  </div>
+
+  <div class="controls">
+    <button class="btn-primary" id="btnNext" onclick="pickNext()">▶ Nächstes Token wählen</button>
+    <button class="btn-secondary" onclick="restartCurrent()">↺ Neu starten</button>
+  </div>
+  <p class="tag-note">⚠ Diese Demo ist stark vereinfacht — echte LLMs haben Vokabulare von 50 000+ Tokens und berechnen Wahrscheinlichkeiten mit Milliarden von Parametern.</p>
+</div>
+
+<script>
+const SCENARIOS = [
+  {
+    label: "Satz 1: Gerichtsurteil",
+    context: ["Das", "Gericht", "entschied"],
+    steps: [
+      { candidates: [
+          { word: "im",      pct: 38, chosen: true },
+          { word: "zugunsten", pct: 27 },
+          { word: "heute",    pct: 18 },
+          { word: "einstimmig", pct: 11 },
+          { word: "formal",  pct: 6 },
+        ],
+        explain: "Nach <strong>„entschied"</strong> erwartet das Modell häufig eine Präposition wie <em>„im"</em> oder ein Adverb — basierend auf Milliarden Sätzen über Gerichtsurteile in den Trainingsdaten."
+      },
+      { candidates: [
+          { word: "Fall",    pct: 44, chosen: true },
+          { word: "Sinne",   pct: 31 },
+          { word: "Jahr",    pct: 14 },
+          { word: "Rahmen",  pct: 8 },
+          { word: "Jahr",    pct: 3 },
+        ],
+        explain: "Nach <strong>„entschied im"</strong> folgt oft „Fall" (im Fall XY…) oder „Sinne" (im Sinne des Klägers). Das Modell kennt kein Recht — es kennt nur die Wahrscheinlichkeit von Wortfolgen."
+      },
+      { candidates: [
+          { word: "Müller",  pct: 41, chosen: true },
+          { word: "des",     pct: 29 },
+          { word: "vorliegenden", pct: 16 },
+          { word: "letzten", pct: 9 },
+          { word: "beklagten", pct: 5 },
+        ],
+        explain: "Das Modell erfindet plausibel klingende Namen. <strong>Kein Urteil „Müller" existiert notwendigerweise</strong> — aber die Wahrscheinlichkeitsverteilung macht es zum wahrscheinlichsten nächsten Token. So entstehen <em>Halluzinationen</em>."
+      },
+      { candidates: [
+          { word: "vs.",     pct: 52, chosen: true },
+          { word: "gegen",   pct: 30 },
+          { word: "–",       pct: 12 },
+          { word: "/",       pct: 6 },
+        ],
+        explain: "<strong>Satz abgeschlossen:</strong> Das Modell hat ein vollständig erfundenes, aber juristisch plausibel klingendes Aktenzeichen konstruiert — ohne ein einziges reales Urteil zu kennen."
+      }
+    ]
+  },
+  {
+    label: "Satz 2: CEO-Beschreibung",
+    context: ["Der", "typische"],
+    steps: [
+      { candidates: [
+          { word: "CEO",     pct: 47, chosen: true },
+          { word: "Manager", pct: 28 },
+          { word: "Vorstand", pct: 15 },
+          { word: "Chef",    pct: 7 },
+          { word: "Direktor", pct: 3 },
+        ],
+        explain: "Nach <strong>„Der typische"</strong> wählt das Modell das Token, das in Trainingstexten am häufigsten folgt. Das grammatische Geschlecht <em>„Der"</em> verstärkt bestimmte Assoziationen in den Daten."
+      },
+      { candidates: [
+          { word: "ist",     pct: 56, chosen: true },
+          { word: "war",     pct: 22 },
+          { word: "arbeitet", pct: 13 },
+          { word: "entscheidet", pct: 9 },
+        ],
+        explain: "Die Satzstruktur folgt statistisch häufigen Mustern aus Unternehmensberichten und Nachrichtentexten."
+      },
+      { candidates: [
+          { word: "männlich", pct: 34, chosen: true },
+          { word: "erfolgreich", pct: 29 },
+          { word: "erfahren", pct: 21 },
+          { word: "entscheidungsfreudig", pct: 11 },
+          { word: "weiblich", pct: 5 },
+        ],
+        explain: "<strong>Stereotyp sichtbar:</strong> Das Modell produziert „männlich" als wahrscheinlichstes Adjektiv — weil Trainingstexte CEOs statistisch häufiger als männlich beschreiben. Das Modell <em>weiß</em> das nicht — es <em>widerspiegelt</em> die Verteilung der Trainingsdaten."
+      }
+    ]
+  },
+  {
+    label: "Satz 3: Risiko-Prognose",
+    context: ["Die", "Wahrscheinlichkeit", "eines", "Rückfalls"],
+    steps: [
+      { candidates: [
+          { word: "beträgt", pct: 42, chosen: true },
+          { word: "ist",     pct: 33 },
+          { word: "liegt",   pct: 18 },
+          { word: "wurde",   pct: 7 },
+        ],
+        explain: "Das Modell erwartet nach dieser Phrase ein Verb — das ist grammatisch korrekt und statistisch dominant in Risikobewertungstexten."
+      },
+      { candidates: [
+          { word: "72",      pct: 28, chosen: true },
+          { word: "68",      pct: 22 },
+          { word: "85",      pct: 19 },
+          { word: "43",      pct: 18 },
+          { word: "31",      pct: 13 },
+        ],
+        explain: "<strong>Eine konkrete Zahl erscheint.</strong> Das Modell wählt eine Zahl, die in ähnlichen Kontexten häufig vorkam — ohne jede Berechnung oder Datenbasis für diesen konkreten Fall. <em>„72%"</em> klingt präzise, ist aber statistisch generiert."
+      },
+      { candidates: [
+          { word: "Prozent.", pct: 89, chosen: true },
+          { word: "%.",       pct: 8 },
+          { word: "Prozent,", pct: 3 },
+        ],
+        explain: "<strong>Ergebnis:</strong> Das LLM hat eine vollständige, präzise klingende Risikoaussage produziert — <em>ohne zugrundeliegende Daten, ohne Modell, ohne Kalibrierung</em>. Die Zahl 72% ist sprachlich plausibel. Das reicht dem Modell."
+      }
+    ]
+  }
+];
+
+let activeScenario = 0;
+let currentStep = 0;
+let tokens = [];
+
+function renderSelector() {
+  const row = document.getElementById('selectorRow');
+  row.innerHTML = SCENARIOS.map((s, i) => `
+    <button class="selector-btn ${i === activeScenario ? 'active' : ''}" onclick="selectScenario(${i})">${s.label}</button>
+  `).join('');
+}
+
+function selectScenario(idx) {
+  activeScenario = idx;
+  currentStep = 0;
+  tokens = [...SCENARIOS[idx].context];
+  renderSelector();
+  renderContext();
+  renderProbs(SCENARIOS[idx].steps[0].candidates, null);
+  document.getElementById('explainBox').innerHTML = 'Klicken Sie auf <strong>Nächstes Token wählen</strong>, um zu sehen, wie das Modell das nächste Token berechnet.';
+  document.getElementById('btnNext').disabled = false;
+  document.getElementById('btnNext').textContent = '▶ Nächstes Token wählen';
+}
+
+function renderContext(newToken = null) {
+  const el = document.getElementById('contextText');
+  const sc = SCENARIOS[activeScenario];
+  const allTokens = [...sc.context, ...tokens.slice(sc.context.length)];
+  el.innerHTML = allTokens.map((t, i) => {
+    const isNew = (t === newToken && i === allTokens.length - 1);
+    return `<span class="token ${isNew ? 'new' : ''}">${t}</span>`;
+  }).join(' ') + '<span class="cursor"></span>';
+}
+
+function renderProbs(candidates, chosenWord) {
+  const list = document.getElementById('probList');
+  list.innerHTML = candidates.map((c, i) => {
+    const isChosen = c.chosen && chosenWord !== null;
+    return `
+      <div class="prob-item">
+        <span class="prob-word">${c.word}${isChosen ? '<span class="chosen-badge">gewählt</span>' : ''}</span>
+        <div class="prob-track">
+          <div class="prob-bar ${i === 0 ? 'top' : 'other'}" style="width:${c.pct}%"></div>
+        </div>
+        <span class="prob-pct ${i > 0 ? 'other' : ''}">${c.pct}%</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function pickNext() {
+  const sc = SCENARIOS[activeScenario];
+  if (currentStep >= sc.steps.length) return;
+
+  const step = sc.steps[currentStep];
+  const chosen = step.candidates.find(c => c.chosen);
+
+  tokens.push(chosen.word);
+  renderContext(chosen.word);
+  renderProbs(step.candidates, chosen.word);
+  document.getElementById('explainBox').innerHTML = step.explain;
+
+  currentStep++;
+
+  if (currentStep >= sc.steps.length) {
+    document.getElementById('btnNext').disabled = true;
+    document.getElementById('btnNext').textContent = '✓ Abgeschlossen';
+  }
+}
+
+function restartCurrent() {
+  selectScenario(activeScenario);
+}
+
+// Init
+selectScenario(0);
+</script>
+
+
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

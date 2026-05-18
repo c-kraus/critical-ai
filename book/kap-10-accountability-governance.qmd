@@ -1,0 +1,214 @@
+```{=html}
+<script>
+window.addEventListener('message', function (e) {
+  if (e.data && typeof e.data.iframeHeight === 'number') {
+    var frames = document.querySelectorAll('iframe');
+    frames.forEach(function (f) {
+      try {
+        if (f.contentWindow === e.source) {
+          f.style.height = (e.data.iframeHeight + 16) + 'px';
+        }
+      } catch (err) {}
+    });
+  }
+});
+</script>
+```
+
+## Die Verantwortungsfrage
+
+Aufbauend auf dem regulatorischen Rahmen des EU AI Acts aus Kapitel 9 — seinen Risikostufen, Pflichten und Lücken — bleibt eine Frage unbeantwortet, die alle bisherigen Kapitel durchzieht: Wer ist verantwortlich, wenn ein KI-System einen Fehler macht? Wer haftet, wenn ein Algorithmus falsch urteilt, diskriminiert oder ein Menschenleben gefährdet?
+
+Die unbequeme Antwort ist: Oft niemand klar. Und das ist kein Zufall, kein Versehen und kein provisorischer Zustand, der sich mit besserem Recht beheben lässt. Es ist eine strukturelle Eigenschaft automatisierter Entscheidungssysteme — der **Accountability Gap**.
+
+::: {.flip-card}
+#### Accountability Gap (Verantwortungsvakuum)
+Das strukturelle Problem, dass bei automatisierten Entscheidungen kein einzelner menschlicher Akteur klar für Schäden verantwortlich gemacht werden kann. Verantwortung verteilt sich diffus auf Entwickler:innen, Betreiber:innen, Daten und das Modell selbst — das keine Rechtspersönlichkeit besitzt.
+:::
+
+## Wie Verantwortung sich verflüchtigt
+
+![Accountability Gap — Vier Akteure, niemand haftet vollständig](diagrams/kapitel-10/accountability-gap.png){fig-alt="Hub-and-Spoke-Diagramm: Vier Akteure (Entwickler:innen, Betreiber:innen, Trainingsdaten, Modell) zeigen alle mit Pfeilen auf den zentralen Accountability Gap. Jeder Akteur hat einen Grund, warum er nicht vollständig haftet." width="85%"}
+
+Das Muster ist konsistent. Ein Kreditantrag wird automatisch abgelehnt. Eine Bewerbung landet nicht beim Recruiting. Ein Patient erhält nicht die notwendige Versorgung. In jedem dieser Fälle lassen sich mehrere Akteure benennen — aber keiner trägt vollständige Verantwortung. Man kann es sich wie einen Staffelstab vorstellen, bei dem niemand richtig zugreift:
+
+- **Entwickler:innen** bauten das System — aber sie haben es nicht für diesen konkreten Fall kalibriert, sie entscheiden keine Einzelfälle, und das Modellverhalten nach dem Deployment liegt weitgehend außerhalb ihrer direkten Kontrolle. Sie werden sagen: „Wir haben ein gutes Modell gebaut. Was die Betreiber daraus machen, liegt bei ihnen."
+- **Betreiber:innen** nutzen das System — aber sie haben es eingekauft, nicht entwickelt. Sie verstehen oft nicht, wie es intern funktioniert (Opazität Typ 2 und 3 nach Burrell). Sie werden sagen: „Das System hat entschieden, nicht wir. Wenden Sie sich an den Anbieter."
+- **Das Modell** produziert den Output — aber es ist kein Rechtssubjekt. Es kann nicht klagen, nicht haften, nicht bestraft werden. Es „weiß" nicht einmal, dass es eine Entscheidung getroffen hat.
+- **Die Daten** enthielten die historischen Muster — aber Daten haben keinen Urheber, dem man Absicht zuschreiben könnte. Sie sind das geronnene Abbild einer ungerechten Vergangenheit.
+
+Das Ergebnis: Jeder kann auf jeden anderen verweisen. Und am Ende steht die betroffene Person allein da — mit einem realen Schaden und keiner klar haftbaren Stelle.
+
+> „No single human can be held fully accountable, given the autonomous nature of the learning process."
+
+Diese Diffusion ist kein Designfehler — sie ist die direkte Konsequenz davon, dass ein System autonom Entscheidungen trifft, die niemand einzeln genehmigt hat. Je mehr Automatisierung, desto tiefer das Vakuum.
+
+::: {.drag-exercise}
+Der Accountability Gap entsteht, weil Verantwortung sich bei automatisierten Systemen diffus auf *Entwickler:innen*, *Betreiber:innen*, *Daten* und das *Modell* verteilt — das selbst keine *Rechtspersönlichkeit* besitzt.
+:::
+
+::: {.quick-check}
+Was ist das Kernproblem des Accountability Gaps?
+
+- KI-Systeme machen zu viele Fehler, um verantwortlich zu handeln
+- Entwickler:innen weigern sich, Verantwortung zu übernehmen
+- **Verantwortung verteilt sich so diffus auf verschiedene Akteure und das Modell selbst, dass kein einzelner Mensch klar haftbar gemacht werden kann — auch wenn ein realer Schaden entstanden ist**
+:::
+
+## HITL, HOTL, HOOTL — Grade der Aufsicht
+
+Der Accountability Gap ist nicht binär — er hat Grade. Je nachdem, wie viel menschliche Kontrolle über ein automatisiertes System besteht, verändert sich das Verantwortungsgefüge. Das HITL/HOTL/HOOTL-Framework macht diese Grade analytisch greifbar.
+
+::: {.flip-card}
+#### HITL — Human in the Loop
+Der Mensch genehmigt jede Entscheidung aktiv: Das System schlägt vor, ein Mensch entscheidet und trägt die Verantwortung. Höchste Kontrollintensität. Gefährdung: Automation Bias kann HITL zu einer formalen Hülle machen — wenn Menschen algorithmische Empfehlungen routinemäßig durchwinken, ohne sie wirklich zu prüfen.
+:::
+
+::: {.flip-card}
+#### HOTL — Human on the Loop
+Das System handelt autonom; ein Mensch überwacht und kann eingreifen. Typisch für Autopiloten, Handelssysteme und viele heutige KI-gestützte Verwaltungsverfahren. Verantwortung ist zwischen Mensch und System geteilt — und damit faktisch diffus.
+:::
+
+::: {.flip-card}
+#### HOOTL — Human out of the Loop
+Vollständige Autonomie: kein menschlicher Eingriff in Einzelentscheidungen. Das System handelt ohne jede Genehmigung oder Überwachung. Extremfall: Autonome Waffensysteme. Tiefster Accountability Gap — niemand entscheidet für den Einzelfall.
+:::
+
+::: {.flip-card}
+#### Automation Bias
+Die Tendenz von Menschen, algorithmischen Empfehlungen ohne kritische Prüfung zu folgen, weil das System als objektiver wahrgenommen wird als das eigene Urteil. Automation Bias kann formales HITL faktisch zu HOTL degradieren: Die menschliche Genehmigung wird zur Formalität, nicht zur echten Kontrolle.
+:::
+
+Wie hoch der Grad menschlicher Kontrolle sein sollte, hängt von der Schwere der Konsequenzen ab. Ein System, das Musikempfehlungen macht oder Spam filtert, darf problemlos ohne menschliche Genehmigung pro Einzelentscheidung arbeiten — eine Fehlfunktion hat keine ernsthaften Folgen. Ein System, das über Bewährungsentlassung, Kreditvergabe oder den Zugang zu Sozialleistungen entscheidet, trifft Entscheidungen, die Lebenswege grundlegend verändern können. Hier ist echte menschliche Aufsicht nicht nur wünschenswert — sie ist rechtsstaatlich geboten. Dabei ist zu beachten: Nicht jede formale Aufsicht ist auch reale Aufsicht. Automation Bias ist das strukturelle Risiko, das HITL zur leeren Hülle werden lässt.
+
+| Stufe | Kontrolle | Accountability | Typisches Beispiel |
+|---|---|---|---|
+| **HITL** | Mensch genehmigt jeden Schritt | Klar — aber durch Automation Bias gefährdet | Richter:in mit KI-Rückfall-Score |
+| **HOTL** | Mensch überwacht, kann eingreifen | Diffus zwischen Mensch und System | Autopilot, Verwaltungssoftware |
+| **HOOTL** | Keine menschliche Intervention | Vollständiges Vakuum | Autonome Waffensysteme |
+
+: HITL / HOTL / HOOTL im Vergleich {.striped}
+
+::: {.widget}
+<iframe src="widgets/kapitel-10/widget-hitl-spektrum.html"
+        width="100%" height="540px"
+        frameborder="0" style="border:none;"
+        title="HITL / HOTL / HOOTL — Interaktives Kontrollspektrum mit Beispielen und Accountability-Analyse">
+</iframe>
+:::
+
+Der EU AI Act Art. 14 fordert für Hochrisiko-KI mindestens HOTL — und warnt explizit vor dem Automation-Bias-Problem: Die menschliche Aufsicht muss real sein, nicht formell. Ein Sachbearbeiter, der algorithmische Empfehlungen routinemäßig übernimmt, ohne sie zu hinterfragen, erfüllt die Anforderung an menschliche Aufsicht nicht.
+
+::: {.details}
+#### Art. 14 EU AI Act — Anforderungen an menschliche Aufsicht
+
+Art. 14 verpflichtet Anbieter von Hochrisiko-KI, ihre Systeme so zu gestalten, dass natürliche Personen die Systemausgaben effektiv überwachen können. Konkret müssen die Systeme:
+
+- so gestaltet sein, dass Betreiber:innen die Ergebnisse verstehen und bewerten können
+- die Möglichkeit bieten, das System zu stoppen oder zu überschreiben
+- so konfigurierbar sein, dass Betreiber:innen Interventionsmöglichkeiten haben
+
+Die Anforderung ist technisch verankert — das System muss diese Aufsichtsmöglichkeit *ermöglichen*. Ob ein Unternehmen intern Prozesse schafft, die effektive Aufsicht gewährleisten, ist eine organisatorische Compliance-Frage, die der Act nur implizit adressiert.
+:::
+
+::: {.quick-check}
+Warum ist formales HITL nicht automatisch eine Garantie gegen den Accountability Gap?
+
+- Weil HITL nur für staatliche Systeme gilt
+- Weil HITL keine menschliche Entscheidung, sondern eine algorithmische ist
+- **Weil Automation Bias dazu führt, dass Menschen algorithmische Empfehlungen routinemäßig bestätigen, ohne sie wirklich zu prüfen — HITL bleibt formell, wird aber faktisch zu HOTL**
+:::
+
+## DSGVO Art. 22 und das Recht auf Erklärung
+
+Neben dem AI Act existiert mit der Datenschutz-Grundverordnung ein zweiter Rechtsstrang, der Betroffenen Schutz gegenüber automatisierten Entscheidungen bietet. Die DSGVO stammt aus dem Jahr 2018 — lange vor der aktuellen KI-Welle. Sie wurde nicht für Foundation Models oder große Sprachmodelle entworfen, sondern als allgemeines Datenschutzrecht. Und trotzdem enthält sie einen Artikel, der sich im Rückblick als überraschend vorausschauend erweist: Art. 22. Dieser Artikel verbietet nicht KI — er verbietet, dass Entscheidungen mit erheblichen Auswirkungen auf eine Person *ausschließlich* automatisiert getroffen werden, ohne jede menschliche Beteiligung. Damit hat die DSGVO bereits 2018 ein Prinzip formuliert, das der AI Act 2024 noch einmal spezifisch für Hochrisiko-KI bekräftigt: Menschen müssen in der Lage sein, algorithmische Entscheidungen zu verstehen und zu hinterfragen.
+
+::: {.details}
+#### DSGVO Art. 22 — Recht auf Nicht-Unterwerfung unter automatisierte Entscheidungen
+
+Art. 22 DSGVO untersagt grundsätzlich, dass Personen ausschließlich automatisierten Entscheidungen unterworfen werden, wenn diese erhebliche rechtliche oder ähnliche Auswirkungen haben. Ausnahmen bestehen für Vertragserfüllung, ausdrückliche Einwilligung und gesetzliche Ermächtigung.
+
+In Ausnahmefällen müssen Verantwortliche:
+- eine menschliche Überprüfung ermöglichen
+- der betroffenen Person die Möglichkeit geben, ihren Standpunkt darzulegen
+- „zumindest aussagekräftige Informationen über die involvierte Logik" bereitstellen
+
+Das Wort „zumindest" zeigt: Der Gesetzgeber wusste, dass vollständige Transparenz bei komplexen Modellen nicht realisierbar ist. Die Schwelle ist bewusst niedrig angesetzt — was die Durchsetzbarkeit des Rechts in der Praxis begrenzt.
+:::
+
+::: {.details}
+#### AI Act Art. 86 — Explizites Erklärungsrecht für Hochrisiko-KI
+
+Art. 86 des EU AI Acts schafft ein explizites Recht auf Erklärung für Personen, die von Entscheidungen betroffen sind, die durch Hochrisiko-KI getroffen oder wesentlich beeinflusst wurden. Die Erklärung muss verständlich sein — was sie inhaltlich umfassen muss, lässt Art. 86 offen.
+
+Im Zusammenspiel: DSGVO Art. 22 + AI Act Art. 86 + nationales Verwaltungsrecht bilden ein geschichtetes Rechtsrahmenwerk, das Betroffenen Ansprüche gibt — aber dessen Durchsetzung in der Praxis schwierig bleibt, solange die technische Erklärbarkeit von Typ-3-Systemen strukturell begrenzt ist. Zudem richtet sich Art. 86 primär an Betreiber (Pflicht zur Einrichtung von Erklärungsprozessen) — ob er einen unmittelbar einklagbaren Individualanspruch gegenüber privaten Akteuren begründet, ist rechtswissenschaftlich umstritten.
+:::
+
+::: {.quick-check}
+Was ist der Unterschied zwischen dem Schutz durch DSGVO Art. 22 und AI Act Art. 86?
+
+- Art. 22 DSGVO gilt nur für private Unternehmen; Art. 86 AI Act nur für staatliche Stellen
+- **Art. 22 DSGVO schützt grundsätzlich vor automatisierten Entscheidungen mit erheblicher Wirkung; Art. 86 AI Act ergänzt ein explizites Erklärungsrecht für Hochrisiko-KI-Entscheidungen**
+- Beide Artikel sind inhaltlich identisch und ergänzen sich nicht
+:::
+
+## Governance in der Praxis: Wenn Behörden Algorithmen einsetzen
+
+Der Accountability Gap ist am schärfsten da, wo algorithmische Entscheidungen auf staatliche Gewalt treffen. Behörden, die KI für Verwaltungsentscheidungen einsetzen, unterliegen besonderen demokratischen Anforderungen.
+
+::: {.case-study}
+#### Case: Algorithmische Unterstützung im Jobcenter
+
+Ein Jobcenter setzt ein KI-System ein, das eingehende Anträge auf Arbeitslosengeld nach Priorität sortiert und für jeden Antrag eine Empfehlung ausspricht: Bewilligen, Prüfen, Ablehnen. Die Sachbearbeiterinnen überprüfen die Empfehlungen und treffen formal die Entscheidungen.
+
+In der Praxis: Unter Zeitdruck übernehmen die meisten Sachbearbeiter:innen die algorithmische Empfehlung ohne vertiefte Prüfung. Wenn ein Antrag als „Ablehnen" klassifiziert wird, bestätigen sie die Ablehnung. Das System läuft formell als HITL — faktisch als HOTL.
+
+Eine Antragstellerin klagt. Sie erhält die Auskunft: „Das System hat so entschieden." Der Sachbearbeiter kann die Logik nicht erklären. Das Jobcenter verweist auf den Anbieter. Der Anbieter verweist auf die Trainingsdaten.
+
+::: {.solution}
+**Rechtliche Einordnung nach Sawicki (2025):** Verwaltungsbehörden unterliegen dem Prinzip der „Reasoned Transparency" — jede Entscheidung muss begründbar sein. Eine Black-Box-Empfehlung erfüllt diese Anforderung nicht. Nach deutschem Verwaltungsrecht (VwVfG §§ 35, 39) müssen Verwaltungsakte bereits heute schriftlich begründet werden — ein nicht begründbarer KI-basierter Bescheid ist nach geltendem Recht anfechtbar, unabhängig vom AI Act. Zusätzlich gilt: DSGVO Art. 22 greift, wenn das System die Entscheidung faktisch trifft (auch bei formalem HITL). AI Act Art. 86 wird ab August 2026 ein explizites Erklärungsrecht begründen.
+
+**Das Governance-Problem:** Selbst wenn das Recht klar ist — die Durchsetzung erfordert, dass Betroffene ihr Recht kennen, es einfordern, und dass die zuständigen Stellen erklärungsfähig sind. An allen drei Stellen bestehen strukturelle Defizite.
+:::
+:::
+
+## Governance-Ebenen und das Zwei-Säulen-Modell
+
+Rechtliche Regelungen allein lösen das Accountability-Problem nicht. KI Governance — die Gesamtheit der Mechanismen zur Steuerung und Kontrolle von KI-Systemen — operiert auf mehreren Ebenen gleichzeitig:
+
+| Ebene | Instrumente | Beispiele |
+|---|---|---|
+| International | Freiwillige Prinzipien, Standards | OECD AI Principles, ISO/IEC 42001 |
+| EU | Rechtsverbindliche Verordnungen | EU AI Act, DSGVO |
+| National | Verwaltungsrecht, Behörden | VwVfG, nationale Marktüberwachung |
+| Organisational | Interne Policies, Audits | AI Risk Management, Compliance-Teams |
+
+: Governance-Ebenen im Überblick {.striped}
+
+Das **Zwei-Säulen-Modell** der KI-Governance (Kemawee 2024) beschreibt das Zusammenspiel zweier komplementärer Instrumente:
+
+**Regulierung** (*Regulatory Frameworks*) — präventiv. Definiert, was erlaubt ist und welche Anforderungen erfüllt werden müssen, bevor ein System eingesetzt wird: Fairness-Prüfungen, Dokumentation, menschliche Aufsicht. Der EU AI Act ist das prominenteste Beispiel.
+
+**Haftungsrecht** (*Civil Liability*) — reaktiv. Stellt Schadensersatz und Rechenschaft bei KI-induzierten Schäden sicher. Ergänzt Regulierung, weil kein präventives System alle Schäden antizipieren kann. Der ursprüngliche EU-Vorschlag für eine eigenständige KI-Haftungsrichtlinie (KOM(2022) 496) wurde 2024 nicht weiterverfolgt und gilt als gescheitert. Der tatsächlich geltende reaktive Rechtsstrang besteht aus der neuen Produkthaftungsrichtlinie (2024/2853) — die explizit KI-Systeme als Produkte einschließt — sowie den nationalen Deliktsrechten der Mitgliedstaaten.
+
+Beide Säulen sind notwendig — keine allein ist hinreichend. Regulierung ohne Haftung bleibt zahnlos. Haftung ohne Regulierung reagiert nur auf Schäden, verhindert sie aber nicht.
+
+::: {.quick-check}
+Warum reicht Regulierung allein nicht für effektive KI-Governance aus?
+
+- Weil Regulierung zu teuer für kleine Unternehmen ist
+- Weil Regulierung nur für staatliche KI-Systeme gilt
+- **Weil Regulierung präventiv wirkt, aber nicht alle Schäden antizipieren kann — Haftungsrecht ist die notwendige reaktive Ergänzung, die Schadensersatz und Rechenschaft nach dem Schadensereignis sicherstellt**
+:::
+
+## Governance-by-Design: Der Weg nach vorn
+
+Die Governance-Lücken des EU AI Acts — keine obligatorischen Fairness-Metriken, schwache Post-Deployment-Überwachung, unklare Liability in KI-Lieferketten — verweisen auf einen tieferen Mangel: Compliance wird als externer Audit nach Deployment gedacht, nicht als eingebettetes Systemmerkmal.
+
+Der wachsende Forschungskonsens plädiert für **Governance-by-Design**: Fairness-Checks, Bias-Monitoring und Erklärbarkeits-Anforderungen müssen in die Trainings-Pipeline integriert werden — nicht als nachträgliche Prüfung, sondern als kontinuierlicher Bestandteil des Entwicklungsprozesses. Das bedeutet: Organisationen brauchen nicht nur rechtliches Compliance-Know-how, sondern technisches Fairness-Wissen bereits beim Systemdesign.
+
+Das ist keine abstrakte Forderung — es ist die operative Konsequenz aus allem, was Modul 2 gezeigt hat. Bias entsteht im Training. Opazität ist strukturell. Der Accountability Gap ist systemisch. Die Antworten auf diese Probleme müssen früh im Systementstehungsprozess ansetzen — nicht erst, wenn der Schaden eingetreten ist.
+
+Was bedeutet Governance-by-Design konkret? Es bedeutet: Bevor ein Datensatz für das Training verwendet wird, fragt jemand im Team: Wer ist in diesen Daten überrepräsentiert, wer fehlt? Bevor ein Modell deployed wird, wird seine Fehlerrate nicht nur über alle Gruppen gemittelt, sondern für jede relevante Bevölkerungsgruppe separat geprüft. Es gibt eine dokumentierte Entscheidung, nach welcher Fairness-Metrik optimiert wurde — und eine Begründung dafür. Wenn ein System in Produktion geht, gibt es einen Monitoring-Prozess, der Drift über die Zeit erkennt. Und wenn ein Schaden auftritt, gibt es eine klar benannte Stelle, die Rechenschaft trägt — nicht ein Pingpong zwischen Entwicklern, Betreibern und Datenproviders. Das sind keine technischen Anforderungen, die nur Ingenieur:innen betreffen. Es sind organisatorische Entscheidungen, die auf allen Ebenen eines Unternehmens getroffen werden müssen.
+
+> Die wichtigste Erkenntnis aus Modul 2: KI-Systeme sind keine neutralen Werkzeuge, die durch Regulierung gezähmt werden. Sie sind soziotechnische Systeme — und verantwortungsvoller Umgang mit ihnen beginnt mit dem Bewusstsein, dass jede Design-Entscheidung eine normative Entscheidung ist.

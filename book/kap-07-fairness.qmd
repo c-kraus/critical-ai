@@ -1,0 +1,149 @@
+```{=html}
+<script>
+window.addEventListener('message', function (e) {
+  if (e.data && typeof e.data.iframeHeight === 'number') {
+    var frames = document.querySelectorAll('iframe');
+    frames.forEach(function (f) {
+      try {
+        if (f.contentWindow === e.source) {
+          f.style.height = (e.data.iframeHeight + 16) + 'px';
+        }
+      } catch (err) {}
+    });
+  }
+});
+</script>
+```
+
+## Das Problem mit dem Wort „fair"
+
+Aufbauend auf dem Verständnis, dass algorithmische Diskriminierung strukturell entsteht und in realen Systemen dokumentiert ist, stellt sich die naheliegende Anschlussfrage: Wann ist ein KI-System fair? Die Antwort, die das Kapitel entwickelt, ist zunächst verstörend — dann erhellend: „Fair" ist kein technisches Maß, sondern eine normative Entscheidung. Und verschiedene, legitime Fairness-Definitionen widersprechen sich mathematisch.
+
+Das ist kein akademisches Randproblem. Es ist der Kern eines der meistdiskutierten Streits in der KI-Ethik-Literatur: Als 2016 das Investigativmedium ProPublica dem Strafjustiz-Algorithmus COMPAS rassistische Diskriminierung nachwies, antwortete der Hersteller Northpointe mit eigenen Fairness-Berechnungen — und hatte ebenfalls recht. Beide Seiten verwendeten unterschiedliche, in sich kohärente Fairness-Definitionen. Welche die „richtige" ist, lässt sich nicht mathematisch entscheiden. Es ist eine politische Frage.
+
+Davor zu stehen und zu fordern, ein System müsse „einfach fair sein", löst das Problem also nicht — es verschiebt es. Die eigentliche Frage ist: Fair nach welchem Maßstab? Und wer entscheidet das? Diese Fragen sind unangenehm, weil sie implizieren, dass Ingenieur:innen und Unternehmen ständig politische Entscheidungen treffen, wenn sie KI-Systeme entwickeln und einsetzen — ob sie das beabsichtigen oder nicht. Das Ziel dieses Kapitels ist, die wichtigsten Fairness-Definitionen auseinanderzuhalten und zu verstehen, warum ihre Inkompatibilität kein Fehler im System ist, sondern eine mathematische Tatsache.
+
+## Drei Definitionen von Fairness
+
+Die Forschungsliteratur unterscheidet mehrere Fairness-Konzepte, von denen drei grundlegend sind.
+
+::: {.flip-card}
+#### Group Fairness (Statistische Parität)
+Eine Gruppe erhält nicht systematisch schlechtere Vorhersagen als eine andere. Formell: Die Vorhersageraten (z. B. Anteil positiver Entscheidungen) sollen über demographische Gruppen hinweg gleich sein. Auch bekannt als *Demographic Parity*.
+:::
+
+::: {.flip-card}
+#### Individual Fairness
+Ähnliche Individuen werden ähnlich behandelt. Formell: Wenn zwei Personen in allen relevanten Merkmalen vergleichbar sind, sollten sie vergleichbare Vorhersagen erhalten — unabhängig davon, welcher Gruppe sie angehören.
+:::
+
+::: {.flip-card}
+#### Counterfactual Fairness (Kontrafaktische Fairness)
+Eine Entscheidung ist fair, wenn sie sich nicht ändern würde, wenn die betroffene Person einer anderen demographischen Gruppe angehörte — unter sonst gleichen Bedingungen. Das Modell darf die Entscheidung also nicht von der Gruppenzugehörigkeit abhängig machen.
+:::
+
+Jede dieser drei Definitionen hat eine echte moralische Intuition hinter sich — und das ist genau das Problem. *Group Fairness* greift die gesellschaftliche Realität auf: Wenn Frauen systematisch niedrigere Kreditgrenzen erhalten als Männer mit vergleichbarem Profil, ist das ungerecht — egal wie die Fehlerraten im Einzelfall aussehen. Das Ziel ist Gleichheit im Ergebnis. *Individual Fairness* appelliert an das Gleichbehandlungsgebot: Zwei Personen mit identischem finanziellem Profil sollen identisch behandelt werden, unabhängig davon, welcher demographischen Gruppe sie angehören. Das Ziel ist Konsistenz im Verfahren. *Counterfactual Fairness* schließlich fragt: Wäre die Entscheidung anders ausgefallen, wenn die Person eine andere Hautfarbe oder ein anderes Geschlecht gehabt hätte — bei sonst gleichen Merkmalen? Wenn ja, liegt Diskriminierung vor. Das Ziel ist kausale Neutralität.
+
+Diese drei Definitionen klingen vernünftig. Das Problem ist, dass sie sich widersprechen — und dass dieser Widerspruch nicht durch bessere Technik, sondern nur durch eine normative Wahl aufgelöst werden kann.
+
+::: {.drag-exercise}
+Fairness in KI-Systemen ist keine technische, sondern eine *normative* Entscheidung: Verschiedene *Fairness-Definitionen* sind mathematisch *inkompatibel* und können nicht gleichzeitig erfüllt werden, wenn sich die *Basisraten* zwischen Gruppen unterscheiden.
+:::
+
+## Die mathematische Inkompatibilität
+
+Chouldechova (2017) bewies formal, was intuitiv schwer zu fassen ist: Mehrere Fairness-Metriken können nicht gleichzeitig erfüllt werden — aber nur unter einer entscheidenden Bedingung: wenn die **Basisraten** zwischen Gruppen unterschiedlich sind. Basisrate bezeichnet hier den tatsächlichen Anteil von Fällen, bei denen das vorhergesagte Ereignis wirklich eintritt — beispielsweise der Anteil tatsächlich Rückfälliger in einer Gruppe. Diese Bedingung klingt technisch, ist aber gesellschaftlich hoch relevant: Unterschiedliche Basisraten spiegeln historische Ungleichheiten wider. Wenn eine Gruppe aufgrund von Überpolizierung, struktureller Armut oder systematischer Diskriminierung in einem Datensatz anders repräsentiert ist, sind ihre Basisraten von denen anderer Gruppen verschieden — und die Inkompatibilität tritt zwingend ein.
+
+Was bedeutet das konkret? Ein vereinfachtes Zahlenbeispiel macht es greifbar. Stellen Sie sich vor: In Gruppe A beträgt die tatsächliche Rückfallrate 40 %, in Gruppe B 20 %. Ein Modell soll für beide Gruppen faire Vorhersagen machen. Wenn das Modell darauf kalibriert wird, dass ein Score von 7 in beiden Gruppen gleich oft korrekt ist (Calibration), wird es in Gruppe A häufiger hohe Scores vergeben — einfach weil dort tatsächlich mehr Personen rückfällig werden. Das führt dazu, dass mehr Angehörige von Gruppe A als „hohes Risiko" eingestuft werden, auch wenn sie nie rückfällig werden (höhere Falschalarmrate für Gruppe A). Wer das als unfair empfindet und gleiche Falschalarmraten fordert (*Equalized Odds*), muss dafür in Kauf nehmen, dass der Score für Gruppe B nicht mehr gleich gut kalibriert ist — ein Score von 7 bedeutet dann für Gruppe B etwas anderes als für Gruppe A. Man kann nicht beides gleichzeitig haben, wenn die Ausgangsbedingungen unterschiedlich sind.
+
+Wenn zwei Gruppen A und B unterschiedliche tatsächliche Rückfallraten haben, gilt: Gleiche Vorhersageraten für beide Gruppen (*Demographic Parity*) erzwingen unterschiedliche Fehlerquoten. Gleiche Fehlerquoten (*Equalized Odds*) erzwingen unterschiedliche Vorhersageraten. Es ist kein Fehler im System — es ist eine mathematische Konsequenz unterschiedlicher Verteilungen.
+
+::: {.details}
+#### Chouldechovas Unmöglichkeitsbeweis (2017)
+
+Seien PPV (Trefferquote — Anteil korrekt positiver Vorhersagen), FPR (Falschalarmrate — Anteil fälschlich als positiv klassifizierter Negativfälle) und FNR (Missrate — Anteil tatsächlich positiver Fälle, die als negativ klassifiziert werden) die relevanten Metriken.
+
+Wenn gilt: Basisrate(Gruppe A) ≠ Basisrate(Gruppe B), dann können nicht gleichzeitig gelten:
+- Gleiche PPV (Trefferquote) für A und B
+- Gleiche FPR (Falschalarmrate) für A und B
+- Gleiche FNR (Missrate) für A und B
+
+Mindestens eine dieser Gleichheiten muss verletzt werden. Wer entscheidet, welche verletzt werden darf — und welche Gruppe das Risiko trägt —, trifft eine normative Entscheidung, keine technische. Diese Inkompatibilität gilt nur bei unterschiedlichen Basisraten: Wenn Basisraten gleich sind, sind mehrere Metriken simultan erfüllbar.
+:::
+
+::: {.widget}
+<iframe src="widgets/kapitel-07/widget-fairness-simulator.html"
+        width="100%" height="560px"
+        frameborder="0" style="border:none;"
+        title="Fairness-Metriken-Simulator — Chouldechovas Unmöglichkeitssatz interaktiv erleben">
+</iframe>
+:::
+
+::: {.quick-check}
+Warum ist die mathematische Inkompatibilität von Fairness-Metriken so bedeutsam für die KI-Regulierung?
+
+- Sie zeigt, dass KI-Systeme grundsätzlich nie fair sein können
+- Sie ist nur bei kleinen Datensätzen relevant
+- **Sie belegt, dass die Wahl der Fairness-Metrik immer eine normative Entscheidung ist — und damit nicht von Technikerinnen, sondern politisch getroffen werden muss**
+:::
+
+## Der COMPAS-Streit: Wer hat recht?
+
+![COMPAS 2016 — ProPublica (Equalized Odds) vs. Northpointe (Kalibrierung): Beide Seiten hatten rechnerisch recht](diagrams/kapitel-07/compas-fairness-konflikt.png){fig-alt="Zwei nebeneinanderstehende Felder: Links ProPublica mit Equalized Odds (FPR Schwarze 45%, FPR Weiße 23%), rechts Northpointe mit Kalibrierung (gleiche Rückfallrate bei gleichem Score). Darunter: Chouldechovas Unmöglichkeitssatz." width="88%"}
+
+Kein Fallbeispiel illustriert das Fairness-Problem schärfer als die COMPAS-Debatte von 2016. COMPAS (*Correctional Offender Management Profiling for Alternative Sanctions*) ist ein kommerzielles KI-System, das in der US-amerikanischen Strafjustiz eingesetzt wird, um die Rückfallwahrscheinlichkeit von Angeklagten zu prognostizieren. Der Score beeinflusst Entscheidungen über Bewährung und Haftstrafen.
+
+Es ist wichtig zu verstehen, worum es bei solchen Scores geht: Eine Richterin bekommt eine Zahl — sagen wir, 8 von 10 — und soll darauf basierend entscheiden, ob eine Person auf Bewährung entlassen wird oder in Haft bleibt. Die Zahl ersetzt kein Urteil, aber sie beeinflusst es erheblich. Studien zeigen, dass Richter:innen algorithmische Empfehlungen stark gewichten — selbst wenn ihnen gesagt wird, dass das System unzuverlässig ist. Das macht den Fehler besonders schwerwiegend: Nicht nur das Modell entscheidet falsch — der Mensch, der formal entscheidet, folgt dem Fehler.
+
+::: {.case-study}
+#### Case: ProPublica vs. Northpointe — derselbe Algorithmus, zwei Fairness-Urteile
+
+**ProPublica (2016):** Das Investigativmedium analysierte 7.000 COMPAS-Scores in Broward County, Florida. Vorweg: Die Gesamtgenauigkeit des Systems lag bei etwa 65% — vergleichbar mit der Vorhersageleistung ungeschulter Laien in Crowdsourcing-Experimenten. Das wirft eine zweite Frage auf, noch bevor die Fairness-Debatte beginnt: Welche Legitimität hat ein System, das kaum besser als ein Münzwurf ist? Darüber hinaus: Schwarze Angeklagte wurden doppelt so häufig fälschlicherweise als „hohes Risiko" eingestuft (false positives); weiße Angeklagte, die tatsächlich rückfällig wurden, wurden häufiger als „geringes Risiko" klassifiziert (false negatives). ProPublica verwendete *Equalized Odds* als Fairness-Maßstab — gleiche Fehlerraten für beide Gruppen. Nach diesem Maßstab: COMPAS ist diskriminierend.
+
+**Northpointe (Hersteller):** Antwortete mit eigenen Berechnungen. Ergebnis: Wenn ein Score von 7 für eine schwarze und eine weiße Person vergeben wird, ist die tatsächliche Rückfallrate für beide Gruppen gleich hoch. Northpointe verwendete *Calibration* als Fairness-Maßstab — gleiche Vorhersagegenauigkeit bei gleichem Score. Nach diesem Maßstab: COMPAS ist fair.
+
+::: {.solution}
+**Analyse:** Beide Seiten hatten rechnerisch recht. Chouldechova bewies kurz darauf, dass diese Inkompatibilität bei unterschiedlichen Basisraten mathematisch unvermeidbar ist. Die eigentliche Frage — welches Fairness-Kriterium in einem Strafjustizsystem gelten soll — ist keine technische, sondern eine verfassungsrechtliche und politische. Wessen Fehler wiegt schwerer: Jemanden fälschlicherweise in Haft zu behalten (false positive) oder eine tatsächlich gefährliche Person zu entlassen (false negative)? Das ist die Frage, die das System entscheiden soll — aber die es nicht entscheiden kann.
+:::
+:::
+
+::: {.quick-check}
+Was zeigt der COMPAS-Streit zwischen ProPublica und Northpointe am deutlichsten?
+
+- Einer der beiden Seiten haben die Daten manipuliert
+- COMPAS sollte sofort verboten werden
+- **Beide Seiten hatten recht — nach unterschiedlichen Fairness-Definitionen. Der Streit zeigt, dass die Wahl der Fairness-Metrik eine normative Entscheidung ist, die nicht technisch, sondern politisch getroffen werden muss**
+:::
+
+## Technische Fairness und Antidiskriminierungsrecht
+
+Das Fairness-Problem wird durch eine weitere strukturelle Spannung verschärft: Technische Fairness-Definitionen und das europäische Antidiskriminierungsrecht operieren nach unterschiedlichen Logiken.
+
+| Dimension | Technische Fairness | Antidiskriminierungsrecht |
+|---|---|---|
+| Zeitpunkt | Ex-ante (im Design, vor Deployment) | Ex-post (nach Deployment, nach Schaden) |
+| Fokus | Systemische Bias-Muster über Gruppen | Individuelle Klagebefugnis Betroffener |
+| Maßstab | Mathematische Metriken (Fehlerraten, Vorhersagewerte) | Rechtliche Schutzmerkmale (Ethnizität, Geschlecht, Religion…) |
+| Beweislast | Statistischer Nachweis | Kausalnachweis des Schadens — bei Opazität strukturell schwierig |
+
+: Technische Fairness vs. Antidiskriminierungsrecht im Vergleich {.striped}
+
+Was diese Unterschiede in der Praxis bedeuten: Wenn eine KI-Anwendung systematisch Angehörige einer Bevölkerungsgruppe schlechter behandelt, kann ein Gericht heute fragen: Hat eine Person konkret nachweisbaren Schaden erlitten — und kann sie beweisen, dass der Algorithmus dafür ursächlich war? Das ist bei einer Black Box strukturell fast unmöglich. Der Fairness-Forscher, der das System von außen analysiert, kann Muster über Tausende von Fällen hinweg nachweisen. Der individuelle Kläger muss den Schaden an seinem Fall belegen. Das Antidiskriminierungsrecht schützt also am besten dort, wo Diskriminierung sichtbar, dokumentierbar und auf einen konkreten Schaden rückführbar ist — und versagt genau dort, wo algorithmische Diskriminierung am häufigsten vorkommt: systemisch, unsichtbar, über große Populationen verteilt.
+
+::: {.details}
+#### EU AI Act Art. 10(2)(f) und Non-Discrimination Law
+
+Der EU AI Act versucht eine Brücke: Art. 10(2)(f) verpflichtet Anbieter von Hochrisiko-KI, Trainingsdaten auf „mögliche Bias" zu untersuchen, die „zu Risiken für Grundrechte oder zu Diskriminierung führen können". Die Definition von „möglichem Bias" delegiert der Act an das bestehende Antidiskriminierungsrecht — also die Racial Equality Directive (2000/43/EC), die Employment Equality Directive (2000/78/EC) und DSGVO Art. 9.
+
+Das schließt den Kreislauf nicht wirklich: Das Antidiskriminierungsrecht kennt keine technischen Fairness-Metriken. Es definiert geschützte Merkmale — aber nicht, welche Fehlerraten akzeptabel sind. Und der AI Act definiert keine verbindlichen Metriken — er delegiert zurück. Das Ergebnis ist eine regulatorische Lücke, in der Anbieter selbst definieren, was „ausreichend geprüft" bedeutet.
+:::
+
+::: {.quick-check}
+Welche strukturelle Schwäche hat das europäische Antidiskriminierungsrecht bei algorithmischen Systemen?
+
+- Es gilt nicht für private Unternehmen
+- Es verbietet den Einsatz von KI in Personalentscheidungen
+- **Es ist auf individuelle Klagen nach einem Schadensereignis ausgelegt — aber algorithmische Diskriminierung wirkt systemisch und ist durch die Black Box schwer individuell nachzuweisen**
+:::
+
+Was Kapitel 8 zeigen wird: Die Brücke zwischen technischer Fairness und rechtlichem Schutz führt unweigerlich über das Problem der Black Box — und über die Frage, ob und wie KI-Entscheidungen überhaupt erklärt werden können.

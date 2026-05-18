@@ -1,0 +1,166 @@
+```{=html}
+<script>
+window.addEventListener('message', function (e) {
+  if (e.data && typeof e.data.iframeHeight === 'number') {
+    var frames = document.querySelectorAll('iframe');
+    frames.forEach(function (f) {
+      try {
+        if (f.contentWindow === e.source) {
+          f.style.height = (e.data.iframeHeight + 16) + 'px';
+        }
+      } catch (err) {}
+    });
+  }
+});
+</script>
+```
+
+## Regulierung als Antwort auf systemische Risiken
+
+Aufbauend auf der Einsicht aus Kapitel 8, dass Erklärbarkeit und Bias-Kontrolle technisch allein nicht ausreichen — und dass selbst XAI-Methoden nur Approximationen liefern —, stellt sich die Frage, wie der Rechtsstaat auf diese Situation reagiert. Die europäische Antwort ist der AI Act: die weltweit erste umfassende Verordnung zur Regulierung von KI-Systemen, in Kraft seit dem 1. August 2024.
+
+Entscheidend für das Verständnis des AI Acts ist sein regulatorisches Grundprinzip: Nicht jede KI wird gleich behandelt. Die Verordnung setzt auf einen **risikobasierten Ansatz** — je größer das Schadenspotenzial einer Anwendung, desto strenger die Anforderungen. Das ist keine Besonderheit des AI Acts; es ist die bewährte Regulierungslogik der EU, die man auch in der Produktsicherheit, im Pharmarecht und in der Finanzmarktregulierung findet. Ein Küchenmesser und ein Herzschrittmacher werden nicht nach denselben Sicherheitsstandards reguliert — obwohl beide Produkte sind. Was im AI Act neu ist: Die Definition, welche KI-Anwendungen wie riskant sind — und welche Pflichten daraus entstehen.
+
+Der risikobasierte Ansatz hat einen klaren Vorteil: Er verhindert Überregulierung. Ein KI-gestützter Spam-Filter und ein KI-System, das über Bewährung entscheidet, haben fundamental unterschiedliche gesellschaftliche Auswirkungen — sie gleich streng zu regulieren wäre weder praktikabel noch verhältnismäßig. Der unvermeidliche Nachteil: Man muss vorab entscheiden, welche Systeme wie riskant sind — eine Einschätzung, die falsch liegen kann, von Lobbying-Interessen beeinflusst wird und mit technologischer Entwicklung veraltet. Wer in welcher Kategorie landet, ist daher nicht nur eine technische, sondern eine politische Entscheidung.
+
+::: {.flip-card}
+#### Risikobasierter Ansatz
+Regulierungsprinzip, bei dem die Intensität der Regulierungsanforderungen mit dem Schadenspotenzial der regulierten Tätigkeit steigt. Im EU AI Act: vier Risikostufen von verboten bis unreguliert, mit spezifischen Pflichten für jede Stufe.
+:::
+
+## Die vier Risikostufen
+
+![EU AI Act — Die vier Risikostufen als Pyramide: Je höher die Stufe, desto strenger die Anforderungen](diagrams/kapitel-09/risikopyramide.png){fig-alt="Stufenpyramide mit vier Ebenen: Oben (rot) Inakzeptables Risiko — verboten ab 2.2.2025; darunter (orange) Hohes Risiko mit strengen Pflichten; dann (gelb) Begrenztes Risiko mit Kennzeichnungspflicht; unten (grün) Minimales Risiko ohne spezifische Pflichten." width="88%"}
+
+Der EU AI Act klassifiziert KI-Anwendungen in vier Stufen — von vollständig verboten bis regulierungsbefreit.
+
+| Risikostufe | Beschreibung | Rechtsfolge |
+|---|---|---|
+| **Inakzeptables Risiko** | KI-Systeme, die fundamentale Rechte oder die Würde verletzen | Verboten ab 2. Februar 2025 |
+| **Hohes Risiko** | Systeme in sensiblen Domänen mit erheblichem Schadenspotenzial | Erlaubt, aber strenge Pflichten |
+| **Begrenztes Risiko** | Systeme mit Täuschungs- oder Manipulationspotenzial (Chatbots, Deepfakes, KI-generierte Inhalte) | Spezifische Kennzeichnungs- und Transparenzpflichten |
+| **Minimales/kein Risiko** | Alle übrigen KI-Systeme | Keine spezifischen Pflichten |
+
+: Die vier Risikostufen des EU AI Acts {.striped}
+
+::: {.widget}
+<iframe src="widgets/kapitel-09/widget-risiko-explorer.html"
+        width="100%" height="560px"
+        frameborder="0" style="border:none;"
+        title="EU AI Act Risikoklassifikations-Explorer — vier Risikostufen mit Pflichten und Szenario-Klassifikation">
+</iframe>
+:::
+
+Die verbotene Kategorie umfasst unter anderem: Social-Scoring-Systeme durch staatliche Stellen (Bewertung von Bürger:innen nach ihrem sozialen Verhalten), Echtzeit-Biometrie-Fernerkennung im öffentlichen Raum (mit engen Ausnahmen für Strafverfolgung), Systeme zur Manipulation von Personen durch sublimale Methoden, und Systeme, die Vulnerabilität ausnutzen (Alter, Behinderung).
+
+::: {.quick-check}
+Was ist das Grundprinzip des risikobasierten Ansatzes im EU AI Act?
+
+- Alle KI-Systeme sind grundsätzlich verboten, bis sie zugelassen werden
+- Niedrigriskante KI-Systeme benötigen keine Zulassung; hochriskante sind verboten
+- **Je größer das Schadenspotenzial einer KI-Anwendung, desto strenger die Regulierungsanforderungen — von verboten bis unreguliert in vier Stufen**
+:::
+
+## Hochrisiko-KI: Wer betroffen ist und was gilt
+
+Die politisch brisanteste Kategorie ist die der Hochrisiko-Systeme. Ihre Zusammensetzung ist kein Zufall: Sie erfasst exakt jene Domänen, in denen Algorithmic Bias und Accountability Gap nachweislich die gravierendsten Schäden verursachen.
+
+::: {.details}
+#### Die Hochrisiko-Liste (Anhang III EU AI Act)
+
+Als Hochrisiko-KI gelten insbesondere Systeme für:
+
+- **Biometrische Erkennung** — Identifizierung, Kategorisierung, Emotions-Erkennung von Personen
+- **Kritische Infrastruktur** — Energie, Wasser, Verkehr, digitale Infrastruktur
+- **Bildung** — Bewertung von Lernprozessen, Universitätszugang, Abschlusspüfungen
+- **Beschäftigung** — Bewerberauswahl, Beförderungen, Leistungsbewertungen, Kündigungen
+- **Sozialleistungen** — Anspruchsprüfung auf Sozial-, Gesundheits- und andere staatliche Leistungen
+- **Kreditwürdigkeit** — Scoring-Systeme für Kredit- und Versicherungsentscheidungen
+- **Strafverfolgung** — Rückfallprognosen, Profiling, Tatortbewertungen
+- **Migration** — Grenzkontrollen, Asylverfahren, Visa-Entscheidungen
+- **Justiz** — Entscheidungsunterstützung in Gerichts- und Verwaltungsverfahren
+
+Diese Liste ist bewusst exhaustiv formuliert — was außerhalb liegt, fällt in niedrigere Risikokategorien.
+:::
+
+Wer ein Hochrisiko-System betreibt oder bereitstellt, unterliegt einem Pflichtenpaket, das fünf Kernanforderungen umfasst:
+
+**Risikomanagementsystem** (Art. 17): Ein dokumentierter Prozess zur Identifikation, Bewertung und Kontrolle von Risiken muss über den gesamten Lebenszyklus des Systems gepflegt werden — nicht nur einmalig vor der Markteinführung. Das bedeutet: Wer hat welche Risiken unter welchen Bedingungen identifiziert? Welche Maßnahmen wurden ergriffen, und wann werden sie erneut bewertet? Dieser Prozess muss von externen Prüfern nachvollziehbar und auditierbar sein.
+
+**Datenqualität** (Art. 10): Trainings-, Validierungs- und Testdaten müssen relevant, repräsentativ und nach Möglichkeit frei von Fehlern sein — und systematisch auf mögliche Bias-Quellen untersucht werden. Konkret heißt das, dass Anbieter nicht einfach „einen großen Datensatz" nehmen dürfen; sie müssen dokumentieren, welche Bevölkerungsgruppen in den Daten enthalten sind, welche fehlen und ob historische Ungleichheiten fortgeschrieben werden. Die reine Datenmenge ersetzt keine Repräsentativität.
+
+**Transparenz** (Art. 13): Das System muss so konzipiert sein, dass Betreiber:innen die Ausgaben interpretieren und in ihrem konkreten Anwendungskontext einordnen können. Technische Dokumentation ist Pflicht — nicht als Beipackzettel, der ungelesen abgeheftet wird, sondern so aufbereitet, dass die Person, die das System täglich einsetzt, verstehen kann, wann dem System zu trauen ist und wann besondere Vorsicht geboten ist.
+
+**Menschliche Aufsicht** (Art. 14): Hochrisiko-KI muss so gestaltet sein, dass Menschen die Systemausgaben effektiv überwachen, in Frage stellen und im Notfall überschreiben können. „Effektiv" ist dabei das entscheidende Wort: Ein Sachbearbeiter, der 200 algorithmische Empfehlungen pro Tag mit einem Klick genehmigt, ohne sie inhaltlich zu prüfen, übt keine echte Aufsicht aus — auch wenn formal ein Mensch „im Loop" ist. Kapitel 10 wird zeigen, warum dieses Phänomen (Automation Bias) eines der zentralen Governance-Probleme in der Praxis ist.
+
+**Erklärungsrecht** (Art. 86): Betroffene Personen haben ein Recht auf eine verständliche Erklärung von Entscheidungen, die durch das System getroffen oder wesentlich beeinflusst wurden. Sie müssen eine Ablehnung nicht wortlos hinnehmen — sie können verlangen zu verstehen, welche Faktoren ausschlaggebend waren. Was „verständlich" in diesem Sinne inhaltlich bedeutet, lässt der Act offen: Diese regulatorische Lücke gehört zu den offenen Flanken, die im nächsten Abschnitt behandelt werden.
+
+::: {.drag-exercise}
+Hochrisiko-KI unterliegt fünf Kernpflichten: *Risikomanagementsystem*, Anforderungen an *Datenqualität* (inkl. Bias-Prüfung), *Transparenz* gegenüber Betreibern, Ermöglichung *menschlicher Aufsicht* und ein *Erklärungsrecht* für betroffene Personen.
+:::
+
+::: {.quick-check}
+Welche der folgenden Anforderungen gilt für Anbieter von Hochrisiko-KI-Systemen nach dem EU AI Act?
+
+- Das System muss vollständig transparent sein — interne Logik muss vollständig offengelegt werden
+- Das System muss von menschlichen Sachbearbeiterinnen in Echtzeit überwacht werden
+- **Das System muss so gestaltet sein, dass Menschen die Ausgaben interpretieren und im Notfall überschreiben können — und Betroffene haben ein Recht auf verständliche Erklärungen**
+:::
+
+## GPAI: Wenn das Modell selbst reguliert wird
+
+Neben den Anwendungs-Kategorien enthält der AI Act eine gesonderte Regulierungsspur für *General Purpose AI* (GPAI) — also Foundation Models wie GPT-4, Gemini oder Mistral, die nicht für einen spezifischen Anwendungszweck entwickelt wurden, sondern als Basis für eine Vielzahl von Anwendungen dienen.
+
+Warum braucht es dafür eine eigene Regulierungsspur? Die Hochrisiko-Logik des Acts greift bei konkreten Anwendungen: Ein Bewerbungsscreening-Tool ist eine Hochrisiko-Anwendung, also gelten die entsprechenden Pflichten für den Betreiber. Das setzt voraus, dass man genau weiß, wofür ein System eingesetzt wird. Bei einem Foundation Model weiß niemand vorab, welche Anwendungen darauf aufgebaut werden — das Modell selbst ist zweckneutral. Wer bei OpenAI das GPT-4-Modell trainiert, weiß nicht, ob es morgen für Kreditscoring, Bewerbungsauswahl oder Strafverfolgung verwendet wird. Und doch hat das Trainingsverfahren — welche Daten, mit welchem Verfahren, mit welchen eingebetteten Werten — Konsequenzen für alle diese Anwendungen gleichzeitig. Deshalb setzt die GPAI-Regulierung eine Ebene früher an: nicht an der Anwendung, sondern am Modell selbst.
+
+::: {.details}
+#### GPAI-Regeln (Art. 51–56 EU AI Act)
+
+Anbieter von GPAI-Modellen müssen grundlegende Transparenzpflichten erfüllen:
+
+- **Trainingsdaten-Dokumentation**: Welche Daten wurden genutzt? Wurden Websites gecrawlt? Welche Urheberrechtsmaßnahmen wurden ergriffen?
+- **Technische Dokumentation**: Informationen, die nachgelagerten Anbietern (die das Modell in ihre Produkte einbauen) die Compliance-Erfüllung ermöglichen.
+- **Urheberrechts-Policy**: Summary of the copyright policy implemented for pre-training.
+
+Für GPAI-Modelle mit **systemischen Risiken** (definiert durch einen Trainingsaufwand über einem Schwellenwert von 10^25 FLOP — *Floating Point Operations*, ein Maß für den kumulierten Rechenaufwand beim Training, vergleichbar mit dem Aufwand für das Training großer Modelle wie GPT-4) gelten zusätzlich: Adversarial Testing (Red Teaming), Incident-Reporting-Pflichten und erhöhte Cybersicherheitsanforderungen.
+
+**Kritische Einschätzung:** Die GPAI-Regeln wurden 2023 als Reaktion auf den ChatGPT-Aufstieg in den Act eingefügt — was den reaktiven Charakter der Regulierung illustriert. Der Schwellenwert für systemische Risiken ist bereits überholt: Die leistungsstärksten heutigen Modelle übersteigen ihn, morgen sind es die meisten.
+:::
+
+::: {.quick-check}
+Was unterscheidet GPAI-Regeln von den Hochrisiko-Anforderungen im EU AI Act?
+
+- GPAI-Regeln sind strenger als Hochrisiko-Anforderungen
+- **GPAI-Regeln regulieren das Basismodell selbst (Trainingsdaten, Dokumentation), während Hochrisiko-Anforderungen an die spezifische Anwendung anknüpfen**
+- GPAI-Regeln gelten nur für staatliche KI-Systeme
+:::
+
+## In der Praxis: Was fällt wo?
+
+::: {.case-study}
+#### Case: Drei Systeme — drei Risikostufen
+
+**Szenario 1 — Bewerbungsscreening bei einem Konzern:** Ein Automobilhersteller setzt ein KI-System ein, das Bewerbungsunterlagen analysiert und Kandidat:innen für ein Gespräch vorauswählt. Beschäftigungsentscheidungen (Bewerberauswahl) sind in Anhang III explizit als Hochrisiko gelistet. Der Hersteller ist als Deployer verpflichtet: Risikomanagementsystem, Bias-Prüfung der Trainingsdaten, menschliche Aufsicht im Auswahlprozess, Erklärungsrecht für abgelehnte Bewerbende.
+
+**Szenario 2 — Kundenservice-Chatbot:** Ein Telekommunikationsunternehmen setzt einen GPT-basierten Chatbot für die erste Kundenkontaktebene ein. Der Bot beantwortet Fragen zu Tarifen und Störungen. Da das zugrundeliegende Modell ein GPAI ist, hat der Modellanbieter Transparenzpflichten erfüllt. Der Chatbot selbst fällt unter die Kategorie mit spezifischen Transparenzpflichten: Nutzer:innen müssen erkennen können, dass sie mit einer KI sprechen — keine Hochrisiko-Anforderungen.
+
+**Szenario 3 — Spam-Filter im E-Mail-Dienst:** Ein Spam-Filter kategorisiert eingehende E-Mails. Weder Hochrisiko noch besondere Transparenzpflichten — dies fällt in die Kategorie minimales Risiko ohne spezifische AI-Act-Anforderungen.
+
+::: {.solution}
+**Analyse:** Die drei Szenarien illustrieren die Stufenlogik des Acts. Entscheidend ist immer: Welche Konsequenzen hat das System für Einzelpersonen? Bewerbungsauswahl trifft Einzelpersonen erheblich — daher Hochrisiko. Ein Chatbot kann täuschen — daher Transparenzpflicht. Ein Spam-Filter trifft technische Entscheidungen ohne erhebliche persönliche Auswirkung — daher kein spezifischer Regulierungsbedarf.
+:::
+:::
+
+## Die offenen Flanken
+
+Der EU AI Act ist ein historischer Regulierungsschritt — und ein unvollendeter. Vier strukturelle Lücken bleiben:
+
+Die **Hochrisiko-Liste ist exhaustiv**, nicht prinzipienbasiert: Was außerhalb liegt, ist nicht reguliert — auch wenn es erhebliche Risiken birgt. Kredit-Scoring fällt hinein; eine KI-basierte Einschätzung der Vertrauenswürdigkeit in sozialen Medien fällt möglicherweise heraus. Das Problem: Neue KI-Anwendungen entstehen schneller als Gesetzgebungsprozesse. Was 2023 noch keine Hochrisiko-Anwendung war, kann 2026 tief in kritische Lebensbereich eingedrungen sein — ohne dass der Act greift. Eine prinzipienbasierte Regulierung hätte hingegen formuliert: „Jedes System, das erhebliche Konsequenzen für das Leben von Einzelpersonen hat, ist Hochrisiko" — und damit neue Anwendungen automatisch erfasst.
+
+Es gibt **keine obligatorischen Fairness-Metriken**: Art. 10 verlangt Bias-Prüfung, schreibt aber nicht vor, nach welchem Standard. Anbieter definieren selbst, was ausreichend ist. Das ist die direkte regulatorische Entsprechung des COMPAS-Problems aus Kapitel 7: Wer selbst wählt, nach welcher Fairness-Metrik er bewertet wird, wird naturgemäß jene wählen, die sein System am besten dastehen lässt. Verbindliche Metriken hätten diese Lücke geschlossen — hätten aber auch politisch schwierige Entscheidungen darüber erfordert, welche Fairness-Definition Vorrang hat.
+
+Die **Post-Deployment-Überwachung ist schwach**: Die Pflichten konzentrieren sich auf das Pre-Deployment-Stadium. Temporale Fairness-Probleme — Modelle, die veralten, wenn sich die soziale Realität ändert — werden nicht systematisch adressiert. Ein Kreditscoring-Modell, das 2020 trainiert wurde, kann bis 2027 in Betrieb sein, während sich Wohnorte, Wirtschaftslage und Sozialstrukturen verändert haben. Ohne Monitoring-Pflicht merkt niemand, bis ein Schaden auftritt.
+
+Die **Liability-Attribution in KI-Lieferketten ist unklar**: Wer haftet, wenn das Basismodell eines GPAI-Anbieters in einer Hochrisiko-Anwendung eines Deployers Schäden verursacht? Der Act definiert Provider- und Deployer-Rollen, aber die Haftungslogik bei indirekten Schäden bleibt offen. In der Praxis bedeutet das: Wenn ein Chatbot auf Basis eines Foundation Models eine fehlerhafte medizinische Empfehlung gibt, werden sich Modell-Anbieter und Anwendungs-Betreiber gegenseitig die Verantwortung zuspielen — und die betroffene Person steht vor einem sehr schwierigen Klageweg.
+
+Was Kapitel 10 zeigen wird: Regulation allein genügt nicht — Accountability muss im Betrieb erzwungen werden, durch klare Governance-Strukturen, menschliche Aufsichtsmechanismen und das Bewusstsein, wie leicht Verantwortung sich in komplexen Systemen verflüchtigt.

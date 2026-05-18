@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bias-Fallvergleich: Amazon / Gender Shades / Obermeyer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: auto; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #f5f5f5;
+    color: #333;
+    padding: 24px 16px 32px;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #ff6a00;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    font-size: 0.82rem;
+    color: #666;
+    margin-bottom: 20px;
+  }
+
+  /* Case tabs */
+  .case-tabs {
+    display: flex;
+    gap: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid #e8e8e8;
+    margin-bottom: 20px;
+    background: #fff;
+  }
+
+  .case-tab {
+    flex: 1;
+    padding: 10px 8px;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #888;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-right: 1px solid #e8e8e8;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .case-tab:last-child { border-right: none; }
+  .case-tab:hover { background: #fff3ec; color: #ff6a00; }
+
+  .case-tab.active {
+    background: #ff6a00;
+    color: #fff;
+  }
+
+  /* Case card */
+  .case-card {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #e8e8e8;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .case-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid #e8e8e8;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .case-icon {
+    font-size: 1.8rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .case-meta h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+
+  .case-meta p {
+    font-size: 0.8rem;
+    color: #888;
+  }
+
+  .case-year {
+    margin-left: auto;
+    background: #e8e8e8;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #666;
+    flex-shrink: 0;
+  }
+
+  /* Accordion sections */
+  .accordion {
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .accordion:last-child { border-bottom: none; }
+
+  .accordion-header {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #333;
+    transition: background 0.15s;
+  }
+
+  .accordion-header:hover { background: #fafafa; }
+
+  .accordion-icon {
+    font-size: 0.7rem;
+    color: #ff6a00;
+    transition: transform 0.25s;
+    flex-shrink: 0;
+    margin-left: 8px;
+  }
+
+  .accordion-icon.open { transform: rotate(180deg); }
+
+  .accordion-body {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.35s ease;
+  }
+
+  .accordion-body.open { max-height: 600px; }
+
+  .accordion-content {
+    padding: 0 20px 16px;
+    font-size: 0.83rem;
+    line-height: 1.55;
+    color: #444;
+  }
+
+  /* Data viz bar */
+  .data-bar-wrap {
+    margin: 12px 0;
+  }
+
+  .data-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .data-bar-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    min-width: 160px;
+    flex-shrink: 0;
+    color: #555;
+  }
+
+  .data-bar {
+    flex: 1;
+    height: 20px;
+    background: #e8e8e8;
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .data-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s ease;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 6px;
+  }
+
+  .data-bar-fill span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  }
+
+  .bar-good  { background: #2ecc71; }
+  .bar-medium { background: #f39c12; }
+  .bar-bad   { background: #e74c3c; }
+
+  /* Mechanism diagram */
+  .mechanism {
+    background: #fafafa;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 10px 0;
+  }
+
+  .mechanism h4 {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #888;
+    margin-bottom: 10px;
+  }
+
+  .mech-flow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+  }
+
+  .mech-node {
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: center;
+    font-size: 0.79rem;
+  }
+
+  .mech-node.cause { border-color: #e74c3c; color: #c0392b; background: #fde8d8; }
+  .mech-node.effect { border-color: #f39c12; color: #d68910; background: #fef9ec; }
+  .mech-node.harm  { border-color: #e74c3c; color: #c0392b; background: #fde8d8; }
+  .mech-node.proxy { border-color: #9b59b6; color: #7d3c98; background: #f5eaf8; }
+
+  .mech-arrow { color: #bbb; font-size: 1rem; }
+
+  /* Lesson pills */
+  .lessons {
+    margin-top: 10px;
+  }
+
+  .lesson {
+    display: flex;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px dashed #f0f0f0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .lesson:last-child { border-bottom: none; }
+
+  .lesson-num {
+    min-width: 24px;
+    height: 24px;
+    background: #ff6a00;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* Comparison table */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    margin-top: 8px;
+  }
+
+  .compare-table th {
+    background: #e8e8e8;
+    padding: 8px 10px;
+    text-align: left;
+    font-weight: 700;
+    color: #555;
+    font-size: 0.75rem;
+  }
+
+  .compare-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: top;
+    line-height: 1.4;
+  }
+
+  .compare-table tr:last-child td { border-bottom: none; }
+
+  .compare-table tr:nth-child(even) td { background: #fafafa; }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .tag-repr  { background: #fde8d8; color: #c0392b; }
+  .tag-hist  { background: #fef9ec; color: #d68910; }
+  .tag-proxy { background: #f5eaf8; color: #7d3c98; }
+
+  /* Summary comparison */
+  .summary-header {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #333;
+  }
+
+  .insight {
+    background: #fff3ec;
+    border-left: 4px solid #ff6a00;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: #333;
+    margin-top: 6px;
+  }
+
+  .insight strong { color: #ff6a00; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Bias-Mechanismen im Vergleich</h1>
+  <p class="subtitle">Drei einflussreiche Fallstudien — wie Trainingsdaten zu systematischer Diskriminierung führen.</p>
+
+  <!-- Case selector -->
+  <div class="case-tabs">
+    <button class="case-tab active" data-case="amazon">Amazon Recruiting</button>
+    <button class="case-tab" data-case="gendershades">Gender Shades</button>
+    <button class="case-tab" data-case="obermeyer">Obermeyer-Studie</button>
+    <button class="case-tab" data-case="vergleich">Vergleich</button>
+  </div>
+
+  <!-- AMAZON -->
+  <div class="case-panel" id="panel-amazon">
+
+    <div class="case-card">
+      <div class="case-header">
+        <div class="case-icon">📦</div>
+        <div class="case-meta">
+          <h2>Amazons Recruiting-Algorithmus</h2>
+          <p>Historischer Bias im Personalauswahlsystem</p>
+        </div>
+        <div class="case-year">2014–2018</div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" data-target="amz-1">
+          Was ist passiert?
+          <span class="accordion-icon">▼</span>
+        </button>
+        <div class="accordion-body" id="amz-1">
+          <div class="accordion-content">
+            Amazon entwickelte ein internes System zur automatisierten Vorauswahl von Stellenbewerbungen. Das Versprechen: maschinelle Objektivität statt menschlicher Vorurteile.<br><br>
+            <strong>Das Problem:</strong> Das Modell wurde auf echten Einstellungsentscheidungen der vergangenen 10 Jahre trainiert — aus einer Branche, in der historisch Männer die überwältigende Mehrheit der Eingestellten stellten.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" data-target="amz-2">
+          Der Bias-Mechanismus
+          <span class="accordion-icon">▼</span>
+        </button>
+        <div class="accordion-body" id="amz-2">
+          <div class="accordion-content">
+            <div class="mechanism">
+              <h4>Kausalablauf</h4>
+              <div class="mech-flow">
+                <div class="mech-node cause">Historisch männlich dominierte Einstellungen</div>
+                <div class="mech-arrow">→</div>
+                <div class="mech-node cause">Trainingsdaten kodieren dieses Muster</div>
+                <div class="mech-arrow">→</div>
+                <div class="mech-node effect">Modell lernt: "männliche" Merkmale = Erfolg</div>
+                <div class="mech-arrow">→</div>
+                <div class="mech-node harm">Benachteiligung von Bewerbungen mit Wort "Frauen"</div>
+              </div>
+            </div>
+            <br>
+            <strong>Proxy-Variablen:</strong> Auch nach Entfernung explizit geschlechtsbezogener Merkmale fand der Algorithmus eigenständig Proxy-Variablen:
+            <ul style="margin: 8px 0 0 16px; line-height: 1.7;">
+              <li>Formulierungsstil (statistisch mit Geschlecht korreliert)</li>
+              <li>Bestimmte Hochschulnamen (Frauenhochschulen)</li>
+              <li>Vereinsmitgliedschaften (z. B. Frauensportvereine)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" data-target="amz-3">
+          3 Kernlektionen
+          <span class="accordion-icon">▼</span>
+        </button>
+        <div class="accordion-body" id="amz-3">
+          <div class="accordion-content">
+            <div class="lessons">
+              <div class="lesson">
+                <div class="lesson-num">1</div>
+                <div>Der Algorithmus hat <strong>korrekt</strong> das gelernt, wofür er konfiguriert wurde. Das Problem lag in den Trainingsdaten, die historische Ungleichheit als statistisches Muster kodiert hatten. <em>Bias In, Bias Out.</em></div>
+              </div>
+              <div class="lesson">
+                <div class="lesson-num">2</div>
+                <div><strong>Datenlöschung reicht nicht.</strong> Proxy-Variablen rekonstruieren das entfernte Attribut. Fairness durch Merkmals-Elimination ist eine Illusion, wenn die gesellschaftliche Korrelation in anderen Merkmalen fortlebt.</div>
+              </div>
+              <div class="lesson">
+                <div class="lesson-num">3</div>
+                <div>Amazon wollte "die besten Kandidat:innen" — trainierte aber faktisch ein System, das "Kandidat:innen, die historischen Einstellungsmustern ähneln" auswählt. <strong>Diese Verwechslung ist ein normativer Fehler vor dem ersten Algorithmus-Schritt.</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- GENDER SHADES -->
+  <div class="case-panel" id="panel-gendershades" style="display:none;">
+
+    <div class="case-card">
+      <div class="case-header">
+        <div class="case-icon">👁️</div>
+        <div class="case-meta">
+          <h2>Gender Shades</h2>
+          <p>Joy Buolamwini &amp; Timnit Gebru — Gesichtserkennung und Repräsentationsbias</p>
+        </div>
+        <div class="case-year">2018</div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" data-target="gs-1">
+          Die Studie und ihre Ergebnisse
+          <span class="accordion-icon">▼</span>
+        </button>
+        <div class="accordion-body" id="gs-1">
+          <div class="accordion-content">
+            Buolamwini und Gebru evaluierten kommerzielle Gesichtserkennungssysteme von Microsoft, IBM und Face++ auf einem Datensatz, der systematisch nach Hautton und Geschlecht aufgeteilt war.<br><br>
+            <strong>Fehlerraten nach Gruppe:</strong>
+            <div class="data-bar-wrap" style="margin-top:12px;">
+              <div class="data-bar-row">
+                <div class="data-bar-label">Hellhäutig — Männer</div>
+                <div class="data-bar"><div class="data-bar-fill bar-good" style="width:1%"><span>&lt;1%</span></div></div>
+              </div>
+              <div class="data-bar-row">
+                <div class="data-bar-label">Hellhäutig — Frauen</div>
+                <div class="data-bar"><div class="data-bar-fill bar-medium" style="width:7%"><span>7%</span></div></div>
+              </div>
+              <div class="data-bar-row">
+                <div class="data-bar-label">Dunkelhäutig — Männer</div>
+                <div class="data-bar"><div class="data-bar-fill bar-medium" style="width:12%"><span>12%</span></div></div>
+              </div>
+              <div class="data-bar-row">
+                <div class="data-bar-label">Dunkelhäutig — Frauen</div>
+                <div class="data-bar"><div class="data-bar-fill bar-bad" style="width:34.7%"><span>34,7%</span></div></div>
+              </div>
+            </div>
+            <div style="font-size:0.76rem;color:#888;margin-top:6px;">* Maximale Fehlerrate über alle getesteten Systeme (IBM: 34,7% für dunkelhäutige Frauen)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" data-target="gs-2">
+          Der Bias-Mechanismus
+          <span class="accordion-icon">▼</span>
+        </button>
+        <div class="accordion-body" id="gs-2">
+          <div class="accordion-content">
+            <div class="mechanism">
+              <h4>Kausalablauf</h4>
+              <div class="mech-flow">
+                <div class="mech-node cause">Trainingsdaten: überwiegend hellhäutige männliche Gesichter</div>
+                <div class="mech-arrow">→</div>
+                <div class="mech-node effect">Weniger Lernbeispiele für dunkle Hauttöne</div>
+                <div class="mech-arrow">→</div>
+                <div class="mech-node harm">Systematisch schlechtere Erkennung für unterrepräsentierte Gruppen</div>
+              </div>
+            </div>
+            <br>
+            Das Modell hat keine "Absicht" zu diskriminieren — es hat schlicht <strong>weniger Lernmaterial</strong> für bestimmte Gruppen gesehen.
+            <br><br>
+            <strong>Was ist das Problem in der Praxis?</strong> Gesichtserkennung wird für Zugangskontrollen, polizeiliche Fahndung und biometrische Verifikation eingesetzt. Eine Technologie, die für strukturell bereits diskriminierte Gruppen schlechter funktioniert, produziert realen Schaden — <em>falsche Verdächtigung, verweigerter Zugang, diskriminierende Überwachung</em>.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" data-target="gs-3">
+          Technisches Problem → Gerechtigkeitsproblem
+          <span class="accordion-icon">▼</span>
+        </button>
+        <div class="accordion-body" id="gs-3">
+          <div class="accordion-content">
+            Was auf der technischen Ebene wie ein Leistungsproblem aussieht, ist auf der sozialen Ebene ein <strong>Gerechtigkeitsproblem</strong>.<br><br>
+            Der 35-fache Unterschied in den Fehlerraten (34,7% vs. &lt;1%) ist keine abstrakte Metrik. Er bedeutet: Für jede 3. dunkelhäutige Frau, die das System klassifiziert, ist die Antwort falsch — mit direkten Konsequenzen im Kontext von Sicherheitstechnologie.<br><br>
+            <div class="insight">
+              <strong>Kernbotschaft:</strong> Representation Bias in Trainingsdaten führt zu ungleich verteilten Konsequenzen — entlang von Kategorien, die ohnehin mit Diskriminierung belastet sind. Das ist kein zufälliger Fehler, sondern eine strukturelle Eigenschaft unrepräsentativer Datensätze.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- OBERMEYER -->
+  <div class="case-panel" id="panel-obermeyer" style="display:none;">
+
+    <div class="case-card">
+      <div class="case-header">
+        <div class="case-icon">🏥</div>
+        <div class="case-meta">
+          <h2>Obermeyer et al. — Gesundheitsalgorithmus</h2>
+          <p>Proxy-Bias im US-amerikanischen Gesundheitswesen</p>
+        </div>
+        <div class="case-year">2019</div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" data-target="ob-1">
+          Der Algorithmus und sein Fehler
+          <span class="accordion-icon">▼</span>
+        </button>
+        <div class="accordion-body" id="ob-1">
+          <div class="accordion-content">
+            Ein weit verbreiteter Gesundheitsalgorithmus im US-Gesundheitswesen nutzte <strong>vergangene Gesundheitskosten als Proxy</strong> für die Schwere der Erkrankung:<br><br>
+            <div style="background:#fafafa;border-radius:6px;padding:12px 14px;margin:8px 0;font-size:0.82rem;">
+              Logik des Algorithmus: <em>Wer in der Vergangenheit mehr Gesundheitsleistungen in Anspruch nahm = kränker → erhält stärkere Priorisierung</em>
+            </div>
+            <strong>Das Problem:</strong> Strukturelle Zugangsbarrieren im amerikanischen Gesundheitssystem führen dazu, dass schwarze Patient:innen bei <em>gleicher Krankheitsschwere</em> systematisch weniger Gesundheitsleistungen in Anspruch nahmen:
+            <ul style="margin: 8px 0 0 16px; line-height: 1.7;">
+              <li>Geringere Versicherungsabdeckung</li>
+              <li>Historische Erfahrungen mit institutionellem Rassismus</li>
+              <li>Geografische Disparitäten bei Gesundheitseinrichtungen</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" data-target="ob-2">
+          Proxy-Bias visualisiert
+          <span class="accordion-icon">▼</span>
+        </button>
+        <div class="accordion-body" id="ob-2">
+          <div class="accordion-content">
+            <div class="mechanism">
+              <h4>Proxy-Mechanismus</h4>
+              <div class="mech-flow">
+                <div class="mech-node proxy">Modell verwendet: Gesundheitskosten</div>
+                <div class="mech-arrow">→</div>
+                <div class="mech-node effect">Soll messen: Krankheitsschwere</div>
+                <div class="mech-arrow">→</div>
+                <div class="mech-node harm">Tatsächlich gemessen: Zugang zum Gesundheitssystem</div>
+              </div>
+            </div>
+            <br>
+            <strong>Resultat:</strong> Bei gleichem Krankheitsstatus wurden schwarze Patient:innen als gesünder eingestuft und erhielten weniger Ressourcen — nicht wegen explizitem Rassismus im Code, sondern weil das Proxy-Merkmal strukturelle Ungleichheit widerspiegelte.
+            <br><br>
+            Obermeyer et al. schätzten: <strong>Hätten schwarze Patient:innen denselben Risikowert erhalten wie weiße Patient:innen mit gleicher tatsächlicher Erkrankungsschwere, hätte sich der Anteil schwarzer Patient:innen in Hochrisiko-Programmen von 17,7% auf 46,5% fast verdreifacht.</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" data-target="ob-3">
+          Ground Truthing — das tiefere Problem
+          <span class="accordion-icon">▼</span>
+        </button>
+        <div class="accordion-body" id="ob-3">
+          <div class="accordion-content">
+            Der Obermeyer-Fall zeigt: Proxy-Bias entsteht oft schon bei der <strong>Vergabe der Labels</strong> — dem sogenannten Ground Truthing.<br><br>
+            Die Entscheidung, "Kosten" als Proxy für "Krankheitsschwere" zu verwenden, erschien technisch sauber: Kosten sind objektiv messbar, konsistent erfasst, quantitativ. Aber die Wahl dieses Proxy-Merkmals ist eine <em>normative Entscheidung</em>, die strukturelle Ungleichheiten in die Zielvariable einschreibt — noch bevor das Modell trainiert wird.<br><br>
+            <div class="insight">
+              <strong>Ground Truthing ist kein technischer Prozess</strong> — es ist ein sozialer Prozess, bei dem menschliche Kategorien, Vorurteile und Entscheidungsökonomien in mathematische Strukturen übertragen werden. (Gray & Suri, 2019)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- VERGLEICH -->
+  <div class="case-panel" id="panel-vergleich" style="display:none;">
+
+    <div class="case-card">
+      <div class="case-header">
+        <div class="case-icon">🔍</div>
+        <div class="case-meta">
+          <h2>Systematischer Vergleich</h2>
+          <p>Bias-Typen, Mechanismen und Konsequenzen im Überblick</p>
+        </div>
+      </div>
+
+      <div style="padding: 16px 20px;">
+        <div class="summary-header">Vergleichstabelle: Drei Fallstudien</div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Amazon</th>
+              <th>Gender Shades</th>
+              <th>Obermeyer</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Bias-Typ</strong></td>
+              <td><span class="tag tag-hist">Historischer Bias</span></td>
+              <td><span class="tag tag-repr">Repräsentations-Bias</span></td>
+              <td><span class="tag tag-proxy">Proxy-Bias</span></td>
+            </tr>
+            <tr>
+              <td><strong>Quelle</strong></td>
+              <td>Trainingslabels (vergangene Einstellungsentscheidungen)</td>
+              <td>Trainingsverteilung (unrepräsentativer Datensatz)</td>
+              <td>Wahl der Zielvariable (Kosten als Proxy)</td>
+            </tr>
+            <tr>
+              <td><strong>Betroffene Gruppe</strong></td>
+              <td>Frauen in Technik-Jobs</td>
+              <td>Dunkelhäutige Frauen</td>
+              <td>Schwarze Patient:innen</td>
+            </tr>
+            <tr>
+              <td><strong>Schadensmechanismus</strong></td>
+              <td>Bewerbungen benachteiligt, Chancen verwehrt</td>
+              <td>Falsche Klassifikation → Polizei, Zugangssysteme</td>
+              <td>Unterversorgung bei gleicher Krankheitsschwere</td>
+            </tr>
+            <tr>
+              <td><strong>Konnte man es sehen?</strong></td>
+              <td>Erst nach Einführung sichtbar geworden</td>
+              <td>Systematische Evaluation hat es aufgedeckt</td>
+              <td>Erst durch externe Forschung nachgewiesen</td>
+            </tr>
+            <tr>
+              <td><strong>Lösung?</strong></td>
+              <td>Nicht vollständig — Proxy-Variablen bestehen fort</td>
+              <td>Repräsentativere Trainingsdaten</td>
+              <td>Besseres Proxy-Merkmal (tatsächliche Diagnosen)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="insight" style="margin-top:14px;">
+          <strong>Gemeinsamer Kern aller drei Fälle:</strong> Der Schaden ist nicht die Folge böser Absicht oder technischen Versagens — er ist die <em>korrekte Ausführung einer falsch gestellten Aufgabe</em>. Trainingsdaten kodieren gesellschaftliche Ungleichheiten. Algorithmen reproduzieren und verstärken sie. Das Modell ist kein neutrales Werkzeug — es ist ein politisches Artefakt.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// Case tabs
+document.querySelectorAll('.case-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.case-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const c = tab.dataset.case;
+    document.querySelectorAll('.case-panel').forEach(p => {
+      p.style.display = p.id === 'panel-' + c ? 'block' : 'none';
+    });
+    setTimeout(reportHeight, 50);
+  });
+});
+
+// Accordions
+document.querySelectorAll('.accordion-header').forEach(header => {
+  header.addEventListener('click', () => {
+    const targetId = header.dataset.target;
+    const body = document.getElementById(targetId);
+    const icon = header.querySelector('.accordion-icon');
+    const isOpen = body.classList.contains('open');
+
+    // Close all in this panel
+    const panel = header.closest('.case-panel');
+    panel.querySelectorAll('.accordion-body').forEach(b => b.classList.remove('open'));
+    panel.querySelectorAll('.accordion-icon').forEach(i => i.classList.remove('open'));
+
+    if (!isOpen) {
+      body.classList.add('open');
+      icon.classList.add('open');
+    }
+
+    setTimeout(reportHeight, 400);
+  });
+});
+
+// Animate bars when Gender Shades panel is shown
+function animateBars() {
+  document.querySelectorAll('.data-bar-fill').forEach(fill => {
+    const target = fill.style.width;
+    fill.style.width = '0%';
+    setTimeout(() => { fill.style.width = target; }, 100);
+  });
+}
+
+// Observe panel visibility
+const gsPanel = document.getElementById('panel-gendershades');
+const tabObserver = new MutationObserver((mutations) => {
+  mutations.forEach(m => {
+    if (m.type === 'attributes' && m.attributeName === 'style') {
+      if (gsPanel.style.display !== 'none') {
+        setTimeout(animateBars, 200);
+      }
+    }
+  });
+});
+tabObserver.observe(gsPanel, { attributes: true });
+</script>
+
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regelbasiert vs. ML — Spam-Erkennung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: auto; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #f5f5f5;
+    color: #333;
+    padding: 24px 16px 32px;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #ff6a00;
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    font-size: 0.82rem;
+    color: #666;
+    margin-bottom: 20px;
+  }
+
+  /* Email input area */
+  .email-area {
+    background: #fff;
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    border: 1px solid #e8e8e8;
+  }
+
+  .email-area h2 {
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #888;
+    margin-bottom: 12px;
+  }
+
+  .email-examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .email-chip {
+    background: #e8e8e8;
+    border: 2px solid transparent;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+
+  .email-chip:hover {
+    border-color: #ff6a00;
+    color: #ff6a00;
+  }
+
+  .email-chip.selected {
+    background: #fff3ec;
+    border-color: #ff6a00;
+    color: #ff6a00;
+    font-weight: 600;
+  }
+
+  .email-preview {
+    background: #fafafa;
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 0.83rem;
+    line-height: 1.5;
+    color: #444;
+    border: 1px solid #e8e8e8;
+    min-height: 60px;
+  }
+
+  .email-preview .highlight {
+    background: #fff3ec;
+    color: #ff6a00;
+    padding: 1px 3px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+
+  /* Two columns */
+  .comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 580px) {
+    .comparison { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: #fff;
+    border-radius: 8px;
+    border: 2px solid #e8e8e8;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .panel.active {
+    border-color: #ff6a00;
+  }
+
+  .panel-header {
+    background: #e8e8e8;
+    padding: 10px 16px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #555;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel.active .panel-header {
+    background: #ff6a00;
+    color: #fff;
+  }
+
+  .panel-icon {
+    font-size: 1rem;
+  }
+
+  .panel-body {
+    padding: 16px;
+  }
+
+  /* Step-by-step decision */
+  .steps {
+    list-style: none;
+  }
+
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 0.83rem;
+    line-height: 1.4;
+    border-bottom: 1px dashed #e8e8e8;
+    opacity: 0.35;
+    transition: opacity 0.3s;
+  }
+
+  .step:last-child { border-bottom: none; }
+
+  .step.revealed { opacity: 1; }
+
+  .step-num {
+    min-width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #e8e8e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #666;
+    margin-top: 1px;
+  }
+
+  .panel.active .step-num {
+    background: #ff6a00;
+    color: #fff;
+  }
+
+  .step-text { flex: 1; }
+
+  .step-match {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-top: 3px;
+    display: inline-block;
+  }
+
+  .match-yes { background: #d4f7d4; color: #2a8a2a; }
+  .match-no  { background: #fdd;    color: #c0392b; }
+  .match-na  { background: #e8e8e8; color: #666;    }
+
+  /* ML confidence bar */
+  .confidence-row {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: #555;
+  }
+
+  .conf-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+
+  .conf-bar {
+    height: 10px;
+    background: #e8e8e8;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .conf-fill {
+    height: 100%;
+    background: #e8e8e8;
+    border-radius: 5px;
+    transition: width 0.6s ease, background 0.4s;
+    width: 0%;
+  }
+
+  .conf-fill.spam    { background: #e74c3c; }
+  .conf-fill.ham     { background: #2ecc71; }
+  .conf-fill.unclear { background: #f39c12; }
+
+  .verdict-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 14px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-top: 8px;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .verdict-badge.show { opacity: 1; }
+  .verdict-spam   { background: #fdd; color: #c0392b; }
+  .verdict-ham    { background: #d4f7d4; color: #2a8a2a; }
+  .verdict-unsure { background: #fef9ec; color: #d68910; }
+
+  /* Insight box */
+  .insight {
+    background: #fff3ec;
+    border-left: 4px solid #ff6a00;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: #333;
+    min-height: 48px;
+    transition: all 0.3s;
+  }
+
+  .insight strong { color: #ff6a00; }
+
+  /* Control button */
+  .btn-row {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
+  button.run-btn {
+    background: #ff6a00;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 28px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  button.run-btn:hover  { background: #e05e00; }
+  button.run-btn:active { transform: scale(0.97); }
+  button.run-btn:disabled { background: #ccc; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Regelbasiert vs. ML — Spam-Erkennung im Vergleich</h1>
+  <p class="subtitle">Wähle eine E-Mail aus und beobachte, wie beide Paradigmen zur Entscheidung kommen.</p>
+
+  <!-- Email selector -->
+  <div class="email-area">
+    <h2>Schritt 1 — E-Mail auswählen</h2>
+    <div class="email-examples">
+      <button class="email-chip" data-id="0">Gewinn-Mail</button>
+      <button class="email-chip" data-id="1">Kollegin schreibt</button>
+      <button class="email-chip" data-id="2">Betreff: Gratis-Angebot</button>
+      <button class="email-chip" data-id="3">Bankbenachrichtigung</button>
+    </div>
+    <div class="email-preview" id="email-preview">
+      <em style="color:#aaa;">Wähle eine E-Mail aus...</em>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="run-btn" id="run-btn" disabled>Klassifizierung starten ▶</button>
+  </div>
+
+  <!-- Comparison panels -->
+  <div class="comparison">
+
+    <!-- RULE-BASED -->
+    <div class="panel" id="panel-rules">
+      <div class="panel-header"><span class="panel-icon">📋</span> Regelbasiertes System</div>
+      <div class="panel-body">
+        <ul class="steps" id="rule-steps">
+          <li class="step" data-rule="0">
+            <div class="step-num">1</div>
+            <div class="step-text">Enthält „Gewinn", „gratis", „kostenlos"?<br><span class="step-match match-na" id="r0">–</span></div>
+          </li>
+          <li class="step" data-rule="1">
+            <div class="step-num">2</div>
+            <div class="step-text">Absender unbekannt / externe Domäne?<br><span class="step-match match-na" id="r1">–</span></div>
+          </li>
+          <li class="step" data-rule="2">
+            <div class="step-num">3</div>
+            <div class="step-text">Enthält Link mit URL-Shortener?<br><span class="step-match match-na" id="r2">–</span></div>
+          </li>
+          <li class="step" data-rule="3">
+            <div class="step-num">4</div>
+            <div class="step-text">Betreff in GROSSBUCHSTABEN?<br><span class="step-match match-na" id="r3">–</span></div>
+          </li>
+          <li class="step" data-rule="4">
+            <div class="step-num">5</div>
+            <div class="step-text">→ Entscheidung<br>
+              <span class="verdict-badge" id="rule-verdict"></span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ML -->
+    <div class="panel" id="panel-ml">
+      <div class="panel-header"><span class="panel-icon">🧠</span> ML-Klassifikator</div>
+      <div class="panel-body">
+        <div style="font-size:0.82rem;color:#666;margin-bottom:10px;line-height:1.45;">
+          Das Modell berechnet einen <strong>Spam-Score</strong> basierend auf Millionen statistischer Muster — keine expliziten Regeln, nur Gewichtungsparameter.
+        </div>
+        <div class="confidence-row">
+          <div class="conf-label">
+            <span>Spam-Wahrscheinlichkeit</span>
+            <span id="conf-pct">—</span>
+          </div>
+          <div class="conf-bar"><div class="conf-fill" id="conf-fill"></div></div>
+          <div class="conf-label" style="margin-top:6px;">
+            <span>Kein Spam (Ham)</span>
+            <span id="ham-pct">—</span>
+          </div>
+          <div class="conf-bar"><div class="conf-fill" id="ham-fill"></div></div>
+        </div>
+        <span class="verdict-badge" id="ml-verdict"></span>
+        <div style="font-size:0.78rem;color:#888;margin-top:12px;font-style:italic;" id="ml-note"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Insight -->
+  <div class="insight" id="insight">
+    Starte die Klassifizierung, um den pädagogischen Vergleich zu sehen.
+  </div>
+
+</div>
+
+<script>
+const emails = [
+  {
+    id: 0,
+    label: "Gewinn-Mail",
+    preview: `<strong>Von:</strong> info@gewinn-portal-23.net<br>
+<strong>Betreff:</strong> SIE HABEN GEWONNEN! Ihr Preis wartet!<br><br>
+Herzlichen Glückwunsch! Sie wurden ausgewählt, einen <span class="highlight">Gewinn</span> von 5.000 € zu erhalten.
+Klicken Sie jetzt auf <span class="highlight">bit.ly/gewinn-jetzt</span> um Ihren Preis zu beanspruchen.
+Dieses <span class="highlight">kostenlose</span> Angebot läuft in 24h ab.`,
+    rules: [true, true, true, true],
+    ruleVerdict: 'spam',
+    mlSpam: 97,
+    mlNote: 'Starkes Muster: Mehrere hochkorrelierte Features (URL-Shortener, Modalwörter, Absender-Domain, Caps).',
+    insight: '<strong>Klarer Fall:</strong> Beide Systeme erkennen Spam korrekt. Das regelbasierte System folgt expliziten Wenn-dann-Regeln — der Entscheidungsweg ist vollständig transparent. Das ML-Modell aggregiert viele schwache statistische Signale zu einer hohen Spam-Wahrscheinlichkeit — transparenz-arm, aber robust auch bei neuen Varianten.'
+  },
+  {
+    id: 1,
+    label: "Kollegin schreibt",
+    preview: `<strong>Von:</strong> sarah.mueller@thws.de<br>
+<strong>Betreff:</strong> Feedback zum Kapitel<br><br>
+Hallo Christian, ich habe das Kapitel gelesen — wirklich spannend!
+Könnten wir uns diese Woche kurz zusammensetzen?
+Ich hätte ein paar Anmerkungen zum Abschnitt über Representation Bias.`,
+    rules: [false, false, false, false],
+    ruleVerdict: 'ham',
+    mlSpam: 2,
+    mlNote: 'Bekannte Domain, persönlicher Stil, sachlicher Inhalt — sehr niedriger Spam-Score.',
+    insight: '<strong>Klarer Nicht-Spam:</strong> Das regelbasierte System findet keine verdächtigen Merkmale und klassifiziert korrekt. Das ML-Modell erkennt typische kollegiale Sprache, institutionelle E-Mail-Domain und einen sachlichen Betreff — Spam-Wahrscheinlichkeit nahe null.'
+  },
+  {
+    id: 2,
+    label: "Betreff: Gratis-Angebot",
+    preview: `<strong>Von:</strong> newsletter@amazon.de<br>
+<strong>Betreff:</strong> Gratis-Testmonat für Prime — nur für Sie<br><br>
+Liebe Kundschaft, als treue Nutzer:in haben Sie Anspruch auf einen <span class="highlight">kostenlosen</span>
+Testmonat Prime. Das Angebot ist zeitlich begrenzt und <span class="highlight">gratis</span> —
+keine Kreditkarte erforderlich.`,
+    rules: [true, false, false, false],
+    ruleVerdict: 'spam',
+    mlSpam: 31,
+    mlNote: 'Bekannte Absender-Domain (amazon.de) dämpft den Score trotz Marketing-Sprache — das Modell hat gelernt, dass diese Domain nicht Spam ist.',
+    insight: '<strong>Grenzfall — Paradigma-Unterschied sichtbar:</strong> Das regelbasierte System feuert Regel 1 (Keyword "kostenlos"/"gratis") und klassifiziert als Spam — ein <strong>False Positive</strong>. Das ML-Modell kennt den Kontext: amazon.de ist in den Trainingsdaten massenhaft als seriöser Absender vertreten. Es klassifiziert korrekt. Dieser Fall zeigt die Sprödigkeit expliziter Keyword-Regeln gegenüber statistischem Kontext-Lernen.'
+  },
+  {
+    id: 3,
+    label: "Bankbenachrichtigung",
+    preview: `<strong>Von:</strong> sicherheit@sparkasse-konto-alert.com<br>
+<strong>Betreff:</strong> Wichtige Sicherheitsmeldung — Ihr Konto<br><br>
+Sehr geehrte/r Kunde/in, aus Sicherheitsgründen müssen Sie Ihre Kontodaten
+bestätigen. Bitte klicken Sie auf den folgenden Link innerhalb von 48 Stunden:
+<span class="highlight">sparkasse-sicher.com/verifizierung</span>`,
+    rules: [false, true, true, false],
+    ruleVerdict: 'spam',
+    mlSpam: 94,
+    mlNote: 'Phishing-Muster: Domain-Spoofing (sparkasse-konto-alert.com ≠ sparkasse.de), Dringlichkeits-Framing, externe URL.',
+    insight: '<strong>Phishing:</strong> Das regelbasierte System schlägt wegen unbekannter Domain und URL-Shortener an. Das ML-Modell hat gelernt: Domain-Spoofing + Dringlichkeits-Framing + Verifizierungs-Link = starkes Phishing-Muster. Beide richtig — aber das ML-Modell würde auch neue Phishing-Varianten erkennen, die keine expliziten Keywords enthalten.'
+  }
+];
+
+let selectedEmail = null;
+let animating = false;
+
+const emailPreview = document.getElementById('email-preview');
+const runBtn = document.getElementById('run-btn');
+const insightEl = document.getElementById('insight');
+
+document.querySelectorAll('.email-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.email-chip').forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+    selectedEmail = emails[parseInt(chip.dataset.id)];
+    emailPreview.innerHTML = selectedEmail.preview;
+    runBtn.disabled = false;
+    resetPanels();
+  });
+});
+
+function resetPanels() {
+  // Reset rules
+  for (let i = 0; i < 4; i++) {
+    const el = document.getElementById('r' + i);
+    if (el) { el.textContent = '–'; el.className = 'step-match match-na'; }
+  }
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('revealed'));
+
+  // Reset ML
+  document.getElementById('conf-fill').style.width = '0%';
+  document.getElementById('conf-fill').className = 'conf-fill';
+  document.getElementById('ham-fill').style.width = '0%';
+  document.getElementById('ham-fill').className = 'conf-fill';
+  document.getElementById('conf-pct').textContent = '—';
+  document.getElementById('ham-pct').textContent = '—';
+  document.getElementById('ml-note').textContent = '';
+
+  // Verdicts
+  const rv = document.getElementById('rule-verdict');
+  rv.textContent = ''; rv.className = 'verdict-badge';
+  const mv = document.getElementById('ml-verdict');
+  mv.textContent = ''; mv.className = 'verdict-badge';
+
+  // Panels
+  document.getElementById('panel-rules').classList.remove('active');
+  document.getElementById('panel-ml').classList.remove('active');
+
+  insightEl.innerHTML = 'Starte die Klassifizierung, um den pädagogischen Vergleich zu sehen.';
+  animating = false;
+  runBtn.disabled = false;
+}
+
+runBtn.addEventListener('click', () => {
+  if (!selectedEmail || animating) return;
+  animating = true;
+  runBtn.disabled = true;
+
+  const e = selectedEmail;
+  const steps = document.querySelectorAll('.step');
+  let delay = 0;
+
+  // Reveal rule steps one by one
+  for (let i = 0; i < 4; i++) {
+    (function(idx) {
+      delay += 500;
+      setTimeout(() => {
+        steps[idx].classList.add('revealed');
+        const el = document.getElementById('r' + idx);
+        if (e.rules[idx]) {
+          el.textContent = '✓ Ja — Treffer'; el.className = 'step-match match-yes';
+        } else {
+          el.textContent = '✗ Nein'; el.className = 'step-match match-no';
+        }
+      }, delay);
+    })(i);
+  }
+
+  // Final rule verdict
+  delay += 600;
+  setTimeout(() => {
+    steps[4].classList.add('revealed');
+    const rv = document.getElementById('rule-verdict');
+    if (e.ruleVerdict === 'spam') {
+      rv.textContent = '🚫 SPAM'; rv.className = 'verdict-badge show verdict-spam';
+    } else {
+      rv.textContent = '✅ Kein Spam'; rv.className = 'verdict-badge show verdict-ham';
+    }
+    document.getElementById('panel-rules').classList.add('active');
+  }, delay);
+
+  // ML animation
+  delay += 200;
+  setTimeout(() => {
+    document.getElementById('panel-ml').classList.add('active');
+    const spamPct = e.mlSpam;
+    const hamPct = 100 - spamPct;
+
+    // Animate bar
+    let current = 0;
+    const target = spamPct;
+    const interval = setInterval(() => {
+      current = Math.min(current + 3, target);
+      document.getElementById('conf-fill').style.width = current + '%';
+      document.getElementById('conf-pct').textContent = current + '%';
+
+      const hCurrent = 100 - current;
+      document.getElementById('ham-fill').style.width = hCurrent + '%';
+      document.getElementById('ham-pct').textContent = hCurrent + '%';
+
+      if (current >= target) {
+        clearInterval(interval);
+
+        // Color fill
+        const fill = document.getElementById('conf-fill');
+        const hfill = document.getElementById('ham-fill');
+        if (spamPct >= 70) { fill.className = 'conf-fill spam'; hfill.className = 'conf-fill ham'; }
+        else if (spamPct <= 30) { fill.className = 'conf-fill ham'; hfill.className = 'conf-fill spam'; }
+        else { fill.className = 'conf-fill unclear'; hfill.className = 'conf-fill unclear'; }
+
+        // Verdict
+        const mv = document.getElementById('ml-verdict');
+        if (spamPct >= 50) {
+          mv.textContent = '🚫 SPAM (' + spamPct + '%)';
+          mv.className = 'verdict-badge show verdict-spam';
+        } else {
+          mv.textContent = '✅ Kein Spam (' + hamPct + '% Ham)';
+          mv.className = 'verdict-badge show verdict-ham';
+        }
+
+        document.getElementById('ml-note').textContent = e.mlNote;
+
+        // Insight
+        setTimeout(() => {
+          insightEl.innerHTML = e.insight;
+        }, 300);
+      }
+    }, 25);
+  }, delay);
+});
+</script>
+
+
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

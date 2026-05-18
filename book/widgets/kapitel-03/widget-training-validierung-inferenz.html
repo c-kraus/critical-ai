@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training → Validierung → Inferenz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: auto; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #f5f5f5;
+    color: #333;
+    padding: 24px 16px 32px;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #ff6a00;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    font-size: 0.82rem;
+    color: #666;
+    margin-bottom: 20px;
+  }
+
+  /* Phase tabs */
+  .phase-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .phase-btn {
+    flex: 1;
+    min-width: 120px;
+    padding: 10px 12px;
+    border: 2px solid #e8e8e8;
+    border-radius: 8px;
+    background: #fff;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #666;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .phase-btn:hover { border-color: #ff6a00; color: #ff6a00; }
+
+  .phase-btn.active {
+    background: #ff6a00;
+    border-color: #ff6a00;
+    color: #fff;
+  }
+
+  .phase-num {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 400;
+    opacity: 0.8;
+    margin-bottom: 2px;
+  }
+
+  /* Phase arrows */
+  .phase-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .flow-node {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: #e8e8e8;
+    color: #666;
+    transition: all 0.3s;
+  }
+
+  .flow-node.active { background: #ff6a00; color: #fff; }
+
+  .flow-arrow {
+    color: #bbb;
+    font-size: 1rem;
+  }
+
+  /* Content card */
+  .phase-card {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #e8e8e8;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .card-header {
+    background: #ff6a00;
+    padding: 12px 20px;
+    color: #fff;
+  }
+
+  .card-header h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .card-header p {
+    font-size: 0.78rem;
+    opacity: 0.9;
+  }
+
+  .card-body {
+    padding: 18px 20px;
+  }
+
+  /* Backprop animation */
+  .backprop-container {
+    position: relative;
+    padding: 16px;
+    background: #fafafa;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .bp-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #888;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+
+  .bp-layers {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+
+  .bp-layer {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .bp-node {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #e8e8e8;
+    border: 2px solid #ccc;
+    transition: all 0.2s;
+  }
+
+  .bp-node.forward { background: #fff3ec; border-color: #ff6a00; }
+  .bp-node.backward { background: #fde8d8; border-color: #c0392b; }
+  .bp-node.updated  { background: #d4f7d4; border-color: #2a8a2a; }
+
+  .bp-arrow {
+    font-size: 0.9rem;
+    color: #bbb;
+    margin-top: 8px;
+  }
+
+  .bp-arrow.forward-arrow { color: #ff6a00; }
+  .bp-arrow.backward-arrow { color: #c0392b; }
+
+  .bp-annotation {
+    text-align: center;
+    font-size: 0.76rem;
+    color: #666;
+    margin-top: 8px;
+  }
+
+  .bp-annotation span {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  .ann-forward  { background: #fff3ec; color: #ff6a00; }
+  .ann-backward { background: #fde8d8; color: #c0392b; }
+  .ann-update   { background: #d4f7d4; color: #2a8a2a; }
+
+  /* Epoch counter */
+  .epoch-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .epoch-label { font-size: 0.83rem; color: #555; flex: 0 0 auto; }
+
+  .epoch-bar {
+    flex: 1;
+    height: 8px;
+    background: #e8e8e8;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .epoch-fill {
+    height: 100%;
+    background: #ff6a00;
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.3s;
+  }
+
+  .epoch-num { font-size: 0.83rem; font-weight: 700; color: #ff6a00; min-width: 40px; text-align: right; }
+
+  /* Loss chart */
+  .loss-chart-wrap {
+    margin-bottom: 16px;
+  }
+
+  .loss-chart-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #888;
+    margin-bottom: 8px;
+  }
+
+  canvas#lossChart {
+    width: 100%;
+    height: 160px;
+    display: block;
+    border-radius: 6px;
+    background: #fafafa;
+    border: 1px solid #e8e8e8;
+  }
+
+  /* Overfitting toggle */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    font-size: 0.83rem;
+    flex-wrap: wrap;
+  }
+
+  .toggle-label { color: #555; }
+
+  .toggle-switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: #e8e8e8;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .toggle-slider::after {
+    content: '';
+    position: absolute;
+    left: 3px; top: 3px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.3s;
+  }
+
+  .toggle-switch input:checked + .toggle-slider { background: #e74c3c; }
+  .toggle-switch input:checked + .toggle-slider::after { transform: translateX(20px); }
+
+  .overfit-badge {
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: none;
+  }
+
+  .overfit-badge.show { display: inline-block; background: #fdd; color: #c0392b; }
+
+  /* Inference panel */
+  .infer-input {
+    background: #fafafa;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+
+  .infer-input-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+  }
+
+  .infer-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .infer-chip {
+    background: #e8e8e8;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .infer-chip:hover { border-color: #ff6a00; color: #ff6a00; }
+  .infer-chip.selected { background: #fff3ec; border-color: #ff6a00; color: #ff6a00; font-weight: 600; }
+
+  .infer-result {
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    padding: 14px 16px;
+    min-height: 60px;
+  }
+
+  .infer-result-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+  }
+
+  .infer-output {
+    font-size: 0.87rem;
+    color: #333;
+    line-height: 1.5;
+  }
+
+  /* Key concepts */
+  .concept-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 520px) { .concept-grid { grid-template-columns: 1fr; } }
+
+  .concept-card {
+    background: #fafafa;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .concept-card strong { color: #ff6a00; display: block; margin-bottom: 4px; }
+
+  /* Controls */
+  .ctrl-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 8px 18px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-primary { background: #ff6a00; color: #fff; }
+  .btn-primary:hover { background: #e05e00; }
+  .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+
+  .btn-secondary { background: #e8e8e8; color: #555; }
+  .btn-secondary:hover { background: #d5d5d5; }
+
+  /* Insight */
+  .insight {
+    background: #fff3ec;
+    border-left: 4px solid #ff6a00;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: #333;
+  }
+
+  .insight strong { color: #ff6a00; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Training → Validierung → Inferenz</h1>
+  <p class="subtitle">Erkunde die drei Phasen des Modell-Lebenszyklus und verstehe, wie Overfitting entsteht.</p>
+
+  <!-- Phase selector -->
+  <div class="phase-nav">
+    <button class="phase-btn active" data-phase="training">
+      <span class="phase-num">Phase 1</span>Training
+    </button>
+    <button class="phase-btn" data-phase="validierung">
+      <span class="phase-num">Phase 2</span>Validierung
+    </button>
+    <button class="phase-btn" data-phase="inferenz">
+      <span class="phase-num">Phase 3</span>Inferenz
+    </button>
+  </div>
+
+  <!-- Flow indicator -->
+  <div class="phase-flow">
+    <div class="flow-node active" id="flow-training">Training</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node" id="flow-validierung">Validierung</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node" id="flow-inferenz">Inferenz</div>
+  </div>
+
+  <!-- TRAINING PANEL -->
+  <div class="phase-card" id="panel-training">
+    <div class="card-header">
+      <h2>Phase 1: Training</h2>
+      <p>Backpropagation — der Lernalgorithmus passt Millionen von Gewichten an</p>
+    </div>
+    <div class="card-body">
+
+      <div class="backprop-container">
+        <div class="bp-label" id="bp-label">Bereit — starte die Simulation</div>
+        <div class="bp-layers" id="bp-layers">
+          <!-- generated by JS -->
+        </div>
+        <div class="bp-annotation" id="bp-annotation"></div>
+      </div>
+
+      <div class="epoch-row">
+        <div class="epoch-label">Trainingsfortschritt</div>
+        <div class="epoch-bar"><div class="epoch-fill" id="epoch-fill"></div></div>
+        <div class="epoch-num" id="epoch-num">0 / 20</div>
+      </div>
+
+      <div class="loss-chart-wrap">
+        <div class="loss-chart-label">Verlustfunktion (Loss) — Trainingsdaten</div>
+        <canvas id="lossChart"></canvas>
+      </div>
+
+      <div class="ctrl-row">
+        <button class="btn btn-primary" id="btn-start-training">Simulation starten ▶</button>
+        <button class="btn btn-secondary" id="btn-reset-training">Zurücksetzen</button>
+      </div>
+
+      <div class="concept-grid">
+        <div class="concept-card">
+          <strong>Backpropagation</strong>
+          Fehler wird rückwärts durch das Netz propagiert — jede Schicht erhält ein Signal, wie ihre Gewichte angepasst werden sollen.
+        </div>
+        <div class="concept-card">
+          <strong>Gradientenabstieg</strong>
+          Gewichte werden iterativ in Richtung des steilsten Abstiegs des Fehlers verschoben — wie ein Ball, der ins Tal rollt.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VALIDIERUNG PANEL -->
+  <div class="phase-card" id="panel-validierung" style="display:none;">
+    <div class="card-header">
+      <h2>Phase 2: Validierung</h2>
+      <p>Overfitting erkennen — das Modell auf unbekannten Daten testen</p>
+    </div>
+    <div class="card-body">
+
+      <div class="toggle-row">
+        <span class="toggle-label">Overfitting-Modus aktivieren:</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="overfit-toggle">
+          <span class="toggle-slider"></span>
+        </label>
+        <span class="overfit-badge" id="overfit-badge">⚠ Overfitting!</span>
+      </div>
+
+      <div class="loss-chart-wrap">
+        <div class="loss-chart-label">Vergleich: Trainings-Loss vs. Validierungs-Loss</div>
+        <canvas id="valChart"></canvas>
+      </div>
+
+      <div class="insight" id="val-insight">
+        <strong>Normal:</strong> Trainings- und Validierungs-Loss fallen gemeinsam — das Modell generalisiert. Aktiviere Overfitting-Modus um zu sehen, was passiert, wenn das Modell die Trainingsdaten auswendig lernt.
+      </div>
+
+      <div class="concept-grid" style="margin-top:12px;">
+        <div class="concept-card">
+          <strong>Overfitting (Überanpassung)</strong>
+          Das Modell lernt die Trainingsdaten auswendig statt zu generalisieren. Trainings-Loss sinkt, Validierungs-Loss steigt — schlechte Leistung auf neuen Daten.
+        </div>
+        <div class="concept-card">
+          <strong>Trainings-/Validierungssplit</strong>
+          Strikte Trennung: Validierungsdaten dürfen nie im Training gesehen werden. Verletzung dieser Regel ist einer der häufigsten methodischen Fehler.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFERENZ PANEL -->
+  <div class="phase-card" id="panel-inferenz" style="display:none;">
+    <div class="card-header">
+      <h2>Phase 3: Inferenz</h2>
+      <p>Das gefrorene Modell auf neuen Daten anwenden</p>
+    </div>
+    <div class="card-body">
+
+      <div style="background:#e8f4fd;border-left:4px solid #3498db;border-radius:0 8px 8px 0;padding:10px 14px;font-size:0.82rem;margin-bottom:16px;color:#1a5276;">
+        <strong style="color:#2980b9;">Modell eingefroren</strong> — die Gewichte ändern sich nicht mehr. Das Modell wendet gelernte Muster auf neue Anfragen an.
+      </div>
+
+      <div class="infer-input">
+        <div class="infer-input-label">Anfrage (Inferenz-Datum)</div>
+        <div class="infer-chips" id="infer-chips">
+          <button class="infer-chip" data-q="0">In-Verteilung: typische E-Mail</button>
+          <button class="infer-chip" data-q="1">Nahe Grenze: mehrdeutiger Fall</button>
+          <button class="infer-chip" data-q="2">Distribution Shift: unbekannte Sprache</button>
+          <button class="infer-chip" data-q="3">Nach Cutoff: neues Ereignis (2025)</button>
+        </div>
+      </div>
+
+      <div class="infer-result">
+        <div class="infer-result-label">Modellausgabe</div>
+        <div class="infer-output" id="infer-output">
+          <em style="color:#aaa;">Wähle eine Anfrage aus...</em>
+        </div>
+      </div>
+
+      <div class="insight" id="infer-insight" style="margin-top:14px;display:none;"></div>
+
+      <div class="concept-grid" style="margin-top:14px;">
+        <div class="concept-card">
+          <strong>Distribution Shift</strong>
+          Wenn Inferenzdaten eine andere statistische Verteilung haben als die Trainingsdaten, degradiert die Modellleistung — oft ohne Warnung.
+        </div>
+        <div class="concept-card">
+          <strong>Model Monitoring</strong>
+          Kontinuierliche Überwachung der Modellausgaben im Betrieb — ethische Notwendigkeit, nicht optionale Best Practice.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== NAVIGATION =====
+const phases = ['training', 'validierung', 'inferenz'];
+const phaseButtons = document.querySelectorAll('.phase-btn');
+const flowNodes = {
+  training: document.getElementById('flow-training'),
+  validierung: document.getElementById('flow-validierung'),
+  inferenz: document.getElementById('flow-inferenz')
+};
+
+phaseButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const ph = btn.dataset.phase;
+    phaseButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    phases.forEach(p => {
+      document.getElementById('panel-' + p).style.display = (p === ph) ? 'block' : 'none';
+      flowNodes[p].classList.toggle('active', p === ph);
+    });
+    if (ph === 'validierung') initValChart(document.getElementById('overfit-toggle').checked);
+    if (ph === 'inferenz') initInferUI();
+  });
+});
+
+// ===== TRAINING SIMULATION =====
+const LAYERS = [[3,0],[4,1],[4,2],[3,3],[2,4]];
+let trainingRunning = false;
+let epochInterval = null;
+let currentEpoch = 0;
+const MAX_EPOCHS = 20;
+
+function buildLayers() {
+  const container = document.getElementById('bp-layers');
+  container.innerHTML = '';
+  LAYERS.forEach(([count, li]) => {
+    const layerDiv = document.createElement('div');
+    layerDiv.className = 'bp-layer';
+    layerDiv.dataset.layer = li;
+    for (let n = 0; n < count; n++) {
+      const node = document.createElement('div');
+      node.className = 'bp-node';
+      node.dataset.layer = li;
+      node.dataset.node = n;
+      layerDiv.appendChild(node);
+    }
+    container.appendChild(layerDiv);
+
+    if (li < LAYERS.length - 1) {
+      const arrow = document.createElement('div');
+      arrow.className = 'bp-arrow';
+      arrow.id = 'arrow-' + li;
+      arrow.textContent = '→';
+      container.appendChild(arrow);
+    }
+  });
+}
+
+buildLayers();
+
+// Loss chart
+const lossCtx = document.getElementById('lossChart').getContext('2d');
+let lossData = [];
+
+function drawLossChart(data) {
+  const canvas = document.getElementById('lossChart');
+  const ctx = lossCtx;
+  const W = canvas.offsetWidth || 600;
+  const H = 160;
+  canvas.width = W;
+  canvas.height = H;
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { t: 16, r: 16, b: 28, l: 40 };
+  const cW = W - pad.l - pad.r;
+  const cH = H - pad.t - pad.b;
+
+  // Grid
+  ctx.strokeStyle = '#e8e8e8';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + (cH / 4) * i;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + cW, y); ctx.stroke();
+    ctx.fillStyle = '#aaa';
+    ctx.font = '10px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    const val = (1 - i * 0.25).toFixed(2);
+    ctx.fillText(val, pad.l - 4, y + 3);
+  }
+
+  if (data.length < 2) return;
+
+  ctx.strokeStyle = '#ff6a00';
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  data.forEach((v, i) => {
+    const x = pad.l + (i / (MAX_EPOCHS - 1)) * cW;
+    const y = pad.t + cH * (1 - v);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Current point
+  const lastX = pad.l + ((data.length - 1) / (MAX_EPOCHS - 1)) * cW;
+  const lastY = pad.t + cH * (1 - data[data.length - 1]);
+  ctx.beginPath();
+  ctx.arc(lastX, lastY, 4, 0, Math.PI * 2);
+  ctx.fillStyle = '#ff6a00';
+  ctx.fill();
+
+  // X axis label
+  ctx.fillStyle = '#aaa';
+  ctx.font = '10px Inter, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Epochen →', pad.l + cW / 2, H - 4);
+}
+
+function lossValue(epoch) {
+  // Smooth decay with slight noise
+  const base = 0.9 * Math.exp(-epoch * 0.15) + 0.05;
+  const noise = (Math.random() - 0.5) * 0.02;
+  return Math.max(0.04, Math.min(0.95, base + noise));
+}
+
+function setAllNodes(cls) {
+  document.querySelectorAll('.bp-node').forEach(n => {
+    n.classList.remove('forward', 'backward', 'updated');
+    if (cls) n.classList.add(cls);
+  });
+}
+
+function animateForward(done) {
+  let l = 0;
+  const doLayer = () => {
+    if (l >= LAYERS.length) { done(); return; }
+    document.querySelectorAll('[data-layer="' + l + '"].bp-node').forEach(n => n.classList.add('forward'));
+    const arr = document.getElementById('arrow-' + l);
+    if (arr) { arr.className = 'bp-arrow forward-arrow'; arr.textContent = '→'; }
+    l++;
+    setTimeout(doLayer, 150);
+  };
+  doLayer();
+}
+
+function animateBackward(done) {
+  let l = LAYERS.length - 1;
+  const doLayer = () => {
+    if (l < 0) { done(); return; }
+    document.querySelectorAll('[data-layer="' + l + '"].bp-node').forEach(n => {
+      n.classList.remove('forward');
+      n.classList.add('backward');
+    });
+    const arr = document.getElementById('arrow-' + (l - 1));
+    if (arr) { arr.className = 'bp-arrow backward-arrow'; arr.textContent = '←'; }
+    l--;
+    setTimeout(doLayer, 150);
+  };
+  doLayer();
+}
+
+function animateUpdate(done) {
+  document.querySelectorAll('.bp-node').forEach(n => {
+    n.classList.remove('backward');
+    n.classList.add('updated');
+  });
+  document.querySelectorAll('.bp-arrow').forEach(a => {
+    a.className = 'bp-arrow';
+    a.textContent = '→';
+  });
+  setTimeout(done, 300);
+}
+
+function runOneEpoch(epoch, done) {
+  const lbl = document.getElementById('bp-label');
+  const ann = document.getElementById('bp-annotation');
+  setAllNodes('');
+
+  lbl.textContent = 'Epoche ' + (epoch + 1) + ' — Vorwärtsdurchlauf (Forward Pass)';
+  ann.innerHTML = '<span class="ann-forward">→ Eingabe fließt durch alle Schichten</span>';
+
+  animateForward(() => {
+    lbl.textContent = 'Epoche ' + (epoch + 1) + ' — Fehlerberechnung & Rückwärtsdurchlauf';
+    ann.innerHTML = '<span class="ann-backward">← Fehler (Loss) wird rückwärts propagiert</span>';
+    animateBackward(() => {
+      lbl.textContent = 'Epoche ' + (epoch + 1) + ' — Gewichte aktualisiert';
+      ann.innerHTML = '<span class="ann-update">✓ Gewichte um Δw angepasst</span>';
+      animateUpdate(done);
+    });
+  });
+}
+
+document.getElementById('btn-start-training').addEventListener('click', function() {
+  if (trainingRunning) return;
+  trainingRunning = true;
+  this.disabled = true;
+  lossData = [];
+  currentEpoch = 0;
+
+  const runNext = () => {
+    if (currentEpoch >= MAX_EPOCHS) {
+      trainingRunning = false;
+      document.getElementById('bp-label').textContent = 'Training abgeschlossen — ' + MAX_EPOCHS + ' Epochen';
+      document.getElementById('bp-annotation').innerHTML = '<span class="ann-update">✓ Modell bereit für Validierung</span>';
+      setAllNodes('updated');
+      return;
+    }
+    const lv = lossValue(currentEpoch);
+    lossData.push(lv);
+    const pct = Math.round((currentEpoch / (MAX_EPOCHS - 1)) * 100);
+    document.getElementById('epoch-fill').style.width = pct + '%';
+    document.getElementById('epoch-num').textContent = currentEpoch + ' / ' + MAX_EPOCHS;
+    drawLossChart(lossData);
+    runOneEpoch(currentEpoch, () => {
+      currentEpoch++;
+      setTimeout(runNext, 200);
+    });
+  };
+
+  runNext();
+});
+
+document.getElementById('btn-reset-training').addEventListener('click', () => {
+  trainingRunning = false;
+  currentEpoch = 0;
+  lossData = [];
+  document.getElementById('epoch-fill').style.width = '0%';
+  document.getElementById('epoch-num').textContent = '0 / ' + MAX_EPOCHS;
+  document.getElementById('bp-label').textContent = 'Bereit — starte die Simulation';
+  document.getElementById('bp-annotation').innerHTML = '';
+  document.getElementById('btn-start-training').disabled = false;
+  setAllNodes('');
+  drawLossChart([]);
+  document.querySelectorAll('.bp-arrow').forEach(a => { a.className = 'bp-arrow'; a.textContent = '→'; });
+});
+
+// ===== VALIDATION CHART =====
+function initValChart(overfit) {
+  const canvas = document.getElementById('valChart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth || 600;
+  const H = 160;
+  canvas.width = W;
+  canvas.height = H;
+  ctx.clearRect(0, 0, W, H);
+
+  const N = 20;
+  const pad = { t: 20, r: 100, b: 30, l: 40 };
+  const cW = W - pad.l - pad.r;
+  const cH = H - pad.t - pad.b;
+
+  // Grid
+  ctx.strokeStyle = '#e8e8e8';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + (cH / 4) * i;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + cW, y); ctx.stroke();
+    ctx.fillStyle = '#aaa';
+    ctx.font = '10px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText((1 - i * 0.25).toFixed(2), pad.l - 4, y + 3);
+  }
+
+  // Training loss — always decreasing
+  const trainLoss = Array.from({length: N}, (_, i) => {
+    return Math.max(0.04, 0.9 * Math.exp(-i * 0.18) + 0.03);
+  });
+
+  // Validation loss
+  let valLoss;
+  if (overfit) {
+    valLoss = Array.from({length: N}, (_, i) => {
+      if (i < 8) return Math.max(0.12, 0.85 * Math.exp(-i * 0.15) + 0.05);
+      return 0.2 + (i - 8) * 0.04 + (Math.random() - 0.5) * 0.02; // rises
+    });
+  } else {
+    valLoss = Array.from({length: N}, (_, i) => {
+      return Math.max(0.1, 0.88 * Math.exp(-i * 0.14) + 0.08 + (Math.random() - 0.5) * 0.01);
+    });
+  }
+
+  // Draw
+  function drawLine(data, color, dash) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    if (dash) ctx.setLineDash([6, 3]); else ctx.setLineDash([]);
+    ctx.beginPath();
+    data.forEach((v, i) => {
+      const x = pad.l + (i / (N - 1)) * cW;
+      const y = pad.t + cH * (1 - Math.min(1, v));
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  drawLine(trainLoss, '#ff6a00', false);
+  drawLine(valLoss, '#3498db', true);
+
+  // Overfitting marker
+  if (overfit) {
+    const sepX = pad.l + (8 / (N - 1)) * cW;
+    ctx.strokeStyle = '#e74c3c';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(sepX, pad.t); ctx.lineTo(sepX, pad.t + cH); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#e74c3c';
+    ctx.font = 'bold 10px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Overfitting', sepX + 3, pad.t + 12);
+  }
+
+  // Legend
+  ctx.font = '11px Inter, system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  const lx = W - pad.r + 8;
+
+  ctx.fillStyle = '#ff6a00';
+  ctx.fillRect(lx, pad.t + 4, 16, 3);
+  ctx.fillText('Training', lx + 20, pad.t + 10);
+
+  ctx.fillStyle = '#3498db';
+  ctx.fillRect(lx, pad.t + 20, 16, 3);
+  ctx.fillText('Validierung', lx + 20, pad.t + 26);
+
+  ctx.fillStyle = '#aaa';
+  ctx.fillText('Epochen →', pad.l + cW / 2 - 20, H - 6);
+}
+
+document.getElementById('overfit-toggle').addEventListener('change', function() {
+  const isOverfit = this.checked;
+  document.getElementById('overfit-badge').classList.toggle('show', isOverfit);
+  initValChart(isOverfit);
+  const insight = document.getElementById('val-insight');
+  if (isOverfit) {
+    insight.innerHTML = '<strong>Overfitting erkannt:</strong> Der Trainings-Loss sinkt weiter, aber der Validierungs-Loss steigt ab Epoche ~8 an. Das Modell lernt die Trainingsdaten auswendig — es <em>generalisiert nicht mehr</em>. In der Praxis: Strikte Datentrennung und Early Stopping verhindern dies.';
+  } else {
+    insight.innerHTML = '<strong>Normal:</strong> Trainings- und Validierungs-Loss fallen gemeinsam — das Modell generalisiert. Aktiviere Overfitting-Modus um zu sehen, was passiert, wenn das Modell die Trainingsdaten auswendig lernt.';
+  }
+});
+
+// ===== INFERENCE UI =====
+const inferQs = [
+  {
+    label: 'In-Verteilung: typische E-Mail',
+    output: '<strong style="color:#2a8a2a;">Spam: 92% | Ham: 8%</strong><br><em>Vorhersage: SPAM</em><br><br>Die Anfrage liegt klar in der Trainingsverteilung. Das Modell trifft eine konfidente, zuverlässige Entscheidung.',
+    insight: '<strong>Stabile Inferenz:</strong> Der Datenpunkt ähnelt den Trainingsbeispielen — das Modell operiert in seinem Kompetenzbereich. Hohe Konfidenz ist hier ein gutes Signal.'
+  },
+  {
+    label: 'Nahe Grenze: mehrdeutiger Fall',
+    output: '<strong style="color:#d68910;">Spam: 54% | Ham: 46%</strong><br><em>Vorhersage: SPAM (knapp)</em><br><br>Der Score liegt nahe am Entscheidungsschwellwert (50%). Kleine Änderungen am Input könnten das Ergebnis kippen.',
+    insight: '<strong>Grenzfall:</strong> Das Modell ist unsicher — 54% Spam, 46% Ham. Die <em>Entscheidungsgrenze</em> (Threshold) wird von Menschen gesetzt: Bei 50% → Spam. Bei 40% → anders. Diese Wahl hat ethische Konsequenzen, wird aber selten transparent kommuniziert.'
+  },
+  {
+    label: 'Distribution Shift: unbekannte Sprache',
+    output: '<strong style="color:#e74c3c;">Spam: 71% | Ham: 29%</strong><br><em>Vorhersage: SPAM — aber warum?</em><br><br>Das Modell wurde auf englisch- und deutschsprachigen Texten trainiert. Eine türkischsprachige E-Mail liegt außerhalb der Trainingsverteilung.',
+    insight: '<strong>Distribution Shift:</strong> Das Modell klassifiziert die E-Mail als Spam — nicht weil es schädlich ist, sondern weil es <em>unbekannte statistische Muster</em> mit Spam assoziiert. Dies ist ein klassisches Beispiel für Distribution Shift: Das Modell operiert außerhalb seines Kompetenzbereichs und gibt kein Warnsignal.'
+  },
+  {
+    label: 'Nach Cutoff: neues Ereignis (2025)',
+    output: '<strong style="color:#e74c3c;">Konfidenz: 81%</strong><br><em>Vorhersage basiert auf veralteten Mustern</em><br><br>Das Modell wurde bis Ende 2023 trainiert. Referenzen auf Ereignisse von 2025 sind für es statistische Anomalien.',
+    insight: '<strong>Temporal Shift:</strong> Das Modell hat keinen Mechanismus, um zu erkennen, dass die Welt sich nach seinem Trainings-Cutoff verändert hat. Es produziert weiterhin konfidente Vorhersagen — auch wenn sein "Wissen" veraltet ist. Model Monitoring ist daher keine optionale Best Practice, sondern ethische Notwendigkeit.'
+  }
+];
+
+function initInferUI() {
+  document.getElementById('infer-output').innerHTML = '<em style="color:#aaa;">Wähle eine Anfrage aus...</em>';
+  document.getElementById('infer-insight').style.display = 'none';
+}
+
+document.querySelectorAll('.infer-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.infer-chip').forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+    const q = inferQs[parseInt(chip.dataset.q)];
+    document.getElementById('infer-output').innerHTML = q.output;
+    const ins = document.getElementById('infer-insight');
+    ins.innerHTML = q.insight;
+    ins.style.display = 'block';
+  });
+});
+
+// Initial draw
+drawLossChart([]);
+initValChart(false);
+</script>
+
+
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>

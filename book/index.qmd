@@ -1,0 +1,9 @@
+# Willkommen {.unnumbered}
+
+Dieses Buch begleitet den Micro-Credential-Kurs **Critical AI – Data Ethics for a Digital Society** (2 ECTS) an der Technischen Hochschule Würzburg-Schweinfurt (THWS).
+
+Der Kurs richtet sich an ein nicht-technisches, interdisziplinäres Publikum und vermittelt kritische Grundkenntnisse darüber, wie KI-Systeme funktionieren, wie Diskriminierung in sie eingebettet wird, warum Erklärbarkeit so schwierig ist — und wie das europäische Recht darauf reagiert.
+
+**Modul 1 — How AI Systems Work** (Kapitel 1–5) erklärt die technischen Grundlagen: Algorithmen, Daten, Rechenleistung, verschiedene KI-Typen und automatisierte Entscheidungen.
+
+**Modul 2 — Bias, Fairness & Accountability** (Kapitel 6–10) analysiert die gesellschaftlichen Dimensionen: algorithmische Diskriminierung, konkurrierende Fairness-Definitionen, die Grenzen von Erklärbarkeit, den EU AI Act und Fragen der Governance.

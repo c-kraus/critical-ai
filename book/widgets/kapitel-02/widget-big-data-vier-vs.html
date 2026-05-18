@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Big Data: Die 4 Vs</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 16px;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #f8f8f8;
+            color: #333;
+        }
+
+        .widget-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Tab bar */
+        .tab-bar {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 11px 8px 10px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.92rem;
+            color: #888;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: color 0.15s, border-color 0.15s;
+            user-select: none;
+            position: relative;
+        }
+
+        .tab:hover { color: #555; }
+
+        .tab.active {
+            color: #ff6a00;
+            font-weight: 700;
+            border-bottom-color: #ff6a00;
+        }
+
+        .tab-badge {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            background: #c0392b;
+            color: #fff;
+            border-radius: 4px;
+            padding: 1px 5px;
+            margin-left: 5px;
+            vertical-align: middle;
+            letter-spacing: 0.02em;
+        }
+
+        /* Content cards */
+        .tab-content {
+            display: none;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            padding: 22px 24px 20px;
+        }
+
+        .tab-content.active { display: block; }
+
+        /* Header row */
+        .content-header {
+            display: flex;
+            align-items: baseline;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .big-v {
+            font-size: 3.2rem;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.02em;
+        }
+
+        .german-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .english-sub {
+            font-size: 0.8rem;
+            color: #999;
+            font-weight: 400;
+            margin-left: 2px;
+        }
+
+        /* Body */
+        .content-body {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .section-row {
+            display: flex;
+            gap: 10px;
+            font-size: 0.88rem;
+            line-height: 1.55;
+        }
+
+        .section-label {
+            font-weight: 700;
+            white-space: nowrap;
+            min-width: 76px;
+            color: #555;
+            padding-top: 1px;
+        }
+
+        .section-text {
+            color: #333;
+        }
+
+        /* Hinweis / note box */
+        .note-box {
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 0.84rem;
+            line-height: 1.5;
+            margin-top: 4px;
+        }
+
+        .note-box.default {
+            background: #f4f4f4;
+            border-left: 3px solid #ccc;
+            color: #555;
+        }
+
+        .note-box.warning {
+            background: #fff0f0;
+            border-left: 3px solid #c0392b;
+            color: #a93226;
+            font-weight: 500;
+        }
+
+        .note-box strong {
+            display: block;
+            margin-bottom: 3px;
+        }
+    </style>
+</head>
+<body>
+<div class="widget-container">
+
+    <div class="tab-bar">
+        <div class="tab active" onclick="showTab('volume')" id="tab-volume">Volume</div>
+        <div class="tab" onclick="showTab('velocity')" id="tab-velocity">Velocity</div>
+        <div class="tab" onclick="showTab('variety')" id="tab-variety">Variety</div>
+        <div class="tab" onclick="showTab('veracity')" id="tab-veracity">
+            Veracity<span class="tab-badge">kritisch</span>
+        </div>
+    </div>
+
+    <!-- Volume -->
+    <div class="tab-content active" id="content-volume">
+        <div class="content-header">
+            <span class="big-v" style="color:#2471a3;">V</span>
+            <div>
+                <div class="german-name">Umfang <span class="english-sub">Volume</span></div>
+            </div>
+        </div>
+        <div class="content-body">
+            <div class="section-row">
+                <span class="section-label">Definition</span>
+                <span class="section-text">Hunderte Terabytes bis Petabytes an Daten werden für das Training moderner KI-Systeme benötigt.</span>
+            </div>
+            <div class="section-row">
+                <span class="section-label">Beispiel</span>
+                <span class="section-text">GPT-4 wurde auf schätzungsweise 45 Terabyte Text trainiert — das entspricht Millionen von Büchern.</span>
+            </div>
+            <div class="note-box default">
+                <strong>Hinweis</strong>
+                Mehr Daten bedeutet nicht automatisch bessere Qualität — Volume ohne Veracity ist wertlos.
+            </div>
+        </div>
+    </div>
+
+    <!-- Velocity -->
+    <div class="tab-content" id="content-velocity">
+        <div class="content-header">
+            <span class="big-v" style="color:#27ae60;">V</span>
+            <div>
+                <div class="german-name">Geschwindigkeit <span class="english-sub">Velocity</span></div>
+            </div>
+        </div>
+        <div class="content-body">
+            <div class="section-row">
+                <span class="section-label">Definition</span>
+                <span class="section-text">KI-Systeme müssen mit ständig einströmenden Daten umgehen — in Echtzeit oder nahezu in Echtzeit.</span>
+            </div>
+            <div class="section-row">
+                <span class="section-label">Beispiel</span>
+                <span class="section-text">Social-Media-Plattformen verarbeiten täglich Milliarden neuer Posts, Videos und Interaktionen für ihre Empfehlungsalgorithmen.</span>
+            </div>
+            <div class="note-box default">
+                <strong>Hinweis</strong>
+                Hohe Velocity macht es schwierig, Datenqualität zu prüfen, bevor Daten ins Training einfließen.
+            </div>
+        </div>
+    </div>
+
+    <!-- Variety -->
+    <div class="tab-content" id="content-variety">
+        <div class="content-header">
+            <span class="big-v" style="color:#8e44ad;">V</span>
+            <div>
+                <div class="german-name">Vielfalt <span class="english-sub">Variety</span></div>
+            </div>
+        </div>
+        <div class="content-body">
+            <div class="section-row">
+                <span class="section-label">Definition</span>
+                <span class="section-text">KI-Trainingsdaten umfassen Text, Bild, Video, Audio, Sensordaten und strukturierte Tabellen gleichzeitig.</span>
+            </div>
+            <div class="section-row">
+                <span class="section-label">Beispiel</span>
+                <span class="section-text">Multimodale Modelle wie GPT-4o verarbeiten Text, Bilder und Sprache kombiniert.</span>
+            </div>
+            <div class="note-box default">
+                <strong>Hinweis</strong>
+                Mehr Datentypen bedeuten komplexere Qualitätsprobleme — jeder Typ bringt eigene Verzerrungsrisiken mit.
+            </div>
+        </div>
+    </div>
+
+    <!-- Veracity -->
+    <div class="tab-content" id="content-veracity">
+        <div class="content-header">
+            <span class="big-v" style="color:#c0392b;">V</span>
+            <div>
+                <div class="german-name">Verlässlichkeit <span class="english-sub">Veracity</span></div>
+            </div>
+        </div>
+        <div class="content-body">
+            <div class="section-row">
+                <span class="section-label">Definition</span>
+                <span class="section-text">Selbst riesige, schnelle und vielfältige Daten sind wertlos, wenn sie fehlerhaft, veraltet oder verzerrt sind.</span>
+            </div>
+            <div class="section-row">
+                <span class="section-label">Beispiel</span>
+                <span class="section-text">Trainingsdaten enthalten Falschinformationen, rassistische Inhalte, veraltete Fakten — und das Modell lernt all das als Muster.</span>
+            </div>
+            <div class="note-box warning">
+                <strong>Veracity ist das ungelöste Problem</strong>
+                Kein Algorithmus kann schlechte Daten kompensieren. — GIGO: Garbage In, Garbage Out.
+            </div>
+        </div>
+    </div>
+
+</div>
+<script>
+    function showTab(id) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById('tab-' + id).classList.add('active');
+        document.getElementById('content-' + id).classList.add('active');
+    }
+</script>
+
+
+<script>
+(function () {
+  function reportHeight() {
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    window.parent.postMessage({ iframeHeight: h }, '*');
+  }
+  window.addEventListener('load', function() { setTimeout(reportHeight, 100); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function() { setTimeout(reportHeight, 400); })
+      .observe(document.body, { attributes: true, childList: true, subtree: true,
+                                attributeFilter: ['class', 'style'] });
+  }
+})();
+</script>
+</body>
+</html>
