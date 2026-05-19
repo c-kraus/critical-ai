@@ -1,9 +1,17 @@
 # Willkommen {.unnumbered}
 
-Dieses Buch begleitet den Micro-Credential-Kurs **Critical AI – Data Ethics for a Digital Society** (2 ECTS) an der Technischen Hochschule Würzburg-Schweinfurt (THWS).
+KI trifft Entscheidungen — über Kredite, Bewerbungen, Strafmaße, Diagnosen. Sie tut das schnell, in großem Maßstab und oft ohne dass irgendjemand erklären kann, warum. Das ist keine Zukunftsvision. Das ist heute.
 
-Der Kurs richtet sich an ein nicht-technisches, interdisziplinäres Publikum und vermittelt kritische Grundkenntnisse darüber, wie KI-Systeme funktionieren, wie Diskriminierung in sie eingebettet wird, warum Erklärbarkeit so schwierig ist — und wie das europäische Recht darauf reagiert.
+Dieser Kurs nimmt diese Systeme auseinander.
 
-**Modul 1 — How AI Systems Work** (Kapitel 1–5) erklärt die technischen Grundlagen: Algorithmen, Daten, Rechenleistung, verschiedene KI-Typen und automatisierte Entscheidungen.
+**Critical AI – Data Ethics for a Digital Society** (2 ECTS) richtet sich an alle, die mit KI leben und arbeiten — ohne notwendigerweise eine einzige Zeile Code geschrieben zu haben. Wirtschaft, Recht, Sozialwissenschaften, Design, Medizin: Wer in einer digitalisierten Gesellschaft Verantwortung trägt, braucht die Konzepte in diesem Buch.
 
-**Modul 2 — Bias, Fairness & Accountability** (Kapitel 6–10) analysiert die gesellschaftlichen Dimensionen: algorithmische Diskriminierung, konkurrierende Fairness-Definitionen, die Grenzen von Erklärbarkeit, den EU AI Act und Fragen der Governance.
+---
+
+**Modul 1 — How AI Systems Work** (Kapitel 1–5) demontiert die Mythen und zeigt, was wirklich dahintersteckt: Algorithmen, Trainingsdaten, Rechenleistung — und die menschlichen Entscheidungen, die in jeden dieser Schritte eingebettet sind.
+
+**Modul 2 — Bias, Fairness & Accountability** (Kapitel 6–10) stellt die härteren Fragen: Warum diskriminieren diese Systeme? Was bedeutet „fair" mathematisch — und warum ist es unmöglich, alle Fairness-Kriterien gleichzeitig zu erfüllen? Wer haftet, wenn ein Algorithmus falsch liegt? Und was tut Europa dagegen?
+
+---
+
+Keine Vorkenntnisse nötig. Nur die Bereitschaft, genau hinzuschauen.

@@ -36,9 +36,8 @@ book:
   repo-actions: [issue]
 
 format:
-  moodle-html:
-    toc: true
-    toc-depth: 1
+  moodle-html
+    
 
 execute:
   echo: false
