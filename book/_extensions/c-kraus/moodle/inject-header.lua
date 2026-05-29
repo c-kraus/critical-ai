@@ -1,6 +1,11 @@
 local function inject_header(doc)
   local ext_dir = pandoc.path.directory(PANDOC_SCRIPT_FILE)
-  local logo_path = pandoc.path.join({ext_dir, "logo_en.svg"})
+  local lang = "en"
+  if doc.meta.lang then
+    lang = pandoc.utils.stringify(doc.meta.lang)
+  end
+  local logo_file = (lang:sub(1, 2) == "de") and "logo.svg" or "logo_en.svg"
+  local logo_path = pandoc.path.join({ext_dir, logo_file})
 
   -- Read and inline the SVG so no external path is needed in the browser
   local svg_content = ""
