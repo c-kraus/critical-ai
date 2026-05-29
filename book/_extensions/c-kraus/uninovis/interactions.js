@@ -266,14 +266,13 @@ const logoContainer = document.createElement('div');
 } catch (e) {console.error("Error in Sidebar Logo Module:", e); }
 
     // --- MODUL 5b: UNINOVIS Node Design Element über TOC ---
-    // TODO: logo-uninovis.svg durch separates Node-only-SVG ersetzen, sobald verfügbar
     try {
       const sidebar = document.getElementById('quarto-margin-sidebar');
       const toc = document.getElementById('TOC');
       if (sidebar && toc) {
         const nodeEl = document.createElement('div');
         nodeEl.className = 'sidebar-node-element';
-        nodeEl.innerHTML = '<img src="_extensions/c-kraus/uninovis/logo-uninovis.svg" alt="UNINOVIS">';
+        nodeEl.innerHTML = '<img src="_extensions/c-kraus/uninovis/node-pattern.png" alt="UNINOVIS Node Pattern">';
         sidebar.insertBefore(nodeEl, toc);
       }
     } catch (e) {console.error("Error in Sidebar Node Element Module:", e); }

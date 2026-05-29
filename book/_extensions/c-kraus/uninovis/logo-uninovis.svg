@@ -131,7 +131,7 @@
       <polygon class="cls-17" points="575.31 59.13 575.31 155.17 554.24 155.17 554.24 59.13 575.31 59.13 575.31 59.13"/>
     </clipPath>
   </defs>
-  <rect width="1149.4" height="250"/>
+  <rect width="1149.4" height="250" fill="none"/>
   <g id="Ebene_1" data-name="Ebene 1">
     <g>
       <path class="cls-13" d="M144.32,167.68l-50.27-30.52M113.9,183.75l-19.49-47.09"/>
