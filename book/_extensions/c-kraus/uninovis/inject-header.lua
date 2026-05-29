@@ -12,13 +12,13 @@ local function inject_header(doc)
 
   local header_html = '<div id="custom-header">' .. svg_content .. '</div>\n' ..
     '<script>\n' ..
-    'window.onscroll = function() {\n' ..
+    'window.addEventListener("scroll", function() {\n' ..
     '  var h = document.getElementById("custom-header");\n' ..
     '  var s = document.getElementById("quarto-margin-sidebar");\n' ..
-    '  var scrolled = document.body.scrollTop > 50 || document.documentElement.scrollTop > 50;\n' ..
+    '  var scrolled = window.pageYOffset > 50;\n' ..
     '  h.classList.toggle("shrink", scrolled);\n' ..
     '  if (s) s.classList.toggle("scrollmargin", scrolled);\n' ..
-    '};\n' ..
+    '});\n' ..
     '</script>\n'
 
   local header_block = pandoc.RawBlock("html", header_html)
