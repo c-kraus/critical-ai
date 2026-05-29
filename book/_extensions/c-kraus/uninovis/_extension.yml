@@ -13,4 +13,5 @@ contributes:
       self-contained: true
       filters:
         - inject-header.lua
+        - inject-node-pattern.lua
         - h4-fix.lua
