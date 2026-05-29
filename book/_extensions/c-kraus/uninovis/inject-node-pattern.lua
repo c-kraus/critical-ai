@@ -45,7 +45,7 @@ local function inject_node_pattern(doc)
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  opacity: 0.55;
+  opacity: 0.85;
 }
 </style>
 ]], data_url)
