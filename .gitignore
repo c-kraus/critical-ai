@@ -1,4 +1,5 @@
 /.quarto/
+/book/.quarto/
 /book/_site/
 /book/_book/
 .DS_Store
